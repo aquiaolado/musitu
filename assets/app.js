@@ -43,12 +43,12 @@ function filtrar(semLugar) {
 }
 function bilhete({c, s, d, mais, dist}) {
   const x = pd(d), arts = (c.ar || []).filter(a => A[a]);
-  const link = s.web || `https://lagenda.pt/e/${c.pg}.html`;
+  const link = c.u || s.web || (c.pg ? `https://lagenda.pt/e/${c.pg}.html` : "");
   return `<article class="t"><div class="d"><span>${W[x.getDay()]}</span><b>${x.getDate()}</b><span>${M[x.getMonth()]}</span></div>
   <div class="b"><h3>${esc(c.n)}</h3>${c.s ? `<div class="meta">${esc(c.s)}</div>` : ""}
   <div class="meta">${esc(s.n)} · ${esc(s.c)}${c.h ? " · " + esc(c.h) : ""}${mais ? ` · mais ${mais} ${mais === 1 ? "data" : "datas"}` : ""}</div>
   ${arts.length ? `<div class="ar">${arts.map(a => `<a href="#a-${esc(a)}" class="${seg.includes(a) ? "seg" : ""}">${seg.includes(a) ? "♥ " : ""}${esc(A[a].n)}</a>`).join("")}</div>` : ""}</div>
-  <div class="lado"><span class="tag ${c.g ? "livre" : ""}">${c.g ? "Entrada livre" : esc(c.p || "Preço por confirmar")}</span>${dist != null ? `<span class="km">${Math.round(dist)} km</span>` : ""}<a class="km" href="${esc(link)}" target="_blank" rel="noopener">Mais informação</a></div></article>`;
+  <div class="lado"><span class="tag ${c.g ? "livre" : ""}">${c.g ? "Entrada livre" : esc(c.p || "Preço por confirmar")}</span>${dist != null ? `<span class="km">${Math.round(dist)} km</span>` : ""}${link ? `<a class="km" href="${esc(link)}" target="_blank" rel="noopener">Mais informação</a>` : ""}${c.f ? `<span class="km">via ${esc(c.f)}</span>` : ""}</div></article>`;
 }
 function agenda() {
   const r = filtrar();
@@ -141,7 +141,7 @@ function ligar() {
 }
 function alertar(t) { $("c-agenda").textContent = t; $("c-mapa").textContent = t; }
 
-Promise.all([fetch("data/concertos.json").then(r => r.json()), fetch("data/artistas.json").then(r => r.json())]).then(([dc, da]) => {
+Promise.all([fetch("data/concertos.json").then(r => r.json()), fetch("data/artistas.json").then(r => r.json()), fetch("data/concertos_musicos.json").then(r => r.ok ? r.json() : null).catch(() => null)]).then(([dc, da, dm]) => {
   C = dc.concertos; S = dc.salas; A = da.artistas;
   // liga concertos a músicos: pela lista do Lagenda e pelo nome do músico no título
   const nomes = Object.entries(A).filter(([k, v]) => v.n.length >= 6 || v.n.includes(" ")).map(([k, v]) => [k, new RegExp(`(^|[^a-z0-9])${norm(v.n).replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}([^a-z0-9]|$)`)]);
@@ -150,6 +150,11 @@ Promise.all([fetch("data/concertos.json").then(r => r.json()), fetch("data/artis
     const t = norm(c.n + " " + c.s);
     for (const [k, re] of nomes) if (!c.ar.includes(k) && re.test(t)) c.ar.push(k);
     for (const a of c.ar) (porArt[a] ||= []).push(c);
+  }
+  // concertos lidos nos sites dos próprios músicos (sem repetir os que já vêm do Lagenda)
+  if (dm) for (const c of dm.concertos) {
+    const a = c.a[0]; if (!A[a] || (porArt[a] || []).some(x => x.d.includes(c.d[0]))) continue;
+    S[c.l] = dm.salas[c.l]; c.ar = [a]; C.push(c); (porArt[a] ||= []).push(c);
   }
   const dists = [...new Set(Object.values(S).map(s => s.dist).filter(Boolean))].sort((a, b) => a.localeCompare(b, "pt"));
   $("onde").insertAdjacentHTML("beforeend", dists.map(d => `<option value="${esc(d)}">${esc(d)}</option>`).join(""));

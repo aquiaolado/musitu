@@ -23,6 +23,9 @@ jobs:
           python-version: "3.12"
       - name: Recolher concertos, salas e artistas
         run: python3 -u scripts/recolher.py
+      - name: Ler as agendas nos sites dos músicos
+        run: python3 -u scripts/agendas_musicos.py
+        continue-on-error: true
       - name: Gravar no repositório (o Hostinger publica sozinho)
         run: |
           git config user.name "Musitu (recolha)"
