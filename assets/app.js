@@ -78,7 +78,8 @@ function verMapa() {
   }
   const enquadrar = () => { mapa.invalidateSize();
     if (st.onde === "perto" && eu) mapa.setView(eu, st.km <= 25 ? 10 : st.km <= 50 ? 9 : 8);
-    else if (pts.length) mapa.fitBounds(pts, {padding: [30, 30], maxZoom: 12}); };
+    else if (st.onde && pts.length) mapa.fitBounds(pts, {padding: [30, 30], maxZoom: 12});
+    else mapa.setView([39.7, -8.0], innerWidth < 600 ? 6 : 7); };
   enquadrar(); setTimeout(enquadrar, 250);
 }
 function proximas(a) {
