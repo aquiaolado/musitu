@@ -22,8 +22,11 @@ UA = "Musitu/1.0 (https://musitu.lagenda.pt; recolha diaria) python-urllib"
 CATS_MUSICA = {"musica", "classica", "coros", "jazz", "rock", "hiphop", "fado-mundo", "noite", "experimental", "opera"}
 
 
-NAO_MUSICA = re.compile(r"\b(conferencia|palestra|coloquio|seminario|exposicao|workshop|oficina|apresentacao do livro|lancamento do livro|visita guiada|regime juridico|tertulia literaria|feira|mercado|cinema|filme|teatro infantil|hora do conto|formacao|curso de)\b")
-MUSICA = re.compile(r"\b(concerto|recital|banda|orquestra|coro|fado|jazz|dj|live|ao vivo|musica|tributo|festival)\b")
+SUBCATS = {"classica", "coros", "jazz", "rock", "hiphop", "fado-mundo", "noite", "experimental", "opera"}
+OUTRAS = {"cinema", "literatura", "exposicoes", "oficinas", "conversas", "ciencia", "academia", "visitas-guiadas", "masterclasses",
+          "ilustracao", "pensamento", "patrimonio", "teatro", "circo", "marionetas", "humor", "magia", "roteiros", "natureza", "jogos", "moda", "feiras-culturais"}
+NAO_MUSICA = re.compile(r"\b(conferencia|palestra|coloquio|seminario|exposicao|workshop|oficina|apresentacao do livro|lancamento do livro|visita guiada|regime juridico|tertulia literaria|feira|mercado|cinema|filme|teatro infantil|hora do conto|formacao|curso de|aulas?|escola de|leitura|banda desenhada|bienal|vestuario)\b")
+MUSICA = re.compile(r"\b(concertos?|recital|orquestra|banda|coro|coral|fado|fadistas?|jazz|dj|tributo|quarteto|quinteto|trio|ensemble|filarmonica|tuna|cante|cantares|musica|musicas|em concerto|gospel|piano|guitarra)\b")
 
 
 def norm(t):
@@ -92,8 +95,15 @@ def recolher_lagenda(local):
     for e in d["ev"]:
         if not CATS_MUSICA.intersection(e["c"]):
             continue
-        if NAO_MUSICA.search(norm(e["n"] + " " + e["s"])) and not MUSICA.search(norm(e["n"] + " " + e["s"])):
-            continue  # conferências, exposições, oficinas… marcadas como música por engano
+        txt = norm(e["n"] + " " + e["s"])
+        sub = SUBCATS.intersection(e["c"])
+        if not sub:
+            # só «música» genérica: tem de parecer mesmo um concerto e não ter categorias de outra coisa
+            tem_artista = bool(e.get("ar"))
+            if OUTRAS.intersection(e["c"]) or NAO_MUSICA.search(txt) or not (MUSICA.search(txt) or tem_artista):
+                continue
+        elif NAO_MUSICA.search(txt) and not MUSICA.search(txt):
+            continue
         datas = [x for x in e["d"] if x >= hoje]
         if not datas or e["l"] not in d["lugares"]:
             continue

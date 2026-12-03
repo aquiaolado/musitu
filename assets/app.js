@@ -57,7 +57,7 @@ function rotuloDia(d) { const x = pd(d), dif = Math.round((x - hoje0()) / 864e5)
 function bilhete({c, s, d, dist}, semData) {
   const link = c.u || s.web || (c.pg ? `https://lagenda.pt/e/${c.pg}.html` : "");
   const arts = (c.ar || []).filter(a => A[a]).slice(0, 6);
-  const x = pd(d), hr = /^\d{1,2}h(\d{2})?$/.test(c.h || "") ? c.h : "", nota = c.h && !hr ? c.h : "";
+  const x = pd(d), mh = /^(\d{1,2}h(\d{2})?)/.exec(c.h || ""), hr = mh ? mh[1] : "", nota = c.h && c.h !== hr ? c.h : "";
   return `<article class="t" data-l="${esc(c.l)}">
   <div class="hora">${semData ? `${x.getDate()} ${M[x.getMonth()]}<small>${W[x.getDay()]}${hr ? " · " + esc(hr) : ""}</small>` : (hr ? esc(hr) : "—")}</div>
   <div><h3>${esc(c.n)}</h3>${c.s && c.s !== c.n ? `<div class="meta">${esc(c.s)}</div>` : ""}${nota ? `<div class="meta">${esc(nota)}</div>` : ""}
