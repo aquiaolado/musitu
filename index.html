@@ -4,12 +4,47 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>Musitu</title>
-<style>body{margin:0;min-height:100vh;display:grid;place-content:center;text-align:center;font:18px/1.5 system-ui,sans-serif;background:#1d3fbb;color:#fff}h1{font-size:56px;margin:0}</style>
+<title>Musitu · tu e os teus músicos</title>
+<meta name="theme-color" content="#1d3fbb">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="assets/app.css?v=1">
 </head>
 <body>
-<h1>Musitu</h1>
-<p>Tu e os teus músicos.</p>
-<p style="opacity:.7;font-size:14px">Página de teste — a ligação ao Hostinger funciona.</p>
+<header class="topo">
+  <a class="marca" href="#agenda">Musitu</a>
+  <span class="lema">tu e os teus músicos</span>
+  <nav id="nav">
+    <a href="#agenda">Agenda</a><a href="#mapa">Mapa</a><a href="#artistas">Músicos</a><a href="#seguidos">Os que sigo</a>
+  </nav>
+</header>
+
+<div class="filtros" id="filtros">
+  <input id="q" type="search" placeholder="Procurar músico, sala ou terra" aria-label="Procurar">
+  <div class="seg" id="quando" role="group" aria-label="Quando">
+    <button data-v="hoje">Hoje</button><button data-v="amanha">Amanhã</button><button data-v="fds">Fim de semana</button><button data-v="7" aria-pressed="true">7 dias</button><button data-v="tudo">Tudo</button>
+  </div>
+  <select id="onde" aria-label="Onde"><option value="">Todo o país</option><option value="perto">Perto de mim</option></select>
+  <select id="km" aria-label="Distância" hidden><option value="25">até 25 km</option><option value="50" selected>até 50 km</option><option value="100">até 100 km</option></select>
+  <select id="estilo" aria-label="Estilo"><option value="">Todos os estilos</option></select>
+  <label class="chk"><input type="checkbox" id="gratis"> Só entrada livre</label>
+</div>
+
+<main>
+  <section id="v-agenda" class="vista"><p class="conta" id="c-agenda"></p><div class="lista" id="l-agenda"></div><button class="mais" id="mais" hidden>Mostrar mais</button></section>
+  <section id="v-mapa" class="vista" hidden><p class="conta" id="c-mapa"></p><div id="mapa"></div></section>
+  <section id="v-artistas" class="vista" hidden><p class="conta" id="c-art"></p><div class="grelha" id="l-art"></div></section>
+  <section id="v-seguidos" class="vista" hidden><p class="conta" id="c-seg"></p><div class="lista" id="l-seg"></div></section>
+  <section id="v-artista" class="vista" hidden></section>
+</main>
+
+<footer class="pe">
+  <p>Musitu junta os concertos de música de todo o país e as páginas dos músicos. Atualizado todas as manhãs. Confirma sempre a hora e os bilhetes na página da sala.</p>
+  <p id="gerado"></p>
+</footer>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="assets/app.js?v=1"></script>
 </body>
 </html>
