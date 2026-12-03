@@ -178,39 +178,44 @@ def musicos_wikidata():
 
 # ------------------------------------------------ 4. Músicos portugueses da MusicBrainz
 MB = "https://musicbrainz.org/ws/2"
-MB_LOTE = 900  # consultas de ligações por recolha (1 por segundo); o resto fica para os dias seguintes
 
 
 def mb_get(caminho):
     time.sleep(1.1)  # regra da MusicBrainz: no máximo 1 pedido por segundo
-    return json.loads(obter(f"{MB}/{caminho}", timeout=60))
+    return json.loads(obter(f"{MB}/{caminho}", tentativas=1, timeout=60))
 
 
 def mb_lista():
-    """Todos os artistas com país Portugal na MusicBrainz (pessoas e grupos em atividade)."""
-    diz("MusicBrainz: a listar artistas portugueses…")
+    """Todos os artistas ligados a Portugal na MusicBrainz, já com as ligações (100 por pedido)."""
+    diz("MusicBrainz: a listar artistas portugueses com as ligações…")
+    PT = "781b0c54-3d54-362d-a941-8a617def4992"
     res, off, total = {}, 0, None
     while total is None or off < total:
-        try:
-            d = mb_get(f"artist?query=country:PT&fmt=json&limit=100&offset={off}")
-        except Exception as e:
-            diz(f"  MusicBrainz falhou ({e}); fica para a próxima recolha")
-            return None
-        total = d.get("count", 0)
+        d = None
+        for espera in (0, 30, 60, 120):
+            time.sleep(espera)
+            try:
+                d = mb_get(f"artist?area={PT}&inc=url-rels&fmt=json&limit=100&offset={off}")
+                break
+            except Exception as e:
+                diz(f"  pedido {off} falhou ({e})")
+        if d is None:
+            diz("  MusicBrainz indisponível; fica o que já se tinha")
+            return None if not res else res
+        total = d.get("artist-count", 0)
         for a in d.get("artists", []):
             if a.get("type") not in ("Person", "Group") or (a.get("life-span") or {}).get("ended"):
                 continue
-            res[a["id"]] = a["name"]
+            res[a["id"]] = (a["name"], ligacoes_mb(a.get("relations", [])))
         off += 100
-        if off % 1000 == 0 or off >= total:
+        if off % 500 == 0 or off >= total:
             diz(f"  {min(off, total)}/{total} lidos, {len(res)} em atividade")
     return res
 
 
-def mb_ligacoes(mbid):
-    d = mb_get(f"artist/{mbid}?inc=url-rels&fmt=json")
+def ligacoes_mb(relacoes):
     out = {}
-    for r in d.get("relations", []):
+    for r in relacoes:
         u = (r.get("url") or {}).get("resource", "")
         t = r.get("type", "")
         if not u:
@@ -232,20 +237,8 @@ def mb_ligacoes(mbid):
 
 def musicbrainz(cache):
     lista = mb_lista()
-    if lista is None:
-        return cache
-    cache.setdefault("nomes", {}).update(lista)
-    lig = cache.setdefault("lig", {})
-    falta = [m for m in lista if m not in lig]
-    diz(f"  {len(lig)} já com ligações consultadas, {len(falta)} por consultar (hoje até {MB_LOTE})")
-    for i, m in enumerate(falta[:MB_LOTE], 1):
-        try:
-            lig[m] = mb_ligacoes(m)
-        except Exception as e:
-            diz(f"  {m}: falhou ({e})")
-        if i % 50 == 0:
-            diz(f"  {i}/{min(len(falta), MB_LOTE)} consultados")
-            gravar("_cache_mb.json", cache)
+    if lista:
+        cache = {"nomes": {m: v[0] for m, v in lista.items()}, "lig": {m: v[1] for m, v in lista.items()}}
     return cache
 
 
