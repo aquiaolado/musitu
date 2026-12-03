@@ -22,6 +22,15 @@ UA = "Musitu/1.0 (https://musitu.lagenda.pt; recolha diaria) python-urllib"
 CATS_MUSICA = {"musica", "classica", "coros", "jazz", "rock", "hiphop", "fado-mundo", "noite", "experimental", "opera"}
 
 
+NAO_MUSICA = re.compile(r"\b(conferencia|palestra|coloquio|seminario|exposicao|workshop|oficina|apresentacao do livro|lancamento do livro|visita guiada|regime juridico|tertulia literaria|feira|mercado|cinema|filme|teatro infantil|hora do conto|formacao|curso de)\b")
+MUSICA = re.compile(r"\b(concerto|recital|banda|orquestra|coro|fado|jazz|dj|live|ao vivo|musica|tributo|festival)\b")
+
+
+def norm(t):
+    import unicodedata
+    return unicodedata.normalize("NFKD", t or "").encode("ascii", "ignore").decode().lower()
+
+
 def diz(msg):
     print(time.strftime("%H:%M:%S"), msg, flush=True)
 
@@ -83,6 +92,8 @@ def recolher_lagenda(local):
     for e in d["ev"]:
         if not CATS_MUSICA.intersection(e["c"]):
             continue
+        if NAO_MUSICA.search(norm(e["n"] + " " + e["s"])) and not MUSICA.search(norm(e["n"] + " " + e["s"])):
+            continue  # conferências, exposições, oficinas… marcadas como música por engano
         datas = [x for x in e["d"] if x >= hoje]
         if not datas or e["l"] not in d["lugares"]:
             continue

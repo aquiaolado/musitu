@@ -15,42 +15,85 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-<link rel="stylesheet" href="assets/app.css?v=3">
+<link rel="stylesheet" href="assets/app.css?v=10">
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="10" r="2.5" fill="currentColor"/></symbol>
+  <symbol id="i-busca" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-cor" viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" fill="currentColor"/></symbol>
+  <symbol id="i-cal" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 10h16M9 3v4M15 3v4" stroke="currentColor" stroke-width="2"/></symbol>
+  <symbol id="i-part" viewBox="0 0 24 24"><circle cx="6" cy="12" r="2.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="18" cy="6" r="2.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="18" cy="18" r="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="m8.2 10.8 7.6-3.6M8.2 13.2l7.6 3.6" stroke="currentColor" stroke-width="2"/></symbol>
+  <symbol id="i-lista" viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
+  <symbol id="i-mapa" viewBox="0 0 24 24"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+  <symbol id="i-pessoas" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+</svg>
+
 <header class="topo">
-  <a class="marca" href="#agenda">Musitu</a>
-  <span class="lema">tu e os teus músicos</span>
-  <nav id="nav">
-    <a href="#agenda">Agenda</a><a href="#mapa">Mapa</a><a href="#artistas">Músicos</a><a href="#seguidos">Os que sigo</a>
+  <a class="marca" href="#agenda" aria-label="Musitu, início"><img src="favicon.svg" alt="" width="34" height="34"><span>Musitu</span></a>
+  <div class="busca" role="search">
+    <svg><use href="#i-busca"/></svg>
+    <input id="q" type="search" placeholder="Procurar músico, sala ou terra" autocomplete="off" aria-label="Procurar" aria-controls="sug" aria-expanded="false">
+    <div id="sug" class="sug" role="listbox" hidden></div>
+  </div>
+  <button class="local" id="blocal" aria-haspopup="dialog"><svg><use href="#i-pin"/></svg><span id="local-txt">Todo o país</span></button>
+  <nav class="nav" id="nav" aria-label="Secções">
+    <a href="#agenda"><svg><use href="#i-lista"/></svg><span>Agenda</span></a>
+    <a href="#mapa" class="so-movel"><svg><use href="#i-mapa"/></svg><span>Mapa</span></a>
+    <a href="#artistas"><svg><use href="#i-pessoas"/></svg><span>Músicos</span></a>
+    <a href="#seguidos"><svg><use href="#i-cor"/></svg><span>Os meus</span></a>
   </nav>
 </header>
 
 <div class="filtros" id="filtros">
-  <input id="q" type="search" placeholder="Procurar músico, sala ou terra" aria-label="Procurar">
-  <div class="seg" id="quando" role="group" aria-label="Quando">
-    <button data-v="hoje">Hoje</button><button data-v="amanha">Amanhã</button><button data-v="fds">Fim de semana</button><button data-v="7" aria-pressed="true">7 dias</button><button data-v="tudo">Tudo</button>
+  <div class="chips" id="quando" role="group" aria-label="Quando">
+    <button data-v="hoje">Hoje</button><button data-v="amanha">Amanhã</button><button data-v="fds">Fim de semana</button><button data-v="7">Próximos 7 dias</button><button data-v="30">Próximo mês</button><button data-v="tudo">Tudo</button>
   </div>
-  <select id="onde" aria-label="Onde"><option value="">Todo o país</option><option value="perto">Perto de mim</option></select>
-  <select id="km" aria-label="Distância" hidden><option value="25">até 25 km</option><option value="50" selected>até 50 km</option><option value="100">até 100 km</option></select>
-  <select id="estilo" aria-label="Estilo"><option value="">Todos os estilos</option></select>
-  <label class="chk"><input type="checkbox" id="gratis"> Só entrada livre</label>
+  <div class="chips">
+    <button id="bgratis" aria-pressed="false">Entrada livre</button>
+    <select id="estilo" aria-label="Estilo"><option value="">Todos os estilos</option></select>
+  </div>
 </div>
 
-<main>
-  <section id="v-agenda" class="vista"><p class="conta" id="c-agenda"></p><div class="lista" id="l-agenda"></div><button class="mais" id="mais" hidden>Mostrar mais</button></section>
-  <section id="v-mapa" class="vista" hidden><p class="conta" id="c-mapa"></p><div id="mapa"></div></section>
-  <section id="v-artistas" class="vista" hidden><p class="conta" id="c-art"></p><div class="grelha" id="l-art"></div></section>
-  <section id="v-seguidos" class="vista" hidden><p class="conta" id="c-seg"></p><div class="lista" id="l-seg"></div></section>
+<main id="main">
+  <section id="v-agenda" class="vista">
+    <div class="agenda">
+      <div class="col-lista">
+        <div id="meus"></div>
+        <p class="conta" id="c-agenda" aria-live="polite"></p>
+        <div id="l-agenda"></div>
+        <button class="btn largo" id="mais" hidden>Mostrar mais dias</button>
+      </div>
+      <aside class="col-mapa"><div id="mapa1" class="mapa"></div></aside>
+    </div>
+  </section>
+  <section id="v-mapa" class="vista" hidden><p class="conta" id="c-mapa"></p><div id="mapa2" class="mapa grande"></div></section>
+  <section id="v-artistas" class="vista" hidden>
+    <div class="cab"><h1>Músicos e bandas</h1><label class="chk"><input type="checkbox" id="so-datas"> Só com concertos marcados</label></div>
+    <p class="conta" id="c-art"></p><div class="grelha" id="l-art"></div><button class="btn largo" id="mais-art" hidden>Mostrar mais</button>
+  </section>
+  <section id="v-seguidos" class="vista" hidden></section>
   <section id="v-artista" class="vista" hidden></section>
+  <section id="v-sala" class="vista" hidden></section>
 </main>
 
+<dialog id="dlocal" class="folha" aria-labelledby="dl-t">
+  <form method="dialog">
+    <h2 id="dl-t">Onde queres ver concertos?</h2>
+    <button class="btn pri largo" id="bperto" value="perto"><svg><use href="#i-pin"/></svg> Usar a minha localização</button>
+    <p class="meta" id="dl-msg"></p>
+    <label>Ou escolhe um distrito<select id="dist"><option value="">Todo o país</option></select></label>
+    <label>Até que distância?<select id="km"><option value="10">10 km</option><option value="25">25 km</option><option value="50" selected>50 km</option><option value="100">100 km</option></select></label>
+    <div class="acoes"><button class="btn pri" value="ok">Ver concertos</button><button class="btn" value="cancelar" formnovalidate>Fechar</button></div>
+  </form>
+</dialog>
+
 <footer class="pe">
-  <p>Musitu junta os concertos de música de todo o país e as páginas dos músicos. Atualizado todas as manhãs. Confirma sempre a hora e os bilhetes na página da sala.</p>
+  <p><b>Musitu</b> · tu e os teus músicos. Os concertos de todo o país e as páginas de todos os músicos portugueses, atualizados todas as manhãs. Confirma sempre a hora e os bilhetes na página da sala.</p>
   <p id="gerado"></p>
 </footer>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="assets/app.js?v=7"></script>
+<script src="assets/app.js?v=10"></script>
 </body>
 </html>
