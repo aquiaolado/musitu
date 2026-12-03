@@ -30,4 +30,5 @@ jobs:
           git add data
           if git diff --cached --quiet; then echo "Sem novidades."; exit 0; fi
           git commit -m "Recolha de $(date -u +%Y-%m-%d)"
+          git pull --rebase origin main
           git push

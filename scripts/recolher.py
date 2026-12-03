@@ -162,12 +162,12 @@ def musicos_wikidata():
     occ = "wd:Q639669 wd:Q177220 wd:Q488205 wd:Q36834 wd:Q855091 wd:Q486748 wd:Q2252262 wd:Q130857 wd:Q386854 wd:Q584301 wd:Q158852 wd:Q183945 wd:Q753110"
     tipos = "wd:Q215380 wd:Q5741069 wd:Q2088357 wd:Q641066"
     res = {}
-    for nome, sel in (("pessoas", f"VALUES ?o {{{occ}}} ?a wdt:P106 ?o; wdt:P27 wd:Q45 . FILTER NOT EXISTS {{?a wdt:P570 []}}"),
-                      ("bandas", f"VALUES ?t {{{tipos}}} ?a wdt:P31 ?t; wdt:P495 wd:Q45 . FILTER NOT EXISTS {{?a wdt:P576 []}}")):
-        q = f"SELECT DISTINCT ?a ?l WHERE {{ {sel} ?a rdfs:label ?l FILTER(LANG(?l)='pt') }}"
+    for nome, sel in (("pessoas", f"VALUES ?o {{{occ}}} ?a wdt:P106 ?o; wdt:P27 wd:Q45 . BIND(EXISTS{{?a wdt:P570 []}} AS ?fim)"),
+                      ("bandas", f"VALUES ?t {{{tipos}}} ?a wdt:P31 ?t; wdt:P495 wd:Q45 . BIND(EXISTS{{?a wdt:P576 []}} AS ?fim)")):
+        q = f"SELECT DISTINCT ?a ?l ?fim WHERE {{ {sel} ?a rdfs:label ?l FILTER(LANG(?l)='pt') }}"
         try:
             for b in sparql(q):
-                res[b["a"]["value"].rsplit("/", 1)[1]] = b["l"]["value"]
+                res[b["a"]["value"].rsplit("/", 1)[1]] = (b["l"]["value"], b.get("fim", {}).get("value") == "true")
             diz(f"  {nome}: {len(res)} no total até agora")
         except Exception as e:
             diz(f"  {nome}: Wikidata falhou ({e}); mantém-se a lista anterior")
@@ -204,12 +204,15 @@ def mb_lista():
             return None if not res else res
         total = d.get("artist-count", 0)
         for a in d.get("artists", []):
-            if a.get("type") not in ("Person", "Group", "Orchestra", "Choir") or (a.get("life-span") or {}).get("ended"):
+            if a.get("type") not in ("Person", "Group", "Orchestra", "Choir"):
                 continue
-            res[a["id"]] = (a["name"], ligacoes_mb(a.get("relations", [])))
+            l = ligacoes_mb(a.get("relations", []))
+            if (a.get("life-span") or {}).get("ended"):
+                l["fim"] = 1  # já faleceu ou a banda acabou: entra como histórico
+            res[a["id"]] = (a["name"], l)
         off += 100
         if off % 500 == 0 or off >= total:
-            diz(f"  {min(off, total)}/{total} lidos, {len(res)} em atividade")
+            diz(f"  {min(off, total)}/{total} lidos, {len(res)} guardados")
     return res
 
 
@@ -255,19 +258,21 @@ def main():
     antigos = ler_json("artistas.json", {"artistas": {}})["artistas"]
     wd_mus = None if sem_wd else musicos_wikidata()
     if wd_mus is None:  # mantém os músicos sem datas que já tínhamos
-        wd_mus = {v["q"]: v["n"] for v in antigos.values() if v.get("q") and v.get("so_wd")}
+        wd_mus = {v["q"]: (v["n"], bool(v.get("fim"))) for v in antigos.values() if v.get("q") and v.get("so_wd")}
 
     artistas = {}
     for s in com_datas:
         artistas[s] = {"n": art_lag[s][0], "q": cache.get(s, {}).get("q", ""), "web": cache.get(s, {}).get("web", "")}
     qids_ja = {v["q"] for v in artistas.values() if v["q"]}
-    for q, n in wd_mus.items():
+    for q, (n, fim) in wd_mus.items():
         if q in qids_ja:
             continue
         s = slug(n) or q.lower()
         if s in artistas:
             s = f"{s}-{q.lower()}"
         artistas[s] = {"n": n, "q": q, "web": "", "so_wd": 1}
+        if fim:
+            artistas[s]["fim"] = 1
 
     diz("4/5 A juntar as ligações (site, redes sociais, Spotify)…")
     lig = {} if sem_wd else ligacoes_wikidata([v["q"] for v in artistas.values()])
@@ -299,6 +304,8 @@ def main():
         if alvo:
             artistas[alvo]["mb"] = m
             for k, val in l.items():
+                if k == "fim" and not artistas[alvo].get("so_wd"):
+                    continue  # tem concertos marcados: está em atividade
                 artistas[alvo].setdefault(k, val)
                 if not artistas[alvo][k]:
                     artistas[alvo][k] = val

@@ -90,15 +90,15 @@ function proximas(a) {
 function artistas() {
   const q = norm(st.q.trim());
   const l = Object.entries(A).filter(([k, v]) => !q || norm(v.n).includes(q))
-    .map(([k, v]) => [k, v, proximas(k).length]).sort((x, y) => (y[2] > 0) - (x[2] > 0) || x[1].n.localeCompare(y[1].n, "pt"));
-  $("c-art").textContent = `${l.length} músicos e bandas${q ? " encontrados" : ""}. Os que têm concertos marcados aparecem primeiro.`;
-  $("l-art").innerHTML = l.slice(0, 400).map(([k, v, n]) => `<a class="cart" href="#a-${esc(k)}"><b>${seg.includes(k) ? "♥ " : ""}${esc(v.n)}</b><span>${n ? `${n} ${n === 1 ? "concerto" : "concertos"}` : "Sem datas marcadas"}</span></a>`).join("") || `<div class="vazio">Nenhum músico com esse nome.</div>`;
+    .map(([k, v]) => [k, v, proximas(k).length]).sort((x, y) => (y[2] > 0) - (x[2] > 0) || (!!x[1].fim) - (!!y[1].fim) || x[1].n.localeCompare(y[1].n, "pt"));
+  $("c-art").textContent = `${l.length} músicos e bandas${q ? " encontrados" : ""}. Primeiro os que têm concertos marcados, no fim os históricos.`;
+  $("l-art").innerHTML = l.slice(0, 400).map(([k, v, n]) => `<a class="cart" href="#a-${esc(k)}"><b>${seg.includes(k) ? "♥ " : ""}${esc(v.n)}</b><span>${n ? `${n} ${n === 1 ? "concerto" : "concertos"}` : v.fim ? "Histórico" : "Sem datas marcadas"}</span></a>`).join("") || `<div class="vazio">Nenhum músico com esse nome.</div>`;
 }
 function ficha(a) {
   const v = A[a]; if (!v) { location.hash = "artistas"; return; }
   const p = proximas(a), on = seg.includes(a);
   const links = Object.keys(LAB).filter(k => v[k]).map(k => `<a href="${esc(URL_[k](v[k]))}" target="_blank" rel="noopener">${LAB[k]}</a>`).join("");
-  $("v-artista").innerHTML = `<div class="ficha"><a href="#artistas">← Todos os músicos</a><h1>${esc(v.n)}</h1>
+  $("v-artista").innerHTML = `<div class="ficha"><a href="#artistas">← Todos os músicos</a><h1>${esc(v.n)}</h1>${v.fim ? `<p class="meta">Já não está em atividade. Fica aqui pela história e pela música que deixou.</p>` : ""}
   <button class="btn ${on ? "on" : "pri"}" id="bseg">${on ? "♥ A seguir" : "Seguir"}</button>
   <div class="links">${links || `<span class="meta">Ainda não temos as páginas deste músico.</span>`}</div>
   <h2>${p.length ? `Próximos concertos (${p.length})` : "Sem concertos marcados"}</h2>
