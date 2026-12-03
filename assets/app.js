@@ -99,11 +99,41 @@ function ficha(a) {
   const p = proximas(a), on = seg.includes(a);
   const links = Object.keys(LAB).filter(k => v[k]).map(k => `<a href="${esc(URL_[k](v[k]))}" target="_blank" rel="noopener">${LAB[k]}</a>`).join("");
   $("v-artista").innerHTML = `<div class="ficha"><a href="#artistas">← Todos os músicos</a><h1>${esc(v.n)}</h1>${v.fim ? `<p class="meta">Já não está em atividade. Fica aqui pela história e pela música que deixou.</p>` : ""}
+  ${v.bio ? `<p class="bio">${esc(v.bio)}</p>` : ""}
   <button class="btn ${on ? "on" : "pri"}" id="bseg">${on ? "♥ A seguir" : "Seguir"}</button>
+  <button class="btn" id="bedit">És deste projeto? Edita esta página</button>
   <div class="links">${links || `<span class="meta">Ainda não temos as páginas deste músico.</span>`}</div>
   <h2>${p.length ? `Próximos concertos (${p.length})` : "Sem concertos marcados"}</h2>
   <div class="lista">${p.map(bilhete).join("") || `<div class="vazio">Quando houver datas novas aparecem aqui${on ? "" : ". Segue para não perderes"}.</div>`}</div></div>`;
   $("bseg").onclick = () => { seg = on ? seg.filter(x => x !== a) : [...seg, a]; guardar(); ficha(a); };
+  $("bedit").onclick = () => editar(a);
+}
+function editar(a) {
+  const v = A[a], d = document.createElement("dialog"); d.className = "ed";
+  const linha = i => `<fieldset class="cl"><legend>Concerto ${i + 1}</legend><input type="date" name="d${i}" aria-label="Data"><input name="h${i}" placeholder="Hora (21h30)"><input name="sala${i}" placeholder="Sala ou local"><input name="cidade${i}" placeholder="Terra"><input name="p${i}" placeholder="Preço"><label class="chk"><input type="checkbox" name="g${i}"> Entrada livre</label><input name="u${i}" placeholder="Ligação para bilhetes ou mais informação"></fieldset>`;
+  d.innerHTML = `<form method="dialog" id="fed"><h2>Editar a página de ${esc(v.n)}</h2>
+  <p class="meta">As alterações são vistas pela equipa do Musitu antes de aparecerem no site. O email não é publicado; serve só para te contactarmos se for preciso.</p>
+  <label>O teu nome<input name="quem" required></label><label>O teu email<input name="email" type="email" required></label>
+  <label>Descrição (curta)<textarea name="bio" rows="3" maxlength="1200">${esc(v.bio || "")}</textarea></label>
+  ${Object.entries(LAB).map(([k, n]) => `<label>${n}<input name="l_${k}" type="url" placeholder="https://" value="${v[k] ? esc(URL_[k](v[k])) : ""}"></label>`).join("")}
+  <h3>Acrescentar concertos</h3>${[0, 1, 2].map(linha).join("")}
+  <label>Mais alguma coisa?<textarea name="nota" rows="2" maxlength="600"></textarea></label>
+  <input name="website" class="armadilha" tabindex="-1" autocomplete="off">
+  <p id="ed-msg" class="meta"></p><div class="acoes"><button class="btn pri" value="enviar">Enviar</button> <button class="btn" value="cancelar" formnovalidate>Cancelar</button></div></form>`;
+  document.body.append(d); d.showModal();
+  d.querySelector("#fed").addEventListener("submit", ev => {
+    if (ev.submitter?.value !== "enviar") { d.close(); d.remove(); return; }
+    ev.preventDefault();
+    const f = new FormData(ev.target), lig = {}, concertos = [];
+    for (const k of Object.keys(LAB)) { const x = (f.get("l_" + k) || "").trim(); if (x && x !== (v[k] ? URL_[k](v[k]) : "")) lig[k] = x; }
+    for (const i of [0, 1, 2]) if (f.get("d" + i) && f.get("sala" + i)) concertos.push({d: f.get("d" + i), h: f.get("h" + i), sala: f.get("sala" + i), cidade: f.get("cidade" + i), p: f.get("p" + i), g: f.get("g" + i) ? 1 : 0, u: f.get("u" + i)});
+    const corpo = {artista: a, nome: v.n, quem: f.get("quem"), email: f.get("email"), bio: (f.get("bio") || "") === (v.bio || "") ? "" : f.get("bio"), lig, concertos, nota: f.get("nota"), website: f.get("website")};
+    $("ed-msg").textContent = "A enviar…";
+    fetch("editar.php", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(corpo)}).then(r => r.json())
+      .then(r => { if (r.ok) { ev.target.innerHTML = `<h2>Obrigado!</h2><p>Recebemos as alterações para ${esc(v.n)}. Aparecem no site depois de vistas pela equipa.</p><button class="btn pri" value="cancelar">Fechar</button>`; } else $("ed-msg").textContent = r.erro || "Não foi possível enviar."; })
+      .catch(() => { $("ed-msg").textContent = "Não foi possível enviar. Tenta outra vez."; });
+  });
+  d.addEventListener("close", () => d.remove());
 }
 function seguidos() {
   if (!seg.length) { $("c-seg").textContent = ""; $("l-seg").innerHTML = `<div class="vazio">Ainda não segues nenhum músico. Abre a ficha de um músico e carrega em «Seguir».</div>`; return; }
@@ -141,7 +171,7 @@ function ligar() {
 }
 function alertar(t) { $("c-agenda").textContent = t; $("c-mapa").textContent = t; }
 
-Promise.all([fetch("data/concertos.json").then(r => r.json()), fetch("data/artistas.json").then(r => r.json()), fetch("data/concertos_musicos.json").then(r => r.ok ? r.json() : null).catch(() => null)]).then(([dc, da, dm]) => {
+Promise.all([fetch("data/concertos.json").then(r => r.json()), fetch("data/artistas.json").then(r => r.json()), fetch("data/concertos_musicos.json").then(r => r.ok ? r.json() : null).catch(() => null), fetch("edicoes.php", {cache: "no-store"}).then(r => r.ok ? r.json() : null).catch(() => null)]).then(([dc, da, dm, de]) => {
   C = dc.concertos; S = dc.salas; A = da.artistas;
   // liga concertos a músicos: pela lista do Lagenda e pelo nome do músico no título
   const nomes = Object.entries(A).filter(([k, v]) => v.n.length >= 6 || v.n.includes(" ")).map(([k, v]) => [k, new RegExp(`(^|[^a-z0-9])${norm(v.n).replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}([^a-z0-9]|$)`)]);
@@ -155,6 +185,23 @@ Promise.all([fetch("data/concertos.json").then(r => r.json()), fetch("data/artis
   if (dm) for (const c of dm.concertos) {
     const a = c.a[0]; if (!A[a] || (porArt[a] || []).some(x => x.d.includes(c.d[0]))) continue;
     S[c.l] = dm.salas[c.l]; c.ar = [a]; C.push(c); (porArt[a] ||= []).push(c);
+  }
+  // edições aprovadas feitas pelos próprios músicos
+  if (de) {
+    const centro = {};
+    for (const x of Object.values(S)) if (x.lat && x.c) { const k = norm(x.c), a = centro[k] ||= [0, 0, 0, x.dist]; a[0] += x.lat; a[1] += x.lon; a[2]++; }
+    for (const [a, e] of Object.entries(de)) {
+      if (!A[a]) continue;
+      if (e.bio) A[a].bio = e.bio;
+      for (const [k, v] of Object.entries(e.lig || {})) A[a][k] = v;
+      for (const c of e.concertos || []) {
+        const ce = centro[norm(c.cidade || "")], l = "e" + norm(c.sala + "|" + c.cidade).replace(/[^a-z0-9]/g, "").slice(0, 40);
+        S[l] ||= {n: c.sala, c: c.cidade, lat: ce ? ce[0] / ce[2] : null, lon: ce ? ce[1] / ce[2] : null, dist: ce ? ce[3] : "", web: ""};
+        if ((porArt[a] || []).some(x => x.d.includes(c.d))) continue;
+        const nc = {n: A[a].n, s: "", c: [], l, d: [c.d], h: c.h, p: c.p, g: c.g, a: [a], ar: [a], u: c.u, f: "o próprio músico"};
+        C.push(nc); (porArt[a] ||= []).push(nc);
+      }
+    }
   }
   const dists = [...new Set(Object.values(S).map(s => s.dist).filter(Boolean))].sort((a, b) => a.localeCompare(b, "pt"));
   $("onde").insertAdjacentHTML("beforeend", dists.map(d => `<option value="${esc(d)}">${esc(d)}</option>`).join(""));

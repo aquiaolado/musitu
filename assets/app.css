@@ -53,3 +53,12 @@ main{max-width:1240px;margin:0 auto;padding:16px max(4vw,16px) 40px}
 .links a{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--linha);background:var(--card);text-decoration:none;display:inline-flex;align-items:center}
 .pe{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px) 30px;color:var(--mut);font-size:14px}
 @media(max-width:600px){.t{grid-template-columns:70px minmax(0,1fr)}.d b{font-size:28px}.lado{grid-column:1/-1;flex-direction:row;align-items:center;border-top:1px solid var(--linha)}#nav{margin-left:0;width:100%}}
+.bio{max-width:70ch;font-size:17px}
+#bedit{margin-left:8px}
+dialog.ed{border:0;border-radius:16px;max-width:min(560px,94vw);width:100%;padding:20px 22px;background:var(--card);color:var(--ink)}
+dialog.ed::backdrop{background:#0008}
+.ed label{display:block;margin:8px 0;font-size:15px}
+.ed input:not([type=checkbox]),.ed textarea{display:block;width:100%;margin-top:4px;min-height:44px;border:1px solid var(--linha);border-radius:10px;background:var(--bg);color:var(--ink);padding:8px 12px;font-size:16px}
+.ed .cl{border:1px solid var(--linha);border-radius:12px;margin:10px 0;display:grid;gap:6px}
+.ed .armadilha{position:absolute;left:-9999px;width:1px;height:1px}
+.ed .acoes{display:flex;gap:8px;flex-wrap:wrap}
