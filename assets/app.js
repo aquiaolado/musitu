@@ -102,11 +102,13 @@ function desenhaMapa(id, r) {
   let m = mapas[id];
   if (!m) {
     m = mapas[id] = {mapa: L.map(id, {scrollWheelZoom: id === "mapa2"}).setView([39.7, -8.0], 7)};
-    L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png", {maxZoom: 19, attribution: "© OpenStreetMap © CARTO"}).addTo(m.mapa);
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {maxZoom: 19, attribution: "© OpenStreetMap"}).addTo(m.mapa);
   }
   m.mapa.invalidateSize();
   if (m.camada) m.camada.remove();
-  m.camada = L.layerGroup().addTo(m.mapa);
+  m.camada = (L.markerClusterGroup ? L.markerClusterGroup({showCoverageOnHover: false, maxClusterRadius: 45,
+    iconCreateFunction: cl => { const n = cl.getAllChildMarkers().reduce((a, k) => a + (k.options.n || 1), 0), t = Math.min(52, 30 + Math.sqrt(n) * 4);
+      return L.divIcon({className: "", html: `<div class="pin grupo" style="width:${t}px;height:${t}px">${n}</div>`, iconSize: [t, t]}); }}) : L.layerGroup()).addTo(m.mapa);
   const grupos = {}; for (const x of r) (grupos[x.c.l] ||= []).push(x);
   const pts = [];
   for (const [l, g] of Object.entries(grupos)) {
@@ -114,7 +116,7 @@ function desenhaMapa(id, r) {
     const n = g.length, tam = Math.min(46, 24 + Math.sqrt(n) * 6), livre = g.every(x => x.c.g);
     const ic = L.divIcon({className: "", html: `<div class="pin${livre ? " livre" : ""}" style="width:${tam}px;height:${tam}px">${n}</div>`, iconSize: [tam, tam], iconAnchor: [tam/2, tam/2]});
     const html = `<div class="pop"><b>${esc(s.n)}</b>${esc(s.c || "")}<ul>${g.slice(0, 12).map(x => { const d = pd(x.d); return `<li>${W[d.getDay()]} ${d.getDate()} ${M[d.getMonth()]}${x.c.h ? " · " + esc(x.c.h) : ""} — ${esc(x.c.n)}</li>`; }).join("")}</ul>${n > 12 ? `e mais ${n - 12}… ` : ""}<a href="#s-${esc(l)}">Ver a sala</a></div>`;
-    L.marker([s.lat, s.lon], {icon: ic, title: s.n}).bindPopup(html, {maxWidth: 300}).addTo(m.camada);
+    L.marker([s.lat, s.lon], {icon: ic, title: s.n, n}).bindPopup(html, {maxWidth: 300}).addTo(m.camada);
     pts.push([s.lat, s.lon]);
   }
   const Lc = st.local;
@@ -164,7 +166,7 @@ function sala(l) {
   ${s.lat ? `<div id="mapa3" class="mapa mini"></div>` : ""}
   <h2>${r.length ? `Próximos concertos (${r.length})` : "Sem concertos marcados"}</h2>${r.map(x => bilhete(x, true)).join("") || `<div class="vazio">Não temos concertos marcados para esta sala.</div>`}</div>`;
   if (s.lat && window.L) { if (mapas.mapa3) { mapas.mapa3.remove(); } const m = mapas.mapa3 = L.map("mapa3", {scrollWheelZoom: false, zoomControl: false}).setView([s.lat, s.lon], 15);
-    L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png", {maxZoom: 19, attribution: "© OpenStreetMap © CARTO"}).addTo(m);
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {maxZoom: 19, attribution: "© OpenStreetMap"}).addTo(m);
     L.marker([s.lat, s.lon], {icon: L.divIcon({className: "", html: `<div class="pin" style="width:28px;height:28px">♪</div>`, iconSize: [28, 28]})}).addTo(m); }
 }
 function seguidos() {
@@ -292,6 +294,11 @@ function ligar() {
   addEventListener("hashchange", () => { rota(); scrollTo(0, 0); });
   ligarLocal();
 }
+
+/* ---------- altura do topo, para os títulos dos dias encostarem aos filtros ---------- */
+const medir = () => { const t = document.querySelector(".topo").offsetHeight, f = $("filtros").hidden ? 0 : $("filtros").offsetHeight;
+  document.documentElement.style.setProperty("--topo", t + "px"); document.documentElement.style.setProperty("--cab", (t + f) + "px"); };
+new ResizeObserver(medir).observe(document.body); addEventListener("hashchange", () => setTimeout(medir, 0));
 
 /* ---------- arranque ---------- */
 const json = u => fetch(u, {cache: u.endsWith(".php") ? "no-store" : "default"}).then(r => r.ok ? r.json() : null).catch(() => null);

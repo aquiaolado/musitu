@@ -29,7 +29,7 @@ svg{width:20px;height:20px;flex:none}
 .nav a{display:flex;align-items:center;gap:6px;color:#fff;text-decoration:none;padding:0 12px;height:44px;border-radius:999px}
 .nav a.on{background:#fff;color:var(--azul)}
 .so-movel{display:none!important}
-.filtros{position:sticky;top:64px;z-index:900;background:var(--card);border-bottom:1px solid var(--linha);display:flex;flex-wrap:wrap;gap:8px 16px;padding:10px max(3vw,14px)}
+.filtros{position:sticky;top:var(--topo,64px);z-index:900;background:var(--card);border-bottom:1px solid var(--linha);display:flex;flex-wrap:wrap;gap:8px 16px;padding:10px max(3vw,14px)}
 .chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
 .chips button,.chips select{flex:none;height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--linha);background:var(--bg);cursor:pointer;font-size:15px;white-space:nowrap}
 .chips button[aria-pressed=true]{background:var(--azul);border-color:var(--azul);color:#fff}
@@ -37,7 +37,7 @@ svg{width:20px;height:20px;flex:none}
 main{max-width:1320px;margin:0 auto;padding:18px max(3vw,14px) 40px}
 .agenda{display:grid;grid-template-columns:minmax(0,1fr);gap:22px}
 .col-mapa{display:none}
-@media(min-width:1100px){.agenda{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}.col-mapa{display:block}.col-mapa .mapa{position:sticky;top:132px;height:calc(100vh - 150px)}}
+@media(min-width:1100px){.agenda{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}.col-mapa{display:block}.col-mapa .mapa{position:sticky;top:calc(var(--cab,124px) + 12px);height:calc(100vh - var(--cab,124px) - 24px)}}
 .mapa{border-radius:16px;border:1px solid var(--linha);overflow:hidden;background:var(--card)}
 .mapa.grande{height:calc(100vh - 210px);min-height:380px}
 .conta{color:var(--mut);margin:0 0 10px;font-size:15px}
@@ -54,7 +54,7 @@ main{max-width:1320px;margin:0 auto;padding:18px max(3vw,14px) 40px}
 .convite p{margin:0 0 10px;opacity:.9}
 .convite .btn{background:#fff;color:var(--azul);border:0}
 .dia{margin:0 0 18px}
-.dia>h2{position:sticky;top:124px;z-index:5;background:var(--bg);margin:0;padding:8px 0;font-size:15px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.02em;display:flex;align-items:baseline;gap:10px}
+.dia>h2{position:sticky;top:var(--cab,124px);z-index:5;background:var(--bg);margin:0;padding:8px 0;font-size:15px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.02em;display:flex;align-items:baseline;gap:10px}
 .dia>h2 b{font-size:26px;color:var(--ink);font-stretch:115%;text-transform:none;letter-spacing:0}
 .dia>h2 em{font-style:normal;margin-left:auto;font-size:14px;text-transform:none}
 .t{display:grid;grid-template-columns:62px minmax(0,1fr);gap:0 14px;background:var(--card);border:1px solid var(--linha);border-radius:14px;padding:12px 14px;margin-bottom:8px;box-shadow:var(--sombra)}
@@ -128,11 +128,12 @@ dialog .acoes{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
   .nav a.on{background:transparent;color:var(--azul2)}
   .nav a svg{width:22px;height:22px}
   .so-movel{display:flex!important}
-  .filtros{top:60px;padding:8px 12px;flex-direction:column;gap:6px}
-  .dia>h2{top:160px}
+  .filtros{padding:8px 12px;flex-direction:column;gap:6px}
   html{scroll-padding-top:200px}
   .t{grid-template-columns:54px minmax(0,1fr)}
   .acoes-t{margin-left:0}
   .av.g{width:64px;height:64px;font-size:24px}
 }
 @media(prefers-reduced-motion:no-preference){.t{animation:entra .2s ease both}@keyframes entra{from{opacity:0;transform:translateY(4px)}}}
+.pin.grupo{background:#10142a;border-color:#fff}
+.marker-cluster{background:none}
