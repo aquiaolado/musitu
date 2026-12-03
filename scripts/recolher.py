@@ -204,7 +204,7 @@ def mb_lista():
             return None if not res else res
         total = d.get("artist-count", 0)
         for a in d.get("artists", []):
-            if a.get("type") not in ("Person", "Group") or (a.get("life-span") or {}).get("ended"):
+            if a.get("type") not in ("Person", "Group", "Orchestra", "Choir") or (a.get("life-span") or {}).get("ended"):
                 continue
             res[a["id"]] = (a["name"], ligacoes_mb(a.get("relations", [])))
         off += 100
@@ -303,8 +303,6 @@ def main():
                 if not artistas[alvo][k]:
                     artistas[alvo][k] = val
             continue
-        if not any(l.values()):
-            continue
         s_ = slug(n) or m[:8]
         if s_ in artistas:
             s_ = f"{s_}-{m[:6]}"
@@ -313,8 +311,7 @@ def main():
         novos += 1
     diz(f"  MusicBrainz acrescentou {novos} músicos novos")
     # quem não tem datas nem nenhuma ligação não acrescenta nada ao site
-    artistas = {s: v for s, v in artistas.items()
-                if not v.get("so_wd") or any(v.get(k) for k in LIG)}
+    # entram todos, mesmo sem ligações: a ficha fica pronta para quando houver datas
 
     hoje = date.today().isoformat()
     gravar("concertos.json", {"gerado": hoje, "cats": cats, "dists": dists, "salas": salas, "concertos": conc})
