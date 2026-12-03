@@ -96,7 +96,12 @@ def recolher_lagenda(local):
     for k in usadas:
         v = d["lugares"][k]
         f = fichas.get(k, [])
-        salas[k] = {"n": v[0], "c": v[1], "lat": v[2], "lon": v[3], "dist": v[5],
+        lat, lon = v[2], v[3]
+        if lat is not None and lon is not None and 36 < lat < 43 and 6 < lon < 10:
+            lon = -lon  # coordenada com o sinal trocado na fonte
+        if lat is None or lon is None:
+            lat = lon = None
+        salas[k] = {"n": v[0], "c": v[1], "lat": lat, "lon": lon, "dist": v[5],
                     "web": f[5] if len(f) > 5 else "", "mor": f[2] if len(f) > 2 else ""}
     diz(f"  {len(conc)} concertos de música em {len(salas)} salas")
     cats = {c: n for c, n in d["cats"] if c in CATS_MUSICA}

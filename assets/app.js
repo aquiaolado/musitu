@@ -33,7 +33,7 @@ function filtrar(semLugar) {
     if (st.gratis && !c.g) continue;
     if (st.estilo && !c.c.includes(st.estilo)) continue;
     let dist = null;
-    if (!semLugar && st.onde === "perto" && eu) { dist = hv(eu, [s.lat, s.lon]); if (dist > st.km) continue; }
+    if (!semLugar && st.onde === "perto" && eu) { if (!s.lat) continue; dist = hv(eu, [s.lat, s.lon]); if (dist > st.km) continue; }
     else if (!semLugar && st.onde && st.onde !== "perto" && s.dist !== st.onde) continue;
     if (q && !norm(`${c.n} ${c.s} ${s.n} ${s.c} ${(c.ar||[]).map(a => A[a]?.n).join(" ")}`).includes(q)) continue;
     out.push({c, s, d: datas[0], mais: datas.length - 1, dist});
@@ -61,7 +61,7 @@ function verMapa() {
     mapa = L.map("mapa", {scrollWheelZoom: false}).setView([39.6, -8.1], 7);
     L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {maxZoom: 18, attribution: "© OpenStreetMap"}).addTo(mapa);
   }
-  setTimeout(() => mapa.invalidateSize(), 50);
+  mapa.invalidateSize();
   if (camada) camada.remove();
   camada = L.layerGroup().addTo(mapa);
   const r = filtrar(), grupos = {};
@@ -70,14 +70,16 @@ function verMapa() {
   $("c-mapa").textContent = `${r.length} ${r.length === 1 ? "concerto" : "concertos"} em ${ls.length} ${ls.length === 1 ? "sala" : "salas"}. Toca num círculo para ver o que há.`;
   const pts = [];
   for (const l of ls) {
-    const s = S[l], g = grupos[l], n = g.length, tam = Math.min(44, 24 + n * 2);
+    const s = S[l], g = grupos[l], n = g.length; if (!s.lat || !s.lon) continue; const tam = Math.min(44, 24 + n * 2);
     const ic = L.divIcon({className: "", html: `<div class="pin" style="width:${tam}px;height:${tam}px">${n}</div>`, iconSize: [tam, tam], iconAnchor: [tam/2, tam/2]});
     const html = `<div class="pop"><b>${esc(s.n)}</b>${esc(s.c)}<ul>${g.slice(0, 20).map(x => { const d = pd(x.d); return `<li>${W[d.getDay()]} ${d.getDate()} ${M[d.getMonth()]}${x.c.h ? " · " + esc(x.c.h) : ""} — ${esc(x.c.n)}${x.c.g ? " (entrada livre)" : ""}</li>`; }).join("")}</ul>${n > 20 ? `e mais ${n - 20}…` : ""}${s.web ? `<br><a href="${esc(s.web)}" target="_blank" rel="noopener">Página da sala</a>` : ""}</div>`;
     L.marker([s.lat, s.lon], {icon: ic}).bindPopup(html, {maxWidth: 300}).addTo(camada);
     pts.push([s.lat, s.lon]);
   }
-  if (st.onde === "perto" && eu) mapa.setView(eu, st.km <= 25 ? 10 : st.km <= 50 ? 9 : 8);
-  else if (pts.length) mapa.fitBounds(pts, {padding: [30, 30], maxZoom: 12});
+  const enquadrar = () => { mapa.invalidateSize();
+    if (st.onde === "perto" && eu) mapa.setView(eu, st.km <= 25 ? 10 : st.km <= 50 ? 9 : 8);
+    else if (pts.length) mapa.fitBounds(pts, {padding: [30, 30], maxZoom: 12}); };
+  enquadrar(); setTimeout(enquadrar, 250);
 }
 function proximas(a) {
   const hoje = iso(new Date());
