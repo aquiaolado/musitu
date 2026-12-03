@@ -7,7 +7,8 @@ const pd = s => { const [a,b,c] = s.split("-").map(Number); return new Date(a, b
 const norm = s => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 const hv = (a, b) => { const r = Math.PI/180, x = Math.sin((b[0]-a[0])*r/2)**2 + Math.cos(a[0]*r)*Math.cos(b[0]*r)*Math.sin((b[1]-a[1])*r/2)**2; return 12742*Math.asin(Math.sqrt(x)); };
 const LAB = {web:"Site oficial", ig:"Instagram", fb:"Facebook", yt:"YouTube", sp:"Spotify", bc:"Bandcamp"};
-const URL_ = {web:x=>x, ig:x=>`https://www.instagram.com/${x}/`, fb:x=>`https://www.facebook.com/${x}`, yt:x=>`https://www.youtube.com/channel/${x}`, sp:x=>`https://open.spotify.com/artist/${x}`, bc:x=>`https://${x}.bandcamp.com/`};
+const URL0 = {web:x=>x, ig:x=>`https://www.instagram.com/${x}/`, fb:x=>`https://www.facebook.com/${x}`, yt:x=>`https://www.youtube.com/channel/${x}`, sp:x=>`https://open.spotify.com/artist/${x}`, bc:x=>`https://${x}.bandcamp.com/`};
+const URL_ = new Proxy(URL0, {get: (o, k) => x => /^https?:/.test(x) ? x : o[k](x)});
 
 let C = [], S = {}, A = {}, porArt = {}, eu = null, mapa = null, camada = null, limite = 60;
 const st = {quando: "7", onde: "", km: 50, estilo: "", gratis: false, q: ""};

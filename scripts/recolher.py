@@ -75,7 +75,7 @@ def slug(t):
 
 # ---------------------------------------------------------------- 1. Lagenda
 def recolher_lagenda(local):
-    diz("1/4 A ler os dados do Lagenda…")
+    diz("1/5 A ler os dados do Lagenda…")
     d = ler_lagenda(local, "dados.json")
     fichas = ler_lagenda(local, "fichas.json")
     hoje = date.today().isoformat()
@@ -112,7 +112,7 @@ def recolher_lagenda(local):
 def qids_lagenda(local, slugs, cache):
     """Lê o Wikidata ID (e o site) das páginas de artista do Lagenda; guarda em cache."""
     novos = [s for s in slugs if s not in cache]
-    diz(f"2/4 Ligações dos artistas: {len(slugs)} com datas, {len(novos)} por consultar")
+    diz(f"2/5 Ligações dos artistas: {len(slugs)} com datas, {len(novos)} por consultar")
     for i, s in enumerate(novos, 1):
         try:
             if local:
@@ -134,6 +134,7 @@ def qids_lagenda(local, slugs, cache):
 
 
 LIG = {"web": "P856", "ig": "P2003", "fb": "P2013", "yt": "P2397", "sp": "P1902", "bc": "P3283"}
+WDQ = dict(LIG, mb="P434")  # o que se pede à Wikidata (inclui o código MusicBrainz)
 
 
 def ligacoes_wikidata(qids):
@@ -141,13 +142,13 @@ def ligacoes_wikidata(qids):
     qids = sorted(set(q for q in qids if q))
     for i in range(0, len(qids), 150):
         lote = qids[i:i + 150]
-        sel = " ".join(f"(SAMPLE(?{k}) AS ?{k}_)" for k in LIG)
-        opt = " ".join(f"OPTIONAL{{?a wdt:{p} ?{k}}}" for k, p in LIG.items())
+        sel = " ".join(f"(SAMPLE(?{k}) AS ?{k}_)" for k in WDQ)
+        opt = " ".join(f"OPTIONAL{{?a wdt:{p} ?{k}}}" for k, p in WDQ.items())
         q = f"SELECT ?a {sel} WHERE {{ VALUES ?a {{{' '.join('wd:' + x for x in lote)}}} {opt} }} GROUP BY ?a"
         try:
             for b in sparql(q):
                 qid = b["a"]["value"].rsplit("/", 1)[1]
-                out[qid] = {k: b[k + "_"]["value"] for k in LIG if k + "_" in b}
+                out[qid] = {k: b[k + "_"]["value"] for k in WDQ if k + "_" in b}
         except Exception as e:
             diz(f"  Wikidata falhou neste lote ({e}); fica para a próxima recolha")
         diz(f"  Wikidata: {min(i + 150, len(qids))}/{len(qids)} artistas")
@@ -157,7 +158,7 @@ def ligacoes_wikidata(qids):
 
 # ------------------------------------------- 3. Músicos portugueses da Wikidata
 def musicos_wikidata():
-    diz("3/4 A procurar músicos portugueses na Wikidata…")
+    diz("3/5 A procurar músicos portugueses na Wikidata…")
     occ = "wd:Q639669 wd:Q177220 wd:Q488205 wd:Q36834 wd:Q855091 wd:Q486748 wd:Q2252262 wd:Q130857 wd:Q386854 wd:Q584301 wd:Q158852 wd:Q183945 wd:Q753110"
     tipos = "wd:Q215380 wd:Q5741069 wd:Q2088357 wd:Q641066"
     res = {}
@@ -173,6 +174,79 @@ def musicos_wikidata():
             return None
         time.sleep(3)
     return res
+
+
+# ------------------------------------------------ 4. Músicos portugueses da MusicBrainz
+MB = "https://musicbrainz.org/ws/2"
+MB_LOTE = 900  # consultas de ligações por recolha (1 por segundo); o resto fica para os dias seguintes
+
+
+def mb_get(caminho):
+    time.sleep(1.1)  # regra da MusicBrainz: no máximo 1 pedido por segundo
+    return json.loads(obter(f"{MB}/{caminho}", timeout=60))
+
+
+def mb_lista():
+    """Todos os artistas com país Portugal na MusicBrainz (pessoas e grupos em atividade)."""
+    diz("MusicBrainz: a listar artistas portugueses…")
+    res, off, total = {}, 0, None
+    while total is None or off < total:
+        try:
+            d = mb_get(f"artist?query=country:PT&fmt=json&limit=100&offset={off}")
+        except Exception as e:
+            diz(f"  MusicBrainz falhou ({e}); fica para a próxima recolha")
+            return None
+        total = d.get("count", 0)
+        for a in d.get("artists", []):
+            if a.get("type") not in ("Person", "Group") or (a.get("life-span") or {}).get("ended"):
+                continue
+            res[a["id"]] = a["name"]
+        off += 100
+        if off % 1000 == 0 or off >= total:
+            diz(f"  {min(off, total)}/{total} lidos, {len(res)} em atividade")
+    return res
+
+
+def mb_ligacoes(mbid):
+    d = mb_get(f"artist/{mbid}?inc=url-rels&fmt=json")
+    out = {}
+    for r in d.get("relations", []):
+        u = (r.get("url") or {}).get("resource", "")
+        t = r.get("type", "")
+        if not u:
+            continue
+        m = re.search(r"instagram\.com/([^/?#]+)", u)
+        if m: out.setdefault("ig", m.group(1)); continue
+        m = re.search(r"facebook\.com/([^?#]+?)/?$", u)
+        if m: out.setdefault("fb", m.group(1)); continue
+        m = re.search(r"open\.spotify\.com/artist/([A-Za-z0-9]+)", u)
+        if m: out.setdefault("sp", m.group(1)); continue
+        m = re.search(r"youtube\.com/channel/([A-Za-z0-9_-]+)", u)
+        if m: out.setdefault("yt", m.group(1)); continue
+        if "youtube.com/" in u: out.setdefault("yt", u); continue
+        m = re.search(r"https?://([a-z0-9-]+)\.bandcamp\.com", u)
+        if m: out.setdefault("bc", m.group(1)); continue
+        if t == "official homepage": out.setdefault("web", u)
+    return out
+
+
+def musicbrainz(cache):
+    lista = mb_lista()
+    if lista is None:
+        return cache
+    cache.setdefault("nomes", {}).update(lista)
+    lig = cache.setdefault("lig", {})
+    falta = [m for m in lista if m not in lig]
+    diz(f"  {len(lig)} já com ligações consultadas, {len(falta)} por consultar (hoje até {MB_LOTE})")
+    for i, m in enumerate(falta[:MB_LOTE], 1):
+        try:
+            lig[m] = mb_ligacoes(m)
+        except Exception as e:
+            diz(f"  {m}: falhou ({e})")
+        if i % 50 == 0:
+            diz(f"  {i}/{min(len(falta), MB_LOTE)} consultados")
+            gravar("_cache_mb.json", cache)
+    return cache
 
 
 # ------------------------------------------------------------------- principal
@@ -202,7 +276,7 @@ def main():
             s = f"{s}-{q.lower()}"
         artistas[s] = {"n": n, "q": q, "web": "", "so_wd": 1}
 
-    diz("4/4 A juntar as ligações (site, redes sociais, Spotify)…")
+    diz("4/5 A juntar as ligações (site, redes sociais, Spotify)…")
     lig = {} if sem_wd else ligacoes_wikidata([v["q"] for v in artistas.values()])
     if not lig:  # sem Wikidata: aproveita as ligações da recolha anterior
         for s, v in antigos.items():
@@ -215,6 +289,36 @@ def main():
             if k == "web" and v.get("web"):
                 continue
             v[k] = val
+    if not sem_wd:
+        diz("5/5 A juntar a MusicBrainz…")
+        mbc = musicbrainz(ler_json("_cache_mb.json", {}))
+        gravar("_cache_mb.json", mbc)
+    else:
+        mbc = ler_json("_cache_mb.json", {})
+    por_mb = {v.get("mb"): s for s, v in artistas.items() if v.get("mb")}
+    por_nome = {}
+    for s_, v in artistas.items():
+        por_nome.setdefault(slug(v["n"]), s_)
+    novos = 0
+    for m, n in mbc.get("nomes", {}).items():
+        l = mbc.get("lig", {}).get(m, {})
+        alvo = por_mb.get(m) or por_nome.get(slug(n))
+        if alvo:
+            artistas[alvo]["mb"] = m
+            for k, val in l.items():
+                artistas[alvo].setdefault(k, val)
+                if not artistas[alvo][k]:
+                    artistas[alvo][k] = val
+            continue
+        if not any(l.values()):
+            continue
+        s_ = slug(n) or m[:8]
+        if s_ in artistas:
+            s_ = f"{s_}-{m[:6]}"
+        artistas[s_] = dict({"n": n, "q": "", "mb": m, "so_wd": 1}, **l)
+        por_nome[slug(n)] = s_
+        novos += 1
+    diz(f"  MusicBrainz acrescentou {novos} músicos novos")
     # quem não tem datas nem nenhuma ligação não acrescenta nada ao site
     artistas = {s: v for s, v in artistas.items()
                 if not v.get("so_wd") or any(v.get(k) for k in LIG)}
