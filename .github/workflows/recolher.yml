@@ -15,7 +15,7 @@ concurrency:
 jobs:
   recolher:
     runs-on: ubuntu-latest
-    timeout-minutes: 50
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -25,6 +25,9 @@ jobs:
         run: python3 -u scripts/recolher.py
       - name: Ler as agendas nos sites dos músicos
         run: python3 -u scripts/agendas_musicos.py
+        continue-on-error: true
+      - name: Ler as agendas das câmaras municipais e outras fontes
+        run: python3 -u scripts/agendas_fontes.py
         continue-on-error: true
       - name: Gravar no repositório (o Hostinger publica sozinho)
         run: |

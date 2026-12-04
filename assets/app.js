@@ -386,9 +386,12 @@ new ResizeObserver(medir).observe(document.body); addEventListener("hashchange",
 
 /* ---------- arranque ---------- */
 const json = u => fetch(u, {cache: u.endsWith(".php") ? "no-store" : "default"}).then(r => r.ok ? r.json() : null).catch(() => null);
-Promise.all([json("data/concertos.json"), json("data/artistas.json"), json("data/concertos_musicos.json"), json("edicoes.php")]).then(([dc, da, dm, de]) => {
+Promise.all([json("data/concertos.json"), json("data/artistas.json"), json("data/concertos_musicos.json"), json("edicoes.php"), json("data/concertos_fontes.json")]).then(([dc, da, dm, de, df]) => {
   if (!dc || !da) throw 0;
   C = dc.concertos; S = dc.salas; A = da.artistas; CATS = dc.cats;
+  // agendas das câmaras e outras fontes: só entram os que o Lagenda ainda não tem (mesmo dia e mesmo nome)
+  if (df) { const ja = new Set(C.flatMap(c => c.d.map(d => d + "|" + norm(c.n).replace(/[^a-z0-9]/g, "").slice(0, 22))));
+    for (const c of df.concertos) { const k = c.d[0] + "|" + norm(c.n).replace(/[^a-z0-9]/g, "").slice(0, 22); if (ja.has(k) || !df.salas[c.l]) continue; ja.add(k); S[c.l] = df.salas[c.l]; C.push(c); } }
   const nomes = Object.entries(A).filter(([k, v]) => !v.fim && (v.n.length >= 6 || v.n.includes(" "))).map(([k, v]) => [k, new RegExp(`(^|[^a-z0-9])${norm(v.n).replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}([^a-z0-9]|$)`)]);
   for (const c of C) { c.ar = (c.a || []).filter(a => A[a]); const t = norm(c.n + " " + c.s); for (const [k, re] of nomes) if (!c.ar.includes(k) && re.test(t)) c.ar.push(k); for (const a of c.ar) (porArt[a] ||= []).push(c); }
   if (dm) for (const c of dm.concertos) { const a = c.a[0]; if (!A[a] || (porArt[a] || []).some(x => x.d.includes(c.d[0]))) continue; S[c.l] = dm.salas[c.l]; c.ar = [a]; C.push(c); (porArt[a] ||= []).push(c); }

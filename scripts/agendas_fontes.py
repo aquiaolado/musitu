@@ -1,0 +1,276 @@
+#!/usr/bin/env python3
+"""Lê os concertos publicados nas agendas das câmaras municipais e noutras fontes.
+
+Fontes:
+  1. Os sites de todas as câmaras municipais (lista tirada da Wikidata, com coordenadas).
+  2. As fontes juntadas à mão em data/fontes.json (casas de fado, festivais, filarmónicas, salas…).
+
+Para cada site: abre a página inicial, encontra a agenda, e lê os eventos em qualquer
+um destes formatos: JSON-LD (schema.org Event), calendário .ics, ou a API do plugin
+«The Events Calendar» do WordPress. Se a agenda não tiver dados estruturados, abre as
+páginas de cada evento que pareça um concerto. Fica só o que é música.
+
+É incremental: um site com concertos é relido todos os dias; os outros de 7 em 7 dias.
+Grava data/concertos_fontes.json, que o site junta à agenda.
+"""
+import concurrent.futures as cf, hashlib, json, os, re, sys, time, urllib.parse
+from datetime import date, timedelta
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from agendas_musicos import DADOS, Ligacoes, diz, evento, jsonld, norm, obter  # noqa: E402
+import agendas_musicos as am  # noqa: E402
+from recolher import MUSICA, NAO_MUSICA, sparql  # noqa: E402
+
+AGENDA = re.compile(r"agenda|eventos?\b|programa(cao|ção)?|espetaculos|cultura", re.I)
+ORCAMENTO = 30 * 60  # segundos; o que não couber fica para amanhã
+HOJE = date.today().isoformat()
+
+
+def municipios():
+    """Câmaras municipais portuguesas com site e coordenadas (Wikidata), com cópia local."""
+    cam = os.path.join(DADOS, "_municipios.json")
+    q = """SELECT ?m ?l ?site ?coord WHERE { ?m wdt:P31 wd:Q13217644; wdt:P856 ?site; wdt:P625 ?coord; rdfs:label ?l FILTER(LANG(?l)='pt') }"""
+    try:
+        res = {}
+        for b in sparql(q):
+            lon, lat = map(float, re.findall(r"[-\d.]+", b["coord"]["value"])[:2])
+            res.setdefault(b["l"]["value"], {"n": b["l"]["value"], "web": b["site"]["value"], "lat": lat, "lon": lon, "tipo": "câmara"})
+        if len(res) > 250:
+            json.dump(res, open(cam, "w", encoding="utf-8"), ensure_ascii=False, indent=0)
+            diz(f"Wikidata: {len(res)} câmaras municipais com site")
+            return res
+    except Exception as e:
+        diz(f"Wikidata falhou ({e}); uso a lista guardada")
+    try:
+        return json.load(open(cam, encoding="utf-8"))
+    except Exception:
+        return {}
+
+
+# ------------------------------------------------------------------ formatos
+def ics(texto, terra):
+    texto = re.sub(r"\r?\n[ \t]", "", texto)
+    out = []
+    for bloco in re.findall(r"BEGIN:VEVENT(.*?)END:VEVENT", texto, re.S):
+        campo = lambda k: (re.search(rf"^{k}(?:;[^:\n]*)?:(.*)$", bloco, re.M) or [None, ""])[1].strip().replace("\\,", ",").replace("\\n", " ")
+        m = re.match(r"(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2}))?", campo("DTSTART"))
+        if not m:
+            continue
+        ini = f"{m[1]}-{m[2]}-{m[3]}" + (f"T{m[4]}:{m[5]}" if m[4] else "")
+        out.append({"name": campo("SUMMARY"), "startDate": ini, "url": campo("URL"), "description": campo("DESCRIPTION")[:400],
+                    "location": {"name": campo("LOCATION").split(",")[0], "address": {"addressLocality": terra, "addressCountry": "PT"}}})
+    return out
+
+
+def tribe(raiz, terra):
+    u = f"{raiz}/wp-json/tribe/events/v1/events?per_page=50&start_date={HOJE}"
+    try:
+        d = json.loads(am.urllib.request.urlopen(am.urllib.request.Request(u, headers={"User-Agent": am.UA}), timeout=15).read())
+    except Exception:
+        return None
+    out = []
+    for e in d.get("events", []):
+        v = e.get("venue") or {}
+        v = v if isinstance(v, dict) else {}
+        loc = {"name": v.get("venue", ""), "address": {"addressLocality": v.get("city") or terra, "addressCountry": "PT"}}
+        if v.get("geo_lat"):
+            loc["geo"] = {"latitude": v["geo_lat"], "longitude": v["geo_lng"]}
+        cats = " ".join(c.get("name", "") for c in e.get("categories", []))
+        out.append({"name": re.sub(r"<[^>]+>", "", e.get("title", "")), "startDate": e.get("start_date", "").replace(" ", "T"),
+                    "url": e.get("url", ""), "description": re.sub(r"<[^>]+>", " ", e.get("description", ""))[:400] + " " + cats,
+                    "location": loc, "image": (e.get("image") or {}).get("url", "") if isinstance(e.get("image"), dict) else "",
+                    "offers": {"price": "0" if str(e.get("cost", "")).lower() in ("0", "gratuito", "grátis", "free", "entrada livre") else ""}})
+    return out
+
+
+def e_musica(e):
+    t = " ".join(str(x) for x in (e.get("name"), e.get("description", "")[:300], e.get("genre", ""), e.get("keywords", "")))
+    tipo = str(e.get("@type", ""))
+    nome = norm(str(e.get("name", "")))
+    if "MusicEvent" in tipo:
+        return True
+    return bool(MUSICA.search(norm(t))) and not NAO_MUSICA.search(nome)
+
+
+def preparar(e, fonte):
+    """Garante que o evento tem uma terra: se a agenda não diz onde é, é no concelho da fonte."""
+    e = dict(e)
+    loc = e.get("location")
+    if isinstance(loc, list):
+        loc = loc[0] if loc else None
+    if not isinstance(loc, dict):
+        loc = {"name": str(loc or fonte.get("sala") or "")}
+    loc = dict(loc)
+    adr = loc.get("address")
+    adr = dict(adr) if isinstance(adr, dict) else {"streetAddress": str(adr or "")}
+    if not adr.get("addressLocality"):
+        adr["addressLocality"] = fonte.get("cidade") or fonte["n"]
+    adr.setdefault("addressCountry", "PT")
+    loc["address"] = adr
+    e["location"] = loc
+    return e
+
+
+# ------------------------------------------------------------------ leitura de um site
+def ler(chave, fonte, cidades, limite):
+    t0, evs = time.time(), []
+    terra = fonte.get("cidade") or fonte["n"]
+    try:
+        html, final = obter(fonte["web"])
+    except Exception as e:
+        return chave, None, type(e).__name__
+    raiz = "{0.scheme}://{0.netloc}".format(urllib.parse.urlparse(final))
+    brutos = list(jsonld(html))
+    # agenda: ligações com «agenda/eventos/programação» no endereço ou no texto
+    p = Ligacoes()
+    try:
+        p.feed(html)
+    except Exception:
+        pass
+    host = urllib.parse.urlparse(final).netloc
+    cands, vistos = [], {final}
+    for href, txt in p.links:
+        u = urllib.parse.urljoin(final, href or "").split("#")[0]
+        if u in vistos:
+            continue
+        if re.search(r"\.ics(\?|$)|ical|webcal:", u, re.I):
+            u = u.replace("webcal:", "https:")
+            try:
+                brutos += ics(obter_txt(u), terra)
+            except Exception:
+                pass
+            vistos.add(u)
+            continue
+        if urllib.parse.urlparse(u).netloc.removeprefix("www.") == host.removeprefix("www.") and AGENDA.search(u.rsplit("/", 2)[-2] + " " + u.rsplit("/", 1)[-1] + " " + txt):
+            cands.append(u)
+            vistos.add(u)
+    cands.sort(key=lambda u: (0 if re.search(r"agenda|eventos", u, re.I) else 1, len(u)))
+    if "wp-content" in html or "tribe-events" in html:
+        brutos += tribe(raiz, terra) or []
+    for u in cands[:3]:
+        try:
+            h = obter(u)[0]
+        except Exception:
+            continue
+        ach = jsonld(h)
+        brutos += ach
+        if not ach:
+            # agenda sem dados estruturados: abrir as páginas de eventos que parecem concertos
+            q = Ligacoes()
+            try:
+                q.feed(h)
+            except Exception:
+                pass
+            det = []
+            for href, txt in q.links:
+                v = urllib.parse.urljoin(u, href or "").split("#")[0]
+                if v in vistos or urllib.parse.urlparse(v).netloc != urllib.parse.urlparse(u).netloc or len(v) <= len(u):
+                    continue
+                if MUSICA.search(norm(txt + " " + v.replace("-", " "))):
+                    det.append(v)
+                    vistos.add(v)
+            for v in det[:15]:
+                if time.time() - t0 > 120:
+                    break
+                try:
+                    for e in jsonld(obter(v)[0]):
+                        e.setdefault("url", v)
+                        brutos.append(e)
+                except Exception:
+                    pass
+    for e in brutos:
+        if not e_musica(e):
+            continue
+        x = evento(preparar(e, fonte), cidades, HOJE, limite)
+        if not x:
+            continue
+        img = e.get("image")
+        img = img[0] if isinstance(img, list) and img else img
+        img = img.get("url", "") if isinstance(img, dict) else str(img or "")
+        x["i"] = img if img.startswith("http") else ""
+        x["u"] = x["u"] or final
+        evs.append(x)
+    unicos = {(x["d"], norm(x["n"])[:40]): x for x in evs}
+    return chave, list(unicos.values()), "ok"
+
+
+def obter_txt(u):
+    req = am.urllib.request.Request(u, headers={"User-Agent": am.UA})
+    with am.urllib.request.urlopen(req, timeout=15) as r:
+        return r.read(2_000_000).decode("utf-8", "replace")
+
+
+def main():
+    inicio = time.time()
+    salas = json.load(open(os.path.join(DADOS, "concertos.json"), encoding="utf-8"))["salas"]
+    soma = {}
+    for s in salas.values():
+        if s.get("lat") and s.get("c"):
+            k = norm(s["c"]); a = soma.setdefault(k, [0, 0, 0]); a[0] += s["lat"]; a[1] += s["lon"]; a[2] += 1
+    cidades = {k: (v[0] / v[2], v[1] / v[2]) for k, v in soma.items() if len(k) >= 4}
+
+    fontes = {"cm:" + k: v for k, v in municipios().items()}
+    try:
+        for f in json.load(open(os.path.join(DADOS, "fontes.json"), encoding="utf-8")):
+            fontes["f:" + f["web"]] = f
+    except Exception:
+        pass
+    for f in fontes.values():  # a terra de cada fonte também serve para localizar os eventos
+        k = norm(f.get("cidade") or f["n"])
+        if f.get("lat") and k not in cidades:
+            cidades[k] = (f["lat"], f["lon"])
+
+    try:
+        cache = json.load(open(os.path.join(DADOS, "_cache_fontes.json"), encoding="utf-8"))
+    except Exception:
+        cache = {}
+    limite = (date.today() + timedelta(days=300)).isoformat()
+    sem7 = (date.today() - timedelta(days=7)).isoformat()
+    fila = [k for k in fontes if cache.get(k, {}).get("visto", "") < sem7 or cache.get(k, {}).get("evs")]
+    fila.sort(key=lambda k: cache.get(k, {}).get("visto", ""))  # os mais antigos primeiro
+    diz(f"Fontes: {len(fontes)} no total ({sum(k.startswith('cm:') for k in fontes)} câmaras), {len(fila)} a ler hoje")
+    feitos = com = 0
+    with cf.ThreadPoolExecutor(max_workers=16) as ex:
+        futs = {ex.submit(ler, k, fontes[k], cidades, limite): k for k in fila}
+        try:
+            for fu in cf.as_completed(futs, timeout=ORCAMENTO):
+                k, evs, estado = fu.result()
+                feitos += 1
+                c = cache.setdefault(k, {})
+                c["visto"] = HOJE
+                if evs is not None:
+                    c["evs"] = evs
+                    com += bool(evs)
+                    if evs:
+                        diz(f"  {fontes[k]['n']}: {len(evs)} concertos")
+                if feitos % 20 == 0 or feitos == len(fila):
+                    diz(f"  {feitos}/{len(fila)} fontes lidas, {com} com concertos · {int(time.time() - inicio)} s")
+        except cf.TimeoutError:
+            diz("  Tempo esgotado: as fontes que faltam ficam para a próxima recolha")
+            for f in futs:
+                f.cancel()
+
+    conc, sl = [], {}
+    for k, v in cache.items():
+        if k not in fontes:
+            continue
+        f = fontes[k]
+        origem = f"agenda da Câmara Municipal de {f['n']}" if k.startswith("cm:") else f.get("n", "")
+        for x in v.get("evs", []):
+            if x["d"] < HOJE:
+                continue
+            sk = "f" + hashlib.md5(f"{norm(x['sala'])}|{x['lat']:.3f}|{x['lon']:.3f}".encode()).hexdigest()[:10]
+            if sk not in sl:
+                perto = min((s for s in salas.values() if s.get("lat")), key=lambda s: (s["lat"] - x["lat"]) ** 2 + (s["lon"] - x["lon"]) ** 2, default={})
+                sl[sk] = {"n": x["sala"] or x["cidade"], "c": x["cidade"] or perto.get("c", ""), "lat": x["lat"], "lon": x["lon"],
+                          "dist": perto.get("dist", ""), "web": "", "mor": ""}
+            conc.append({"n": x["n"], "s": "", "c": [], "l": sk, "d": [x["d"]], "h": x["h"], "p": x["p"], "g": x["g"],
+                         "a": [], "i": x.get("i", ""), "pg": "", "u": x["u"], "f": origem})
+    json.dump(cache, open(os.path.join(DADOS, "_cache_fontes.json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+    json.dump({"gerado": HOJE, "salas": sl, "concertos": conc}, open(os.path.join(DADOS, "concertos_fontes.json"), "w", encoding="utf-8"),
+              ensure_ascii=False, separators=(",", ":"))
+    diz(f"Pronto: {len(conc)} concertos de {sum(1 for k, v in cache.items() if v.get('evs') and k in fontes)} fontes.")
+
+
+if __name__ == "__main__":
+    main()
