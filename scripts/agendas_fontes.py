@@ -117,6 +117,61 @@ def mic_pt():
     return out
 
 
+MES3 = {"jan": 1, "fev": 2, "mar": 3, "abr": 4, "mai": 5, "jun": 6, "jul": 7, "ago": 8, "set": 9, "out": 10, "nov": 11, "dez": 12}
+BLOCO = re.compile(r'<(article|li|div)\b[^>]*class="[^"]*(event|evento|agenda|card|item|post|entry|destaque)[^"]*"[^>]*>', re.I)
+
+
+def data_texto(t):
+    """Primeira data num texto: 05/12/2026, 2026-12-05, 5 de dezembro (de 2026), 5 dez. Devolve (aaaa-mm-dd, hora)."""
+    hoje = date.today()
+    n = norm(t)
+    m = re.search(r"\b(\d{4})-(\d{2})-(\d{2})\b", n)
+    if m:
+        y, mo, d = int(m[1]), int(m[2]), int(m[3])
+    else:
+        m = re.search(r"\b(\d{1,2})[/.](\d{1,2})[/.](\d{2,4})\b", n)
+        if m:
+            d, mo, y = int(m[1]), int(m[2]), int(m[3]) % 100 + 2000
+        else:
+            m = re.search(r"\b(\d{1,2})(?:\s*(?:a|e|-)\s*\d{1,2})?\s*(?:de\s+)?(jan|fev|mar|abr|mai|jun|jul|ago|set|out|nov|dez)[a-z]*\.?(?:\s*(?:de\s+)?(\d{4}))?", n)
+            if not m:
+                return None
+            d, mo = int(m[1]), MES3[m[2]]
+            y = int(m[3]) if m[3] else hoje.year + (1 if mo < hoje.month - 1 else 0)
+    try:
+        dt = date(y, mo, d)
+    except ValueError:
+        return None
+    h = re.search(r"\b(\d{1,2})\s*[h:]\s*(\d{2})?\b", n[m.end():m.end() + 80])
+    hora = f"T{int(h[1]):02d}:{h[2] or '00'}" if h and int(h[1]) < 24 and (h[2] or "h" in h[0]) else ""
+    return dt.isoformat() + hora
+
+
+def agenda_texto(h, base, terra):
+    """Agendas sem dados estruturados: cada bloco «evento/card/item» com uma data e um título vira um evento."""
+    import html as H
+    out, pos = [], [m.start() for m in BLOCO.finditer(h)]
+    for i, p0 in enumerate(pos):
+        b = h[p0:pos[i + 1] if i + 1 < len(pos) else p0 + 4000][:4000]
+        txt = re.sub(r"\s+", " ", H.unescape(re.sub(r"<[^>]+>", " ", b))).strip()
+        if len(txt) < 12:
+            continue
+        d = data_texto(txt)
+        if not d or d[:10] < HOJE:
+            continue
+        tit = re.search(r"<h[1-6][^>]*>(.*?)</h[1-6]>", b, re.S | re.I) or re.search(r"<a\b[^>]*>(.*?)</a>", b, re.S | re.I)
+        tit = re.sub(r"\s+", " ", H.unescape(re.sub(r"<[^>]+>", " ", tit[1]))).strip() if tit else ""
+        if len(tit) < 4 or data_texto(tit):
+            continue
+        a = re.search(r'<a\b[^>]*href="([^"]+)"', b, re.I)
+        img = re.search(r'<img\b[^>]*(?:data-src|src)="([^"]+)"', b, re.I)
+        out.append({"name": tit[:160], "startDate": d, "url": junta(base, a[1]) if a else base, "description": txt[:300],
+                    "image": junta(base, img[1]) if img else "",
+                    "location": {"name": "", "address": {"addressLocality": terra, "addressCountry": "PT"}}})
+    vistos = set()
+    return [e for e in out if not ((e["name"], e["startDate"]) in vistos or vistos.add((e["name"], e["startDate"])))]
+
+
 def e_musica(e):
     t = " ".join(str(x) for x in (e.get("name"), e.get("description", "")[:300], e.get("genre", ""), e.get("keywords", "")))
     tipo = str(e.get("@type", ""))
@@ -201,6 +256,7 @@ def _ler(chave, fonte, cidades, limite):
         ach = jsonld(h)
         brutos += ach
         if not ach:
+            brutos += agenda_texto(h, u, terra)
             # agenda sem dados estruturados: abrir as páginas de eventos que parecem concertos
             q = Ligacoes()
             try:
