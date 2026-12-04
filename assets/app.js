@@ -382,8 +382,10 @@ async function mb(url) {
 async function discos(a) {
   const v = A[a]; if (!v?.mb || !$("mbz")) return;
   try {
-    const rel = await mb(`artist/${v.mb}?inc=artist-rels`); await pausa(1100);
-    const rg = await mb(`release-group?artist=${v.mb}&limit=100&type=album|ep`);
+    // a MusicBrainz recusa pedidos quando está ocupada: cada pedido tenta duas vezes e um não impede o outro
+    const tenta = async u => { try { return await mb(u); } catch (e) { await pausa(2500); try { return await mb(u); } catch (e2) { return {}; } } };
+    const rg = await tenta(`release-group?artist=${v.mb}&limit=100&type=album|ep`); await pausa(1200);
+    const rel = await tenta(`artist/${v.mb}?inc=artist-rels`);
     if (location.hash !== "#a-" + a) return;
     const nome = r => PORMB[r.artist.id] ? `<a href="#a-${esc(PORMB[r.artist.id])}">${esc(r.artist.name)}</a>` : esc(r.artist.name);
     const anos = r => [r.begin, r.end].filter(Boolean).map(x => x.slice(0, 4)).join("–");
