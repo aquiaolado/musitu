@@ -26,7 +26,7 @@ SUBCATS = {"classica", "coros", "jazz", "rock", "hiphop", "fado-mundo", "noite",
 OUTRAS = {"cinema", "literatura", "exposicoes", "oficinas", "conversas", "ciencia", "academia", "visitas-guiadas", "masterclasses",
           "ilustracao", "pensamento", "patrimonio", "teatro", "circo", "marionetas", "humor", "magia", "roteiros", "natureza", "jogos", "moda", "feiras-culturais"}
 NAO_MUSICA = re.compile(r"\b(conferencia|palestra|coloquio|seminario|exposicao|workshop|oficina|apresentacao do livro|lancamento do livro|visita guiada|regime juridico|tertulia literaria|feira|mercado|cinema|filme|teatro infantil|hora do conto|formacao|curso de|aulas?|escola de|leitura|banda desenhada|bienal|vestuario|o musical|teatro musical|teatro musicado|revista|circo|visita|stand ?up|humor|comedia|magia|ilusionismo|ilusionista|danca contemporanea)\b")
-NAO_INICIO = re.compile(r"^\W*(visitas?|oficinas?|workshop|exposicao|festival (de )?circo|circo|cinema|filme|feira|mercado)\b")  # o título começa por outra coisa
+NAO_INICIO = re.compile(r"^\W*(visitas?|oficinas?|workshop|exposicao|festival (de )?circo|circo|cinema|filme|feira|mercado|mercadinho)\b")  # o título começa por outra coisa
 MUSICA = re.compile(r"\b(concertos?|recital|orquestra|banda|coro|coral|fado|fadistas?|jazz|dj|tributo|quarteto|quinteto|trio|ensemble|filarmonica|tuna|cante|cantares|musica|musicas|em concerto|gospel|piano|guitarra)\b")
 
 
@@ -35,6 +35,7 @@ def limpar_titulo(t):
     t = re.sub(r"^\s*(temporada|ensaio geral)\s+\d\d/\d\d\s+(entrada livre\s+)?\w{3}\.?\s+\d{1,2}\s+\w{3}\.?\s+\d{1,2}:\d\d\s+", "", t or "", flags=re.I)
     t = re.sub(r"^\s*(\d{1,2}[./-]\d{1,2}[./-]\d{2,4}|20[23]\d|'\d\d)\s+", "", t)
     t = re.sub(r"^\s*\[(concerto|música|musica|espetáculo)\]\s*", "", t, flags=re.I)
+    t = re.sub(r"^\s*((extra ?programação|extraprogramação|música|musica|concertos?|cultura|agenda)\s*[|:]\s*)+", "", t, flags=re.I)
     t = re.sub(r"\s*[|·–-]?\s*\d{1,2}[ -](jan|fev|mar|abr|mai|jun|jul|ago|set|out|nov|dez)[a-z]*\.?([ -]\d{4})?\s*$", "", t, flags=re.I)
     return t.strip(" |·–-") or (t or "").strip()
 

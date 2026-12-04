@@ -171,6 +171,8 @@ def ticketline(fonte, cidades, salas, cache_f):
             except Exception:
                 pass
         if terra:
+            if terra == terra.lower():
+                terra = " ".join(w if w in ("de", "do", "da", "dos", "das", "e") else w.capitalize() for w in terra.split())
             e["location"]["address"]["addressLocality"] = terra
         e["@type"] = "MusicEvent"
         out.append(e)
@@ -204,7 +206,10 @@ def data_texto(t):
                 d, mo, tem = int(m[1]), MES3[m[2]], bool(m[3])
                 y = int(m[3]) if m[3] else hoje.year + (1 if mo < hoje.month - 1 else 0)
             try:
-                achadas.append((m.start(), tem, date(y, mo, d), m))
+                dt = date(y, mo, d)
+                if not tem and (dt - hoje).days > 150:
+                    continue  # data sem ano a mais de 5 meses: quase sempre uma notícia antiga
+                achadas.append((m.start(), tem, dt, m))
             except ValueError:
                 pass
     if not achadas:
@@ -216,7 +221,7 @@ def data_texto(t):
     return dt.isoformat() + hora
 
 
-LIXO = re.compile(r"^(adicionar|ler mais|saber mais|ver mais|ver todos?|mais info|\+ ?info|partilhar|partilha|agenda|em destaque|destaques?|proximos eventos|detalhes|inscri|bilhetes|comprar|reservar|imprimir|voltar|seguinte|anterior|todos os eventos|mais)", re.I)
+LIXO = re.compile(r"^(adicionar|ler mais|saber mais|ver mais|ver todos?|mais info|\+ ?info|partilhar|partilha|agenda|em destaque|destaques?|proximos eventos|detalhes|inscri|bilhetes|comprar|reservar|imprimir|voltar|seguinte|anterior|todos os eventos|mais|ver no mapa|eventos? -|(musica|concertos?|teatro|danca|cinema|exposicoes?|cultura)$|\d{1,2}[:h]\d{2}$)", re.I)
 CLASSE = re.compile(r'<(article|li|div|a)\b[^>]*class="([^"]*\b[\w-]*(event|evento|agenda|card|item|post|entry|destaque|teaser)[\w-]*\b[^"]*)"[^>]*>', re.I)
 NAO_BLOCO = re.compile(r"menu|nav|field__item|breadcrumb|footer|header|social|cookie|lang|slick-slide|dropdown", re.I)
 ETIQUETA = re.compile(r'<(span|div|p|a|li)\b[^>]*class="[^"]*(tag|categ|tipo|label|badge|genre|genero|field--name-field-category)[^"]*"[^>]*>(.*?)</\1>', re.I | re.S)
@@ -544,7 +549,14 @@ def filtrar(brutos, fonte, cidades, limite, final):
         if NAO_INICIO.search(norm(x["n"])) or (not fonte.get("musica") and NAO_MUSICA.search(norm(x["n"])) and not MUSICA.search(norm(x["n"]))):
             continue
         evs.append(x)
-    return list({(x["d"], norm(x["n"])[:40]): x for x in evs}.values())
+    evs = sorted({(x["d"], norm(x["n"])[:40]): x for x in evs}.values(), key=lambda x: x["d"])
+    conta, out = {}, []
+    for x in evs:
+        k = re.sub(r"\b(seg|ter|qua|qui|sex|sab|dom)[a-z-]*\b|[^a-z]+", " ", norm(x["n"])).strip()[:30]  # sem dias da semana
+        conta[k] = conta.get(k, 0) + 1
+        if conta[k] <= 3:
+            out.append(x)
+    return out
 
 
 def mesmo_dominio(u, base):
