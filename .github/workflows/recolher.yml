@@ -3,7 +3,12 @@ name: Recolha diária
 on:
   schedule:
     - cron: "47 9 * * *"   # todos os dias às 09:47 UTC, depois da publicação diária do Lagenda (~09:00)
-  workflow_dispatch: {}     # permite correr à mão no separador Actions do GitHub
+  workflow_dispatch:        # permite correr à mão no separador Actions do GitHub
+    inputs:
+      so_fontes:
+        description: "Só as agendas das câmaras e outras fontes"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -22,8 +27,10 @@ jobs:
         with:
           python-version: "3.12"
       - name: Recolher concertos, salas e artistas
+        if: ${{ !inputs.so_fontes }}
         run: python3 -u scripts/recolher.py
       - name: Ler as agendas nos sites dos músicos
+        if: ${{ !inputs.so_fontes }}
         run: python3 -u scripts/agendas_musicos.py
         continue-on-error: true
       - name: Ler as agendas das câmaras municipais e outras fontes

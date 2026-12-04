@@ -24,6 +24,7 @@ from recolher import MUSICA, NAO_MUSICA, sparql  # noqa: E402
 AGENDA = re.compile(r"agenda|eventos?\b|programa(cao|ção)?|espetaculos|cultura", re.I)
 ORCAMENTO = 30 * 60  # segundos; o que não couber fica para amanhã
 HOJE = date.today().isoformat()
+am.UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36 Musitu/1.0"
 
 
 def municipios():
@@ -146,6 +147,13 @@ def preparar(e, fonte):
 
 # ------------------------------------------------------------------ leitura de um site
 def ler(chave, fonte, cidades, limite):
+    try:
+        return _ler(chave, fonte, cidades, limite)
+    except Exception as e:
+        return chave, None, f"falhou: {type(e).__name__}"
+
+
+def _ler(chave, fonte, cidades, limite):
     t0, evs = time.time(), []
     if fonte.get("leitor") == "mic":
         evs = [x for e in mic_pt() if (x := evento(preparar(e, fonte), cidades, HOJE, limite))]
@@ -156,7 +164,7 @@ def ler(chave, fonte, cidades, limite):
     try:
         html, final = obter(fonte["web"])
     except Exception as e:
-        return chave, None, type(e).__name__
+        return chave, None, f"site: {type(e).__name__}"
     raiz = "{0.scheme}://{0.netloc}".format(urllib.parse.urlparse(final))
     brutos = list(jsonld(html))
     # agenda: ligações com «agenda/eventos/programação» no endereço ou no texto
@@ -168,8 +176,8 @@ def ler(chave, fonte, cidades, limite):
     host = urllib.parse.urlparse(final).netloc
     cands, vistos = [], {final}
     for href, txt in p.links:
-        u = urllib.parse.urljoin(final, href or "").split("#")[0]
-        if u in vistos:
+        u = junta(final, href)
+        if not u or u in vistos:
             continue
         if re.search(r"\.ics(\?|$)|ical|webcal:", u, re.I):
             u = u.replace("webcal:", "https:")
@@ -201,8 +209,8 @@ def ler(chave, fonte, cidades, limite):
                 pass
             det = []
             for href, txt in q.links:
-                v = urllib.parse.urljoin(u, href or "").split("#")[0]
-                if v in vistos or urllib.parse.urlparse(v).netloc != urllib.parse.urlparse(u).netloc or len(v) <= len(u):
+                v = junta(u, href)
+                if not v or v in vistos or urllib.parse.urlparse(v).netloc != urllib.parse.urlparse(u).netloc or len(v) <= len(u):
                     continue
                 if fonte.get("musica") and txt.strip() and not re.search(r"agenda|eventos?$|contact|sobre|politica|privacidade", v, re.I) or MUSICA.search(norm(txt + " " + v.replace("-", " "))):
                     det.append(v)
@@ -216,6 +224,8 @@ def ler(chave, fonte, cidades, limite):
                         brutos.append(e)
                 except Exception:
                     pass
+    if not brutos:
+        return chave, [], "sem agenda legível" if not cands else "agenda sem dados estruturados"
     for e in brutos:
         if not fonte.get("musica") and not e_musica(e):
             continue
@@ -229,7 +239,17 @@ def ler(chave, fonte, cidades, limite):
         x["u"] = x["u"] or final
         evs.append(x)
     unicos = {(x["d"], norm(x["n"])[:40]): x for x in evs}
-    return chave, list(unicos.values()), "ok"
+    return chave, list(unicos.values()), "ok" if evs else f"{len(brutos)} eventos, nenhum de música futuro"
+
+
+def junta(base, href):
+    """Endereço absoluto de uma ligação; ligações estragadas ficam de fora."""
+    try:
+        u = urllib.parse.urljoin(base, (href or "").strip()).split("#")[0]
+        urllib.parse.urlparse(u).netloc
+        return u if u.startswith(("http", "webcal")) else ""
+    except Exception:
+        return ""
 
 
 def obter_txt(u):
@@ -268,12 +288,14 @@ def main():
     fila.sort(key=lambda k: cache.get(k, {}).get("visto", ""))  # os mais antigos primeiro
     diz(f"Fontes: {len(fontes)} no total ({sum(k.startswith('cm:') for k in fontes)} câmaras), {len(fila)} a ler hoje")
     feitos = com = 0
+    estados = {}
     with cf.ThreadPoolExecutor(max_workers=16) as ex:
         futs = {ex.submit(ler, k, fontes[k], cidades, limite): k for k in fila}
         try:
             for fu in cf.as_completed(futs, timeout=ORCAMENTO):
                 k, evs, estado = fu.result()
                 feitos += 1
+                estados[estado.split(":")[0] if estado.startswith(("site", "falhou")) else estado if not estado[0].isdigit() else "eventos sem música"] = estados.get(estado.split(":")[0] if estado.startswith(("site", "falhou")) else estado if not estado[0].isdigit() else "eventos sem música", 0) + 1
                 c = cache.setdefault(k, {})
                 c["visto"] = HOJE
                 if evs is not None:
@@ -304,6 +326,7 @@ def main():
                           "dist": perto.get("dist", ""), "web": "", "mor": ""}
             conc.append({"n": x["n"], "s": "", "c": [], "l": sk, "d": [x["d"]], "h": x["h"], "p": x["p"], "g": x["g"],
                          "a": [], "i": x.get("i", ""), "pg": "", "u": x["u"], "f": origem})
+    diz("Resumo: " + ", ".join(f"{k}: {v}" for k, v in sorted(estados.items(), key=lambda x: -x[1])))
     json.dump(cache, open(os.path.join(DADOS, "_cache_fontes.json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     json.dump({"gerado": HOJE, "salas": sl, "concertos": conc}, open(os.path.join(DADOS, "concertos_fontes.json"), "w", encoding="utf-8"),
               ensure_ascii=False, separators=(",", ":"))
