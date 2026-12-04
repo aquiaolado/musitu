@@ -379,14 +379,16 @@ async function mb(url) {
   const r = await fetch("https://musicbrainz.org/ws/2/" + url + (url.includes("?") ? "&" : "?") + "fmt=json"); if (!r.ok) throw r.status;
   const d = await r.json(); try { guarda(k, {t: Date.now(), d}); } catch (e) {} return d;
 }
+const MBH = {};
 async function discos(a) {
   const v = A[a]; if (!v?.mb || !$("mbz")) return;
+  if (MBH[a] != null) { $("mbz").innerHTML = MBH[a]; return; }
+  if (discos.a === a) return; discos.a = a; // já está a ser pedido
   try {
     // a MusicBrainz recusa pedidos quando está ocupada: cada pedido tenta duas vezes e um não impede o outro
     const tenta = async u => { try { return await mb(u); } catch (e) { await pausa(2500); try { return await mb(u); } catch (e2) { return {}; } } };
     const rg = await tenta(`release-group?artist=${v.mb}&limit=100&type=album|ep`); await pausa(1200);
     const rel = await tenta(`artist/${v.mb}?inc=artist-rels`);
-    if (location.hash !== "#a-" + a) return;
     const nome = r => PORMB[r.artist.id] ? `<a href="#a-${esc(PORMB[r.artist.id])}">${esc(r.artist.name)}</a>` : esc(r.artist.name);
     const anos = r => [r.begin, r.end].filter(Boolean).map(x => x.slice(0, 4)).join("–");
     const mem = (rel.relations || []).filter(r => r.type === "member of band");
@@ -396,8 +398,10 @@ async function discos(a) {
     if (membros.length) h += `<h2>Membros</h2><ul class="arq">${membros.map(r => `<li><span>${anos(r) || ""}</span>${nome(r)}${(r.attributes || []).length ? ` · ${esc(r.attributes.join(", "))}` : ""}</li>`).join("")}</ul>`;
     if (bandas.length) h += `<h2>Fez parte de</h2><ul class="arq">${bandas.map(r => `<li><span>${anos(r) || ""}</span>${nome(r)}</li>`).join("")}</ul>`;
     if (ds.length) h += `<h2>Discos</h2><ul class="arq">${ds.map(x => `<li><span>${(x["first-release-date"] || "").slice(0, 4)}</span>${esc(x.title)}${x["primary-type"] === "EP" ? " · EP" : ""}</li>`).join("")}</ul>`;
-    if (h) $("mbz").innerHTML = h + `<p class="credito">Discos e membros: <a href="https://musicbrainz.org/artist/${esc(v.mb)}" target="_blank" rel="noopener">MusicBrainz</a>. Falta alguma coisa? Qualquer pessoa pode acrescentar lá.</p>`;
+    if (h) MBH[a] = h + `<p class="credito">Discos e membros: <a href="https://musicbrainz.org/artist/${esc(v.mb)}" target="_blank" rel="noopener">MusicBrainz</a>. Falta alguma coisa? Qualquer pessoa pode acrescentar lá.</p>`;
+    if (h && location.hash === "#a-" + a && $("mbz")) $("mbz").innerHTML = MBH[a];
   } catch (e) {}
+  discos.a = null;
 }
 
 /* ---------- avisos por email e concerto rápido ---------- */
