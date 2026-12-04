@@ -292,6 +292,13 @@ def _ler(chave, fonte, cidades, limite):
                     pass
     if not brutos:
         return chave, [], "sem agenda legível" if not cands else "agenda sem dados estruturados"
+    evs = filtrar(brutos, fonte, cidades, limite, final)
+    return chave, evs, "ok" if evs else f"{len(brutos)} eventos, nenhum de música futuro"
+
+
+def filtrar(brutos, fonte, cidades, limite, final):
+    """Dos eventos lidos, ficam os de música, com data futura e terra conhecida (sem repetidos)."""
+    evs = []
     for e in brutos:
         if NAO_E.search(norm(str(e.get("name", "")))) and "MusicEvent" not in str(e.get("@type", "")):
             continue
@@ -306,8 +313,7 @@ def _ler(chave, fonte, cidades, limite):
         x["i"] = img if img.startswith("http") else ""
         x["u"] = x["u"] or final
         evs.append(x)
-    unicos = {(x["d"], norm(x["n"])[:40]): x for x in evs}
-    return chave, list(unicos.values()), "ok" if evs else f"{len(brutos)} eventos, nenhum de música futuro"
+    return list({(x["d"], norm(x["n"])[:40]): x for x in evs}.values())
 
 
 def junta(base, href):
@@ -326,15 +332,14 @@ def obter_txt(u):
         return r.read(2_000_000).decode("utf-8", "replace")
 
 
-def main():
-    inicio = time.time()
+def carregar():
+    """Salas conhecidas, coordenadas das terras, lista de fontes e o que já se leu de cada uma."""
     salas = json.load(open(os.path.join(DADOS, "concertos.json"), encoding="utf-8"))["salas"]
     soma = {}
     for s in salas.values():
         if s.get("lat") and s.get("c"):
             k = norm(s["c"]); a = soma.setdefault(k, [0, 0, 0]); a[0] += s["lat"]; a[1] += s["lon"]; a[2] += 1
     cidades = {k: (v[0] / v[2], v[1] / v[2]) for k, v in soma.items() if len(k) >= 4}
-
     fontes = {"cm:" + k: v for k, v in municipios().items()}
     try:
         for f in json.load(open(os.path.join(DADOS, "fontes.json"), encoding="utf-8")):
@@ -345,11 +350,41 @@ def main():
         k = norm(f.get("cidade") or f["n"])
         if f.get("lat") and k not in cidades:
             cidades[k] = (f["lat"], f["lon"])
-
     try:
         cache = json.load(open(os.path.join(DADOS, "_cache_fontes.json"), encoding="utf-8"))
     except Exception:
         cache = {}
+    return salas, cidades, fontes, cache
+
+
+def gravar_saida(salas, fontes, cache):
+    conc, sl = [], {}
+    for k, v in cache.items():
+        if k not in fontes:
+            continue
+        f = fontes[k]
+        origem = f"agenda da Câmara Municipal de {f['n']}" if k.startswith("cm:") else f.get("n", "")
+        vistos = set()
+        for x in v.get("evs", []) + v.get("evs_nav", []):
+            if x["d"] < HOJE or (x["d"], norm(x["n"])[:40]) in vistos:
+                continue
+            vistos.add((x["d"], norm(x["n"])[:40]))
+            sk = "f" + hashlib.md5(f"{norm(x['sala'])}|{x['lat']:.3f}|{x['lon']:.3f}".encode()).hexdigest()[:10]
+            if sk not in sl:
+                perto = min((s for s in salas.values() if s.get("lat")), key=lambda s: (s["lat"] - x["lat"]) ** 2 + (s["lon"] - x["lon"]) ** 2, default={})
+                sl[sk] = {"n": x["sala"] or x["cidade"], "c": x["cidade"] or perto.get("c", ""), "lat": x["lat"], "lon": x["lon"],
+                          "dist": perto.get("dist", ""), "web": "", "mor": ""}
+            conc.append({"n": x["n"], "s": "", "c": [], "l": sk, "d": [x["d"]], "h": x["h"], "p": x["p"], "g": x["g"],
+                         "a": [], "i": x.get("i", ""), "pg": "", "u": x["u"], "f": origem})
+    json.dump(cache, open(os.path.join(DADOS, "_cache_fontes.json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+    json.dump({"gerado": HOJE, "salas": sl, "concertos": conc}, open(os.path.join(DADOS, "concertos_fontes.json"), "w", encoding="utf-8"),
+              ensure_ascii=False, separators=(",", ":"))
+    diz(f"Pronto: {len(conc)} concertos de {sum(1 for k, v in cache.items() if (v.get('evs') or v.get('evs_nav')) and k in fontes)} fontes.")
+
+
+def main():
+    inicio = time.time()
+    salas, cidades, fontes, cache = carregar()
     limite = (date.today() + timedelta(days=300)).isoformat()
     sem7 = (date.today() - timedelta(days=7)).isoformat()
     fila = [k for k in fontes if cache.get(k, {}).get("visto", "") < sem7 or cache.get(k, {}).get("evs") or cache.get(k, {}).get("v") != VERSAO]
@@ -379,27 +414,8 @@ def main():
             for f in futs:
                 f.cancel()
 
-    conc, sl = [], {}
-    for k, v in cache.items():
-        if k not in fontes:
-            continue
-        f = fontes[k]
-        origem = f"agenda da Câmara Municipal de {f['n']}" if k.startswith("cm:") else f.get("n", "")
-        for x in v.get("evs", []):
-            if x["d"] < HOJE:
-                continue
-            sk = "f" + hashlib.md5(f"{norm(x['sala'])}|{x['lat']:.3f}|{x['lon']:.3f}".encode()).hexdigest()[:10]
-            if sk not in sl:
-                perto = min((s for s in salas.values() if s.get("lat")), key=lambda s: (s["lat"] - x["lat"]) ** 2 + (s["lon"] - x["lon"]) ** 2, default={})
-                sl[sk] = {"n": x["sala"] or x["cidade"], "c": x["cidade"] or perto.get("c", ""), "lat": x["lat"], "lon": x["lon"],
-                          "dist": perto.get("dist", ""), "web": "", "mor": ""}
-            conc.append({"n": x["n"], "s": "", "c": [], "l": sk, "d": [x["d"]], "h": x["h"], "p": x["p"], "g": x["g"],
-                         "a": [], "i": x.get("i", ""), "pg": "", "u": x["u"], "f": origem})
     diz("Resumo: " + ", ".join(f"{k}: {v}" for k, v in sorted(estados.items(), key=lambda x: -x[1])))
-    json.dump(cache, open(os.path.join(DADOS, "_cache_fontes.json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
-    json.dump({"gerado": HOJE, "salas": sl, "concertos": conc}, open(os.path.join(DADOS, "concertos_fontes.json"), "w", encoding="utf-8"),
-              ensure_ascii=False, separators=(",", ":"))
-    diz(f"Pronto: {len(conc)} concertos de {sum(1 for k, v in cache.items() if v.get('evs') and k in fontes)} fontes.")
+    gravar_saida(salas, fontes, cache)
 
 
 if __name__ == "__main__":

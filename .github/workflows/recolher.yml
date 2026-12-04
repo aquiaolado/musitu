@@ -20,7 +20,7 @@ concurrency:
 jobs:
   recolher:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -35,6 +35,12 @@ jobs:
         continue-on-error: true
       - name: Ler as agendas das câmaras municipais e outras fontes
         run: python3 -u scripts/agendas_fontes.py
+        continue-on-error: true
+      - name: Preparar o navegador (Chromium) para as agendas que só aparecem com JavaScript
+        run: pip install -q playwright && python3 -m playwright install --with-deps chromium
+        continue-on-error: true
+      - name: Ler com o navegador as agendas que ficaram por ler
+        run: python3 -u scripts/agendas_navegador.py
         continue-on-error: true
       - name: Juntar ao arquivo dos concertos («já tocou em»)
         run: python3 -u scripts/arquivo.py
