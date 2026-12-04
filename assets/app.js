@@ -243,12 +243,12 @@ function ficha(a) {
   ${v.bio ? `<p class="bio">${esc(v.bio)}</p>` : ""}
   <div class="botoes"><button class="btn ${on ? "on" : "pri"}" data-seg="${esc(a)}"><svg><use href="#i-cor"/></svg>${on ? "A seguir" : "Seguir"}</button>
   <button class="btn" data-part="${esc(v.n)} no Musitu||| ${esc(location.href)}"><svg><use href="#i-part"/></svg>Partilhar</button>
-  <button class="btn" id="bedit">És deste projeto? Edita esta página</button></div>
+  ${v.fim ? "" : `<button class="btn" id="bedit">És deste projeto? Edita esta página</button>`}</div>
   ${links ? `<div class="links">${links}</div>` : ""}
   ${prox ? `<a class="prox" href="#e-${esc(prox.c.id)}"><div class="d"><b>${pd(prox.d).getDate()}</b><span>${M[pd(prox.d).getMonth()]}</span></div><div><small>Próximo concerto · ${rotuloDia(prox.d)}</small><strong>${esc(prox.c.n)}</strong>${esc(prox.s.n)}${prox.s.c ? ", " + esc(prox.s.c) : ""}</div></a>` : ""}
   <h2>${p.length ? `Todos os concertos (${p.length})` : "Sem concertos marcados"}</h2>
   ${p.map(x => bilhete(x, true)).join("") || `<div class="vazio">Quando houver datas novas aparecem aqui.${on ? "" : " Segue para as veres primeiro na tua agenda."}</div>`}</div>`;
-  $("bedit").onclick = () => editar(a);
+  if ($("bedit")) $("bedit").onclick = () => editar(a);
 }
 function sala(l) {
   const s = S[l]; if (!s) { location.hash = "agenda"; return; }
