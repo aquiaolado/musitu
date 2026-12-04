@@ -1,0 +1,2 @@
+export ALVOS='[["Porto","https://www.cm-porto.pt/"],["Coimbra","https://www.cm-coimbra.pt/"],["Braga","https://www.cm-braga.pt/"],["Guimarães","https://www.cm-guimaraes.pt/"],["Leiria","https://www.cm-leiria.pt"],["Viseu","https://www.cm-viseu.pt"],["Évora","https://www.cm-evora.pt"],["Faro","https://www.cm-faro.pt/"],["Cascais","https://www.cascais.pt/"],["Almada","https://www.cm-almada.pt/"],["Vila Nova de Gaia","https://www.cm-gaia.pt/"],["Setúbal","https://www.mun-setubal.pt/"]]'
+python3 -u diag/sondar.py
