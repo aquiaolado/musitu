@@ -1,13 +1,19 @@
 <?php
 // Funções comuns do Musitu. Os dados das edições ficam fora da pasta pública do site.
 function pasta_privada() {
-  // O musitu.pt e o musitu.lagenda.pt partilham os mesmos dados privados (aprovações, seguidores, avisos):
-  // se já existir a pasta do subdomínio (domains/lagenda.pt/musitu_privado), usa-se essa.
+  // Dados privados (aprovações, seguidores, avisos) fora da pasta pública do site.
+  // No musitu.pt: domains/musitu.pt/musitu_privado. Na primeira vez copia o que havia no subdomínio antigo do Lagenda.
   static $p = null; if ($p) return $p;
-  foreach ([dirname(__DIR__, 2) . '/musitu_privado', dirname(__DIR__, 2) . '/lagenda.pt/musitu_privado', dirname(__DIR__, 3) . '/lagenda.pt/musitu_privado'] as $c)
-    if (is_dir($c)) { $p = $c; return $p; }
-  $p = dirname(__DIR__, 2) . '/musitu_privado';
-  if (!is_dir($p)) { @mkdir($p, 0700, true); @mkdir("$p/pendentes", 0700, true); }
+  if (basename(__DIR__) === 'public_html') {
+    $p = dirname(__DIR__) . '/musitu_privado';
+    $velha = dirname(__DIR__, 2) . '/lagenda.pt/musitu_privado';
+    if (!is_dir($p) && is_dir($velha)) {
+      @mkdir($p, 0700, true);
+      $it = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($velha, FilesystemIterator::SKIP_DOTS), RecursiveIteratorIterator::SELF_FIRST);
+      foreach ($it as $f) { $d = $p . substr($f->getPathname(), strlen($velha)); $f->isDir() ? @mkdir($d, 0700, true) : @copy($f->getPathname(), $d); }
+    }
+  } else $p = dirname(__DIR__, 2) . '/musitu_privado';
+  if (!is_dir($p)) @mkdir($p, 0700, true);
   if (!is_dir("$p/pendentes")) @mkdir("$p/pendentes", 0700, true);
   return $p;
 }
