@@ -229,3 +229,5 @@ dialog .acoes{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
 .credito a{color:inherit}
 .fila.retratos{gap:32px}
 .retratos .av,.grelha .av{background:var(--fundo)!important;color:var(--suave)!important}
+.grade{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:48px 44px}
+@media(max-width:900px){.grade{grid-template-columns:repeat(2,minmax(0,1fr));gap:36px 20px}}

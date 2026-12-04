@@ -98,7 +98,7 @@ function cartaz({c, s, d, dist}) {
   <div class="data"><span>${W[x.getDay()]}</span><b>${x.getDate()}</b><span>${M[x.getMonth()]}</span></div>${c.g ? `<span class="livre">Entrada livre</span>` : ""}</div>
   <h3>${esc(c.n)}</h3>${on ? `<p class="q">Segues este músico</p>` : ""}<p>${esc(s.n)}${s.c && s.c !== s.n ? ", " + esc(s.c) : ""}${dist != null ? ` · ${dist < 1 ? "<1" : Math.round(dist)} km` : ""}</p></a>`;
 }
-const bloco = (t, sub, r, mais) => r.length ? `<section class="bloco"><div class="bloco-cab"><div><h2>${t}</h2>${sub ? `<p>${sub}</p>` : ""}</div>${mais || ""}</div><div class="fila">${r.map(cartaz).join("")}</div></section>` : "";
+const bloco = (t, sub, r, mais) => r.length ? `<section class="bloco"><div class="bloco-cab"><div><h2>${t}</h2>${sub ? `<p>${sub}</p>` : ""}</div>${mais || ""}</div><div class="grade">${r.map(cartaz).join("")}</div></section>` : "";
 const verTudo = (q, t = "Ver tudo") => `<a href="#agenda" data-q="${q}">${t}<svg><use href="#i-seta"/></svg></a>`;
 
 /* ---------- entrada ---------- */
@@ -109,8 +109,9 @@ function inicio() {
   // destaque: primeiro os que têm imagem e os dos músicos que segues
   const dest = unicos(sem).sort((a, b) => ((b.c.ar || []).some(segue) - (a.c.ar || []).some(segue)) || (!!imgC(b.c) - !!imgC(a.c)) || a.d.localeCompare(b.d)).slice(0, 16)
     .sort((a, b) => a.d.localeCompare(b.d));
-  const novos = unicos(mes).filter(x => x.c.nv).sort((a, b) => b.c.nv.localeCompare(a.c.nv) || a.d.localeCompare(b.d)).slice(0, 14);
-  const salas = Object.entries(mes.reduce((o, x) => { (o[x.c.l] ||= {n: 0, dist: x.dist}).n++; return o; }, {})).sort((a, b) => b[1].n - a[1].n).slice(0, 9);
+  const nv0 = C.reduce((m, c) => c.nv && c.nv < m ? c.nv : m, "9"), mostrados = new Set(dest.slice(0, 4).map(x => x.c));
+  const novos = unicos(mes).filter(x => x.c.nv && x.c.nv > nv0 && !mostrados.has(x.c)).sort((a, b) => b.c.nv.localeCompare(a.c.nv) || a.d.localeCompare(b.d)).slice(0, 14);
+  const salas = Object.entries(mes.reduce((o, x) => { (o[x.c.l] ||= {n: 0, dist: x.dist}).n++; return o; }, {})).sort((a, b) => b[1].n - a[1].n).slice(0, 6);
   const meusA = seg.filter(a => A[a]).map(a => [a, proximas(a)[0]]).sort((x, y) => (x[1]?.d || "9").localeCompare(y[1]?.d || "9"));
   const conta = (n, um, v) => `<b>${n}</b> ${n === 1 ? um : v}`;
   $("v-inicio").innerHTML = `<section class="hero"><small>Ao vivo em</small><h1><button data-acao="local" title="Mudar de zona">${esc(zona())}</button></h1>
@@ -121,10 +122,8 @@ function inicio() {
     <a href="#mapa" data-q="7">Ver no mapa</a>
   </div></section>
   ${meusA.length ? `<section class="bloco"><div class="bloco-cab"><h2>Os teus músicos</h2><a href="#seguidos">Todos<svg><use href="#i-seta"/></svg></a></div><div class="fila retratos">${meusA.map(([a, p]) => cartao(a, p ? `${rotuloDia(p.d)} · ${p.s.c || p.s.n}` : "Sem datas marcadas")).join("")}</div></section>` : ""}
-  ${bloco("Esta semana", st.local ? `Perto de ${esc(zona())}` : "Em todo o país", dest, verTudo("7"))}
-  ${bloco("Este fim de semana", "", unicos(fds).slice(0, 16), verTudo("fds"))}
-  ${bloco("Entrada livre", "Nos próximos 30 dias", unicos(gr).slice(0, 16), verTudo("gratis"))}
-  ${bloco("Acabados de anunciar", "Os que entraram na agenda há menos tempo", novos, "")}
+  ${bloco("Esta semana", st.local ? `Perto de ${esc(zona())}` : "Em todo o país", dest.slice(0, 4), verTudo("7"))}
+  ${bloco("Acabados de anunciar", "", novos.slice(0, 4), "")}
   ${salas.length ? `<section class="bloco" id="salas"><div class="bloco-cab"><div><h2>Salas ${st.local ? "perto de ti" : "com mais concertos"}</h2><p>Nos próximos 30 dias</p></div></div><div class="salas">${salas.map(([l, o]) => `<a class="sala-c" href="#s-${esc(l)}"><b>${esc(S[l].n)}</b><span>${esc(S[l].c || "")}${o.dist != null ? ` · ${Math.round(o.dist)} km` : ""}</span><span>${o.n} ${o.n === 1 ? "concerto" : "concertos"}</span></a>`).join("")}</div></section>` : ""}
   ${meusA.length ? "" : `<div class="convite"><div><h2>Segue os teus músicos</h2><p>Carrega em «Seguir» na página de quem gostas de ouvir. Os concertos deles passam a aparecer aqui primeiro.</p></div><a class="btn pri" href="#artistas">Encontrar músicos</a></div>`}
   ${mes.length ? "" : `<div class="vazio" style="margin-top:28px">Não encontrámos concertos nos próximos 30 dias nesta zona.<br><button class="btn pri" data-acao="local">Mudar de zona</button></div>`}`;
