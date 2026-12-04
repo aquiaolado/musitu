@@ -36,6 +36,9 @@ jobs:
       - name: Ler as agendas das câmaras municipais e outras fontes
         run: python3 -u scripts/agendas_fontes.py
         continue-on-error: true
+      - name: Juntar ao arquivo dos concertos («já tocou em»)
+        run: python3 -u scripts/arquivo.py
+        continue-on-error: true
       - name: Gravar no repositório (o Hostinger publica sozinho)
         run: |
           git config user.name "Musitu (recolha)"

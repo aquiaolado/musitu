@@ -1,0 +1,8 @@
+# Endereços curtos: musitu.lagenda.pt/nome-do-musico abre a página do músico
+DirectoryIndex index.html
+Options -Indexes
+RewriteEngine On
+RewriteRule ^([a-z0-9-]+)/$ /$1 [R=301,L]
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^([a-z0-9-]+)$ index.html [L]

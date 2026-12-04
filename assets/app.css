@@ -235,3 +235,21 @@ dialog .acoes{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
 @media(max-width:900px){.grade{grid-template-columns:repeat(2,minmax(0,1fr));gap:36px 20px}}
 .grelha .letra{grid-column:1/-1;margin:28px 0 0;font-size:32px;border-bottom:1px solid var(--linha);padding-bottom:6px}
 .grelha .letra:first-child{margin-top:0}
+.selo{display:inline-block;margin:0 0 10px;font-size:14px;font-weight:600;color:var(--livre)}
+.contrato{border-left:3px solid var(--tinta);padding:4px 0 4px 16px;margin:8px 0 18px}
+.contrato b{font-size:17px}.contrato p{margin:4px 0}
+.leva{margin-top:56px}
+.leva-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:28px}
+.leva-g b{display:block;font-size:17px}.leva-g p{margin:4px 0 10px;color:var(--suave);font-size:15px}
+.leva-g .btn{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ul.arq{list-style:none;margin:0;padding:0;columns:2 280px;column-gap:44px}
+ul.arq li{break-inside:avoid;padding:7px 0;border-bottom:1px solid var(--linha)}
+ul.arq li span{display:inline-block;min-width:96px;color:var(--suave);font-size:14px}
+.botoes select{min-height:46px;border:1px solid var(--linha);border-radius:999px;padding:0 16px;background:var(--papel);font-weight:600}
+@media print{
+  .topo,.nav,.filtros,.pe,.botoes,.leva,.volta,#segs,.aviso{display:none!important}
+  body{font-size:12pt}main{padding:0}.ficha{max-width:none}
+  .capa{grid-template-columns:160px 1fr}.capa h1{font-size:40pt}
+  a{text-decoration:none;color:inherit}
+  .links a::after{content:" " attr(href);font-size:9pt;color:#555}
+}

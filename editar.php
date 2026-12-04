@@ -24,7 +24,10 @@ foreach (array_slice($d['concertos'] ?? [], 0, 10) as $c) {
   $conc[] = ['d' => $data, 'h' => limpa($c['h'] ?? '', 10), 'sala' => limpa($c['sala'], 120), 'cidade' => limpa($c['cidade'] ?? '', 60),
              'p' => limpa($c['p'] ?? '', 40), 'g' => !empty($c['g']) ? 1 : 0, 'u' => url_ok($c['u'] ?? '')];
 }
-$prop = ['id' => bin2hex(random_bytes(6)), 'quando' => date('c'), 'artista' => $artista, 'nome' => limpa($d['nome'] ?? '', 120),
+$k = $d['contrato'] ?? [];
+$contrato = array_filter(['email' => filter_var(trim($k['email'] ?? ''), FILTER_VALIDATE_EMAIL) ?: '', 'tel' => preg_replace('~[^0-9+ ]~', '', limpa($k['tel'] ?? '', 20)),
+  'zona' => limpa($k['zona'] ?? '', 60), 'formacao' => limpa($k['formacao'] ?? '', 120), 'nota' => limpa($k['nota'] ?? '', 300)]);
+$prop = ['id' => bin2hex(random_bytes(6)), 'quando' => date('c'), 'artista' => $artista, 'nome' => limpa($d['nome'] ?? '', 120), 'contrato' => $contrato,
          'email' => $email, 'quem' => limpa($d['quem'] ?? '', 120), 'bio' => limpa($d['bio'] ?? '', 1200), 'lig' => $lig,
          'concertos' => $conc, 'nota' => limpa($d['nota'] ?? '', 600)];
 gravar_json("$p/pendentes/{$prop['id']}.json", $prop);
