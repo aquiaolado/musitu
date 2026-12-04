@@ -212,6 +212,18 @@ def musicos_wikidata():
             diz(f"  {nome}: Wikidata falhou ({e}); mantém-se a lista anterior")
             return None
         time.sleep(3)
+    # também quem nasceu em Portugal ou bandas formadas cá, mesmo sem a nacionalidade registada na Wikidata
+    for nome, sel in (("nascidos em Portugal", f"VALUES ?o {{{occ}}} ?a wdt:P106 ?o; wdt:P19/wdt:P17 wd:Q45 . BIND(EXISTS{{?a wdt:P570 []}} AS ?fim)"),
+                      ("bandas formadas em Portugal", f"VALUES ?t {{{tipos}}} ?a wdt:P31 ?t; wdt:P740/wdt:P17 wd:Q45 . BIND(EXISTS{{?a wdt:P576 []}} AS ?fim)")):
+        q = f"SELECT DISTINCT ?a ?l ?fim WHERE {{ {sel} ?a rdfs:label ?l FILTER(LANG(?l)='pt') }}"
+        try:
+            antes = len(res)
+            for b in sparql(q):
+                res.setdefault(b["a"]["value"].rsplit("/", 1)[1], (b["l"]["value"], b.get("fim", {}).get("value") == "true"))
+            diz(f"  {nome}: mais {len(res) - antes} ({len(res)} no total)")
+        except Exception as e:
+            diz(f"  {nome}: Wikidata falhou ({e}); fica para a próxima recolha")
+        time.sleep(3)
     return res
 
 
