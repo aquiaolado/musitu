@@ -155,7 +155,7 @@ def qids_lagenda(local, slugs, cache):
 
 
 LIG = {"web": "P856", "ig": "P2003", "fb": "P2013", "yt": "P2397", "sp": "P1902", "bc": "P3283"}
-WDQ = dict(LIG, mb="P434")  # o que se pede à Wikidata (inclui o código MusicBrainz)
+WDQ = dict(LIG, mb="P434", img="P18")  # o que se pede à Wikidata (inclui o código MusicBrainz)
 
 
 def ligacoes_wikidata(qids):
@@ -170,6 +170,8 @@ def ligacoes_wikidata(qids):
             for b in sparql(q):
                 qid = b["a"]["value"].rsplit("/", 1)[1]
                 out[qid] = {k: b[k + "_"]["value"] for k in WDQ if k + "_" in b}
+                if "img" in out[qid]:  # só o nome do ficheiro na Wikimedia Commons
+                    out[qid]["img"] = out[qid]["img"].rsplit("/", 1)[1]
         except Exception as e:
             diz(f"  Wikidata falhou neste lote ({e}); fica para a próxima recolha")
         diz(f"  Wikidata: {min(i + 150, len(qids))}/{len(qids)} artistas")
@@ -300,7 +302,7 @@ def main():
     if not lig:  # sem Wikidata: aproveita as ligações da recolha anterior
         for s, v in antigos.items():
             if s in artistas:
-                for k in LIG:
+                for k in (*LIG, "img"):
                     if v.get(k) and not artistas[s].get(k):
                         artistas[s][k] = v[k]
     for v in artistas.values():
@@ -342,6 +344,12 @@ def main():
     # entram todos, mesmo sem ligações: a ficha fica pronta para quando houver datas
 
     hoje = date.today().isoformat()
+    vistos = ler_json("_vistos.json", {})
+    for c in conc:
+        k = c["pg"] or f'{c["l"]}|{c["n"]}'
+        c["nv"] = vistos.setdefault(k, hoje)  # dia em que o concerto apareceu pela primeira vez
+    atuais = {c["pg"] or f'{c["l"]}|{c["n"]}' for c in conc}
+    gravar("_vistos.json", {k: v for k, v in vistos.items() if k in atuais})
     gravar("concertos.json", {"gerado": hoje, "cats": cats, "dists": dists, "salas": salas, "concertos": conc})
     gravar("artistas.json", {"gerado": hoje, "artistas": artistas})
     n_lig = sum(1 for v in artistas.values() if any(v.get(k) for k in LIG))
