@@ -22,7 +22,7 @@ import agendas_musicos as am  # noqa: E402
 from recolher import MUSICA, NAO_MUSICA, sparql  # noqa: E402
 
 AGENDA = re.compile(r"agenda|eventos?\b|programa(cao|ção)?|espetaculos|cultura", re.I)
-VERSAO = 2  # quando o leitor melhora, sobe-se este número e todas as fontes são relidas
+VERSAO = 3  # quando o leitor melhora, sobe-se este número e todas as fontes são relidas
 ORCAMENTO = 30 * 60  # segundos; o que não couber fica para amanhã
 HOJE = date.today().isoformat()
 am.UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36 Musitu/1.0"
@@ -148,6 +148,9 @@ def data_texto(t):
     return dt.isoformat() + hora
 
 
+LIXO = re.compile(r"^(adicionar|ler mais|saber mais|ver mais|ver todos?|mais info|\+ ?info|partilhar|partilha|agenda|em destaque|destaques?|proximos eventos|detalhes|inscri|bilhetes|comprar|reservar|imprimir|voltar|seguinte|anterior|todos os eventos|mais)", re.I)
+
+
 def agenda_texto(h, base, terra):
     """Agendas sem dados estruturados: cada bloco «evento/card/item» com uma data e um título vira um evento."""
     import html as H
@@ -160,13 +163,16 @@ def agenda_texto(h, base, terra):
         d = data_texto(txt)
         if not d or d[:10] < HOJE:
             continue
-        tit = re.search(r"<h[1-6][^>]*>(.*?)</h[1-6]>", b, re.S | re.I) or re.search(r"<a\b[^>]*>(.*?)</a>", b, re.S | re.I)
-        tit = re.sub(r"\s+", " ", H.unescape(re.sub(r"<[^>]+>", " ", tit[1]))).strip() if tit else ""
-        if len(tit) < 4 or data_texto(tit):
+        limpa = lambda x: re.sub(r"\s+", " ", H.unescape(re.sub(r"<[^>]+>", " ", x))).strip()
+        cands_t = [limpa(x) for x in re.findall(r"<h[1-6][^>]*>(.*?)</h[1-6]>", b, re.S | re.I)]
+        cands_t += sorted((limpa(x) for x in re.findall(r"<a\b[^>]*>(.*?)</a>", b, re.S | re.I)), key=len, reverse=True)
+        tit = next((x for x in cands_t if len(x) >= 4 and not LIXO.match(norm(x)) and not data_texto(x)), "")
+        tit = re.sub(r"^(musica|concertos?|espetaculos?|cultura)\s*[|:–-]\s*", "", tit, flags=re.I).strip()
+        if len(tit) < 4:
             continue
         a = re.search(r'<a\b[^>]*href="([^"]+)"', b, re.I)
         img = re.search(r'<img\b[^>]*(?:data-src|src)="([^"]+)"', b, re.I)
-        out.append({"name": tit[:160], "startDate": d, "url": junta(base, a[1]) if a else base, "description": txt[:300],
+        out.append({"name": tit[:160], "startDate": d, "url": junta(base, a[1]) if a else base, "description": "",
                     "image": junta(base, img[1]) if img else "",
                     "location": {"name": "", "address": {"addressLocality": terra, "addressCountry": "PT"}}})
     vistos = set()
