@@ -14,7 +14,7 @@ import agendas_fontes as af  # noqa: E402
 from agendas_musicos import Ligacoes, diz, jsonld  # noqa: E402
 
 LIMITE = 90
-NAVV = 2  # sobe quando o leitor melhora: todas as fontes voltam a ser abertas
+NAVV = 3  # sobe quando o leitor melhora: todas as fontes voltam a ser abertas
 ORCAMENTO = 25 * 60
 
 
@@ -24,14 +24,13 @@ def candidatos_agenda(html, final):
         p.feed(html)
     except Exception:
         pass
-    host = urllib.parse.urlparse(final).netloc.removeprefix("www.")
     out = []
     for href, txt in p.links:
         u = af.junta(final, href)
-        if not u or u in out or urllib.parse.urlparse(u).netloc.removeprefix("www.") != host:
+        if not u or u in out or not af.mesmo_dominio(u, final):
             continue
         cauda = " ".join(u.rstrip("/").rsplit("/", 2)[-2:])
-        if af.AGENDA.search(cauda + " " + (txt or "")):
+        if af.AGENDA.search(urllib.parse.urlparse(u).netloc.split(".")[0] + " " + cauda + " " + (txt or "")):
             out.append(u)
     out.sort(key=lambda u: (0 if re.search(r"agenda|eventos", u, re.I) else 1, len(u)))
     return out

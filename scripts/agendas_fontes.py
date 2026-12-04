@@ -22,7 +22,7 @@ import agendas_musicos as am  # noqa: E402
 from recolher import MUSICA, NAO_MUSICA, sparql  # noqa: E402
 
 AGENDA = re.compile(r"agenda|eventos?\b|programa(cao|ção)?|espetaculos|cultura", re.I)
-VERSAO = 4  # quando o leitor melhora, sobe-se este número e todas as fontes são relidas
+VERSAO = 5  # quando o leitor melhora, sobe-se este número e todas as fontes são relidas
 ORCAMENTO = 30 * 60  # segundos; o que não couber fica para amanhã
 HOJE = date.today().isoformat()
 am.UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36 Musitu/1.0"
@@ -252,7 +252,7 @@ def _ler(chave, fonte, cidades, limite):
                 pass
             vistos.add(u)
             continue
-        if urllib.parse.urlparse(u).netloc.removeprefix("www.") == host.removeprefix("www.") and AGENDA.search(u.rsplit("/", 2)[-2] + " " + u.rsplit("/", 1)[-1] + " " + txt):
+        if mesmo_dominio(u, final) and AGENDA.search(urllib.parse.urlparse(u).netloc.split(".")[0] + " " + u.rsplit("/", 2)[-2] + " " + u.rsplit("/", 1)[-1] + " " + txt):
             cands.append(u)
             vistos.add(u)
     cands.sort(key=lambda u: (0 if re.search(r"agenda|eventos", u, re.I) else 1, len(u)))
@@ -314,6 +314,14 @@ def filtrar(brutos, fonte, cidades, limite, final):
         x["u"] = x["u"] or final
         evs.append(x)
     return list({(x["d"], norm(x["n"])[:40]): x for x in evs}.values())
+
+
+def mesmo_dominio(u, base):
+    """O mesmo site ou um subdomínio dele (ex.: leiriagenda.cm-leiria.pt para cm-leiria.pt)."""
+    def d(x):
+        p = urllib.parse.urlparse(x).netloc.lower().split(":")[0].split(".")
+        return ".".join(p[-3:] if len(p) >= 3 and p[-2] in ("com", "org", "gov", "edu", "net", "pt") else p[-2:])
+    return d(u) == d(base)
 
 
 def junta(base, href):
