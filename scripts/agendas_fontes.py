@@ -182,7 +182,7 @@ MES3 = {"jan": 1, "fev": 2, "mar": 3, "abr": 4, "mai": 5, "jun": 6, "jul": 7, "a
 
 
 RE_DATAS = [
-    re.compile(r"\b(\d{4})-(\d{2})-(\d{2})\b"),
+    re.compile(r"\b(\d{4})-(\d{2})-(\d{2})(?!\d)"),
     re.compile(r"\b(\d{1,2})[/.](\d{1,2})[/.](\d{2,4})\b"),
     re.compile(r"\b(\d{1,2})(?:\s*(?:a|e|-|·)\s*\d{1,2})?\s*(?:de\s+)?(jan|fev|mar|abr|mai|jun|jul|ago|set|out|nov|dez)[a-z]*\.?(?:,?\s*(?:de\s+)?(\d{4}))?"),
 ]
@@ -211,7 +211,7 @@ def data_texto(t):
         return None
     achadas.sort(key=lambda x: x[0])
     pos, tem, dt, m = next((x for x in achadas if x[1]), achadas[0])
-    h = re.search(r"\b(\d{1,2})\s*[h:]\s*(\d{2})?\b", n[m.end():m.end() + 80])
+    h = re.search(r"(?<!\d)(\d{1,2})\s*[h:]\s*(\d{2})?\b", n[m.end():m.end() + 80])
     hora = f"T{int(h[1]):02d}:{h[2] or '00'}" if h and int(h[1]) < 24 and (h[2] or "h" in h[0]) else ""
     return dt.isoformat() + hora
 
