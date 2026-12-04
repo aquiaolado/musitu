@@ -83,6 +83,39 @@ def tribe(raiz, terra):
     return out
 
 
+MESES = {m: i + 1 for i, m in enumerate("janeiro fevereiro marco abril maio junho julho agosto setembro outubro novembro dezembro".split())}
+
+
+def mic_pt():
+    """Agenda do MIC.PT (música de compositores portugueses): página sem dados estruturados, lida pelo texto."""
+    import html as H
+    try:
+        h = obter("https://www.mic.pt/noticias?where=8&what=4", timeout=40)[0]
+    except Exception as e:
+        diz(f"MIC.PT falhou ({e})")
+        return []
+    t = re.sub(r"(?i)<br\s*/?>|</(p|div|h\d|blockquote|li|tr)>", "\n", h)
+    linhas = [re.sub(r"\s+", " ", H.unescape(x)).strip() for x in re.sub(r"<[^>]+>", " ", t).split("\n")]
+    linhas = [x for x in linhas if x]
+    out, ano = [], date.today().year
+    for i, x in enumerate(linhas):
+        m = re.match(r"(\d{4}) · ([a-zç]+)", x)
+        if m:
+            ano = int(m[1]); continue
+        m = re.match(r"(\d{1,2})(?: e \d{1,2})? de ([A-Za-zçÇ]+)(?: de (\d{4}))?,? (\d{1,2})h(\d{2})?", x)
+        if not m or norm(m[2]) not in MESES or i == 0 or i + 1 >= len(linhas):
+            continue
+        y = int(m[3] or ano)
+        d = f"{y}-{MESES[norm(m[2])]:02d}-{int(m[1]):02d}"
+        sala = linhas[i + 1]
+        partes = [p.strip() for p in sala.split(",")]
+        out.append({"@type": "MusicEvent", "name": linhas[i - 1].replace(" • ", " · ")[:160], "startDate": f"{d}T{int(m[4]):02d}:{m[5] or '00'}",
+                    "url": "https://www.mic.pt/noticias?where=8&what=4",
+                    "location": {"name": partes[0], "address": {"addressLocality": partes[-1] if len(partes) > 1 else "", "addressCountry": "PT"}}})
+    diz(f"MIC.PT: {len(out)} concertos na agenda")
+    return out
+
+
 def e_musica(e):
     t = " ".join(str(x) for x in (e.get("name"), e.get("description", "")[:300], e.get("genre", ""), e.get("keywords", "")))
     tipo = str(e.get("@type", ""))
@@ -103,7 +136,7 @@ def preparar(e, fonte):
     loc = dict(loc)
     adr = loc.get("address")
     adr = dict(adr) if isinstance(adr, dict) else {"streetAddress": str(adr or "")}
-    if not adr.get("addressLocality"):
+    if not adr.get("addressLocality") and not fonte.get("nacional"):
         adr["addressLocality"] = fonte.get("cidade") or fonte["n"]
     adr.setdefault("addressCountry", "PT")
     loc["address"] = adr
@@ -114,7 +147,12 @@ def preparar(e, fonte):
 # ------------------------------------------------------------------ leitura de um site
 def ler(chave, fonte, cidades, limite):
     t0, evs = time.time(), []
-    terra = fonte.get("cidade") or fonte["n"]
+    if fonte.get("leitor") == "mic":
+        evs = [x for e in mic_pt() if (x := evento(preparar(e, fonte), cidades, HOJE, limite))]
+        for x in evs:
+            x["i"] = ""
+        return chave, evs, "ok"
+    terra = "" if fonte.get("nacional") else fonte.get("cidade") or fonte["n"]
     try:
         html, final = obter(fonte["web"])
     except Exception as e:
@@ -166,10 +204,10 @@ def ler(chave, fonte, cidades, limite):
                 v = urllib.parse.urljoin(u, href or "").split("#")[0]
                 if v in vistos or urllib.parse.urlparse(v).netloc != urllib.parse.urlparse(u).netloc or len(v) <= len(u):
                     continue
-                if MUSICA.search(norm(txt + " " + v.replace("-", " "))):
+                if fonte.get("musica") and txt.strip() and not re.search(r"agenda|eventos?$|contact|sobre|politica|privacidade", v, re.I) or MUSICA.search(norm(txt + " " + v.replace("-", " "))):
                     det.append(v)
                     vistos.add(v)
-            for v in det[:15]:
+            for v in det[:30 if fonte.get("musica") else 15]:
                 if time.time() - t0 > 120:
                     break
                 try:
@@ -179,7 +217,7 @@ def ler(chave, fonte, cidades, limite):
                 except Exception:
                     pass
     for e in brutos:
-        if not e_musica(e):
+        if not fonte.get("musica") and not e_musica(e):
             continue
         x = evento(preparar(e, fonte), cidades, HOJE, limite)
         if not x:
