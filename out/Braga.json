@@ -1,0 +1,39 @@
+{
+ "nome": "Braga",
+ "url": "https://www.cm-braga.pt/pt/1301/comunicacao/agenda",
+ "final": "https://www.cm-braga.pt/pt/1301/comunicacao/agenda",
+ "jsonld": 0,
+ "texto": 0,
+ "ecra": 0,
+ "cands": [
+  "https://www.cm-braga.pt/pt/1301/comunicacao/agenda",
+  "https://www.cm-braga.pt/pt/1301/comunicacao/pt/1301/comunicacao/agenda",
+  "https://www.cm-braga.pt/pt/1301/comunicacao/pt/1301/viver/desporto/eventos",
+  "https://www.cm-braga.pt/pt/1301/comunicacao/pt/1301/conhecer/agenda-sugestoes",
+  "https://www.cm-braga.pt/pt/1301/comunicacao/pt/1301/comunicacao/agenda?idh=297",
+  "https://www.cm-braga.pt/pt/1301/comunicacao/pt/1301/conhecer/gastronomia-e-vinhos/eventos",
+  "https://www.cm-braga.pt/pt/1301/comunicacao/pt/1101/viver/accao-social/intervencao-social/eventos",
+  "https://www.cm-braga.pt/pt/1301/comunicacao/pt/2701/municipio/camara-municipal/reunioes/agenda-de-reunioes",
+  "https://www.cm-braga.pt/pt/1301/comunicacao/pt/1101/investir/porque-investir-em-braga/eventos-empresariais",
+  "https://www.cm-braga.pt/pt/1301/comunicacao/pt/0502/viver/cultura-e-patrimonio/dinamizacao-cultural/agenda-cultural-de-braga",
+  "https://www.cm-braga.pt/pt/1301/comunicacao/pt/1101/viver/juventude/programas-projetos",
+  "https://www.cm-braga.pt/pt/1301/comunicacao/pt/0101/viver/cultura-e-patrimonio/apresentacao",
+  "https://www.cm-braga.pt/pt/1301/comunicacao/pt/0101/conhecer/historia-e-patrimonio/patrimonio-cultural/apresentacao",
+  "https://www.cm-braga.pt/pt/1301/comunicacao/pt/1201/viver/cultura-e-patrimonio/dinamizacao-cultural/espacos-culturais",
+  "https://www.cm-braga.pt/pt/1301/comunicacao/pt/1201/conhecer/historia-e-patrimonio/patrimonio-cultural/espacos-culturais",
+  "https://www.cm-braga.pt/pt/1301/comunicacao/pt/1301/viver/cultura-e-patrimonio/dinamizacao-cultural/iniciativas-culturais",
+  "https://www.cm-braga.pt/pt/1301/comunicacao/pt/0101/viver/cultura-e-patrimonio/valorizacao-patrimonial/patrimonio-cultural",
+  "https://www.cm-braga.pt/pt/1301/comunicacao/pt/1201/conhecer/historia-e-patrimonio/patrimonio-cultural/patrimonio-edificado",
+  "https://www.cm-braga.pt/pt/1301/comunicacao/pt/1201/conhecer/historia-e-patrimonio/patrimonio-cultural/patrimonio-estatuario",
+  "https://www.cm-braga.pt/pt/1301/comunicacao/pt/1201/conhecer/historia-e-patrimonio/patrimonio-cultural/patrimonio-arqueologico"
+ ],
+ "json": [
+  {
+   "u": "https://www.cm-braga.pt/assets/js/cookie-consent/content/pt.json",
+   "ct": "application/json",
+   "m": "GET",
+   "post": "",
+   "t": "{\n  \"title\": \"Definições de Cookies\",\n  \"body\": \"Este website utiliza cookies. Ao continuar a navegação está a aceitar a sua utilização. Caso pretenda saber mais, consulte a nossa --privacy-policy--.\",\n  \"privacyPolicy\": \"política de privacidade\",\n  \"buttonAcceptAll\": \"Permitir todos os Cookies\",\n  \"buttonAcceptTechnical\": \"Aceitar apenas os Cookies Essenciais\"\n}\n"
+  }
+ ]
+}

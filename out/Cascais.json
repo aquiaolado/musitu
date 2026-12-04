@@ -1,0 +1,186 @@
+{
+ "nome": "Cascais",
+ "url": "https://360.cascais.pt/pt/agenda",
+ "final": "https://360.cascais.pt/pt/agenda",
+ "jsonld": 0,
+ "texto": 0,
+ "ecra": 0,
+ "cands": [
+  "https://360.cascais.pt/pt/agenda",
+  "https://360.cascais.pt/en/agenda",
+  "https://www.cascais.pt/agenda-cascais",
+  "https://360.cascais.pt/en/agenda/music",
+  "https://360.cascais.pt/pt/agenda/danca",
+  "https://360.cascais.pt/pt/agenda/musica",
+  "https://360.cascais.pt/pt/agenda/cursos",
+  "https://360.cascais.pt/pt/agenda/cinema",
+  "https://360.cascais.pt/pt/agenda/outros",
+  "https://360.cascais.pt/pt/agenda/teatro",
+  "https://360.cascais.pt/en/agenda/courses",
+  "https://360.cascais.pt/pt/agenda/xlgames",
+  "https://360.cascais.pt/pt/agenda/cultura",
+  "https://360.cascais.pt/pt/agenda/leituras",
+  "https://360.cascais.pt/pt/agenda/ambiente",
+  "https://360.cascais.pt/pt/agenda/infantil",
+  "https://360.cascais.pt/pt/agenda/exposicoes",
+  "https://www.cascais.pt/agenda-cascais/rotas",
+  "https://360.cascais.pt/pt/agenda/orientacao",
+  "https://www.cascais.pt/agenda-cascais/agenda"
+ ],
+ "json": [
+  {
+   "u": "https://www.google-analytics.com/g/collect?v=2&tid=G-6HRJEF1K1W&gtm=45je6c21h1v880618493za208zd880618493xf1&_p=1796405808925&gcd=13l3l3l3l1l1&npa=0&dma=0&cid=1829469744.1796405809&frm=0&pscdl=noapi&rcb=15&sr=1280x900&uaa=x86&uab=64&uafvl=HeadlessChrome%3B159.0.8154.6%7CNot%252FA)Brand%3B8.0.0.0%7CChromium%3B159.0.8154.6&uam=&uamb=0&uap=Windows&uapv=10.0&uaw=0&ul=pt-pt&_s=1&tag_exp=115938466~115938469~120213116~120385423~124324574~124324582&sid=1796405808&sct=1&seg=0&dl=https%3A%2F%2F360.cascais.pt%2Fpt%2Fagenda&dt=Cascais%20360%C2%BA&en=page_view&_fv=1&_nsi=1&_ss=1&_ee=1&tfd=1407",
+   "ct": "text/plain",
+   "m": "POST",
+   "post": "",
+   "t": ""
+  },
+  {
+   "u": "https://maps.googleapis.com/maps/api/mapsjs/gen_204?csp_test=true",
+   "ct": "application/json; charset=UTF-8",
+   "m": "GET",
+   "post": "",
+   "t": "{}\n"
+  },
+  {
+   "u": "https://360.cascais.pt/sites/all/modules/Custom/html/imgs/icons/PlusCircle.svg",
+   "ct": "image/svg+xml",
+   "m": "GET",
+   "post": "",
+   "t": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\r\n<!-- Generator: Adobe Illustrator 16.0.2, SVG Export Plug-In . SVG Version: 6.00 Build 0)  -->\r\n<!DOCTYPE svg PUBLIC \"-//W3C//DTD SVG 1.1//EN\" \"http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd\">\r\n<svg version=\"1.1\" id=\"Layer_1\" xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" x=\"0px\" y=\"0px\"\r\n\t width=\"30px\" height=\"30px\" viewBox=\"0 0 30 30\" enable-background=\"new 0 0 30 30\" xml:space=\"preserve\">\r\n<g>\r\n\t<g>\r\n\t\t<path d=\"M15,29.999C6.729,29.999,0,23.271,0,15C0,6.729,6.729,0.001,15,0.001c8.271,0,15,6.728,15,14.999\r\n\t\t\tC30,23.271,23.271,29.999,15,29.999z M15,1.43C7.517,1.43,1.429,7.518,1.429,15S7.517,28.57,15,28.57\r\n\t\t\tc7.482,0,13.571-6.088,13.571-13.57S22.482,1.43,15,1.43z\"/>\r\n\t</g>\r\n\t<g>\r\n\t\t<g>\r\n\t\t\t<rect x=\"13.571\" y=\"7.173\" width=\"2.857\" height=\"15.654\"/>\r\n\t\t</g>\r\n\t\t<g>\r\n\t\t\t<rect x=\"7.173\" y=\"13.571\" width=\"15.654\" height=\"2.857\"/>\r\n\t\t</g>\r\n\t</g>\r\n</g>\r\n</svg>\r\n"
+  },
+  {
+   "u": "https://360.cascais.pt/sites/all/modules/Custom/html/imgs/icons/PlusCircle.svg",
+   "ct": "image/svg+xml",
+   "m": "GET",
+   "post": "",
+   "t": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\r\n<!-- Generator: Adobe Illustrator 16.0.2, SVG Export Plug-In . SVG Version: 6.00 Build 0)  -->\r\n<!DOCTYPE svg PUBLIC \"-//W3C//DTD SVG 1.1//EN\" \"http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd\">\r\n<svg version=\"1.1\" id=\"Layer_1\" xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" x=\"0px\" y=\"0px\"\r\n\t width=\"30px\" height=\"30px\" viewBox=\"0 0 30 30\" enable-background=\"new 0 0 30 30\" xml:space=\"preserve\">\r\n<g>\r\n\t<g>\r\n\t\t<path d=\"M15,29.999C6.729,29.999,0,23.271,0,15C0,6.729,6.729,0.001,15,0.001c8.271,0,15,6.728,15,14.999\r\n\t\t\tC30,23.271,23.271,29.999,15,29.999z M15,1.43C7.517,1.43,1.429,7.518,1.429,15S7.517,28.57,15,28.57\r\n\t\t\tc7.482,0,13.571-6.088,13.571-13.57S22.482,1.43,15,1.43z\"/>\r\n\t</g>\r\n\t<g>\r\n\t\t<g>\r\n\t\t\t<rect x=\"13.571\" y=\"7.173\" width=\"2.857\" height=\"15.654\"/>\r\n\t\t</g>\r\n\t\t<g>\r\n\t\t\t<rect x=\"7.173\" y=\"13.571\" width=\"15.654\" height=\"2.857\"/>\r\n\t\t</g>\r\n\t</g>\r\n</g>\r\n</svg>\r\n"
+  },
+  {
+   "u": "https://360.cascais.pt/sites/all/modules/Custom/html/imgs/icons/PlusCircle.svg",
+   "ct": "image/svg+xml",
+   "m": "GET",
+   "post": "",
+   "t": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\r\n<!-- Generator: Adobe Illustrator 16.0.2, SVG Export Plug-In . SVG Version: 6.00 Build 0)  -->\r\n<!DOCTYPE svg PUBLIC \"-//W3C//DTD SVG 1.1//EN\" \"http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd\">\r\n<svg version=\"1.1\" id=\"Layer_1\" xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" x=\"0px\" y=\"0px\"\r\n\t width=\"30px\" height=\"30px\" viewBox=\"0 0 30 30\" enable-background=\"new 0 0 30 30\" xml:space=\"preserve\">\r\n<g>\r\n\t<g>\r\n\t\t<path d=\"M15,29.999C6.729,29.999,0,23.271,0,15C0,6.729,6.729,0.001,15,0.001c8.271,0,15,6.728,15,14.999\r\n\t\t\tC30,23.271,23.271,29.999,15,29.999z M15,1.43C7.517,1.43,1.429,7.518,1.429,15S7.517,28.57,15,28.57\r\n\t\t\tc7.482,0,13.571-6.088,13.571-13.57S22.482,1.43,15,1.43z\"/>\r\n\t</g>\r\n\t<g>\r\n\t\t<g>\r\n\t\t\t<rect x=\"13.571\" y=\"7.173\" width=\"2.857\" height=\"15.654\"/>\r\n\t\t</g>\r\n\t\t<g>\r\n\t\t\t<rect x=\"7.173\" y=\"13.571\" width=\"15.654\" height=\"2.857\"/>\r\n\t\t</g>\r\n\t</g>\r\n</g>\r\n</svg>\r\n"
+  },
+  {
+   "u": "https://360.cascais.pt/sites/all/modules/Custom/html/imgs/icons/PlusCircle.svg",
+   "ct": "image/svg+xml",
+   "m": "GET",
+   "post": "",
+   "t": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\r\n<!-- Generator: Adobe Illustrator 16.0.2, SVG Export Plug-In . SVG Version: 6.00 Build 0)  -->\r\n<!DOCTYPE svg PUBLIC \"-//W3C//DTD SVG 1.1//EN\" \"http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd\">\r\n<svg version=\"1.1\" id=\"Layer_1\" xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" x=\"0px\" y=\"0px\"\r\n\t width=\"30px\" height=\"30px\" viewBox=\"0 0 30 30\" enable-background=\"new 0 0 30 30\" xml:space=\"preserve\">\r\n<g>\r\n\t<g>\r\n\t\t<path d=\"M15,29.999C6.729,29.999,0,23.271,0,15C0,6.729,6.729,0.001,15,0.001c8.271,0,15,6.728,15,14.999\r\n\t\t\tC30,23.271,23.271,29.999,15,29.999z M15,1.43C7.517,1.43,1.429,7.518,1.429,15S7.517,28.57,15,28.57\r\n\t\t\tc7.482,0,13.571-6.088,13.571-13.57S22.482,1.43,15,1.43z\"/>\r\n\t</g>\r\n\t<g>\r\n\t\t<g>\r\n\t\t\t<rect x=\"13.571\" y=\"7.173\" width=\"2.857\" height=\"15.654\"/>\r\n\t\t</g>\r\n\t\t<g>\r\n\t\t\t<rect x=\"7.173\" y=\"13.571\" width=\"15.654\" height=\"2.857\"/>\r\n\t\t</g>\r\n\t</g>\r\n</g>\r\n</svg>\r\n"
+  },
+  {
+   "u": "https://360.cascais.pt/sites/all/modules/Custom/html/imgs/icons/PlusCircle.svg",
+   "ct": "image/svg+xml",
+   "m": "GET",
+   "post": "",
+   "t": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\r\n<!-- Generator: Adobe Illustrator 16.0.2, SVG Export Plug-In . SVG Version: 6.00 Build 0)  -->\r\n<!DOCTYPE svg PUBLIC \"-//W3C//DTD SVG 1.1//EN\" \"http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd\">\r\n<svg version=\"1.1\" id=\"Layer_1\" xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" x=\"0px\" y=\"0px\"\r\n\t width=\"30px\" height=\"30px\" viewBox=\"0 0 30 30\" enable-background=\"new 0 0 30 30\" xml:space=\"preserve\">\r\n<g>\r\n\t<g>\r\n\t\t<path d=\"M15,29.999C6.729,29.999,0,23.271,0,15C0,6.729,6.729,0.001,15,0.001c8.271,0,15,6.728,15,14.999\r\n\t\t\tC30,23.271,23.271,29.999,15,29.999z M15,1.43C7.517,1.43,1.429,7.518,1.429,15S7.517,28.57,15,28.57\r\n\t\t\tc7.482,0,13.571-6.088,13.571-13.57S22.482,1.43,15,1.43z\"/>\r\n\t</g>\r\n\t<g>\r\n\t\t<g>\r\n\t\t\t<rect x=\"13.571\" y=\"7.173\" width=\"2.857\" height=\"15.654\"/>\r\n\t\t</g>\r\n\t\t<g>\r\n\t\t\t<rect x=\"7.173\" y=\"13.571\" width=\"15.654\" height=\"2.857\"/>\r\n\t\t</g>\r\n\t</g>\r\n</g>\r\n</svg>\r\n"
+  },
+  {
+   "u": "https://360.cascais.pt/sites/all/modules/Custom/html/imgs/icons/PlusCircle.svg",
+   "ct": "image/svg+xml",
+   "m": "GET",
+   "post": "",
+   "t": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\r\n<!-- Generator: Adobe Illustrator 16.0.2, SVG Export Plug-In . SVG Version: 6.00 Build 0)  -->\r\n<!DOCTYPE svg PUBLIC \"-//W3C//DTD SVG 1.1//EN\" \"http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd\">\r\n<svg version=\"1.1\" id=\"Layer_1\" xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" x=\"0px\" y=\"0px\"\r\n\t width=\"30px\" height=\"30px\" viewBox=\"0 0 30 30\" enable-background=\"new 0 0 30 30\" xml:space=\"preserve\">\r\n<g>\r\n\t<g>\r\n\t\t<path d=\"M15,29.999C6.729,29.999,0,23.271,0,15C0,6.729,6.729,0.001,15,0.001c8.271,0,15,6.728,15,14.999\r\n\t\t\tC30,23.271,23.271,29.999,15,29.999z M15,1.43C7.517,1.43,1.429,7.518,1.429,15S7.517,28.57,15,28.57\r\n\t\t\tc7.482,0,13.571-6.088,13.571-13.57S22.482,1.43,15,1.43z\"/>\r\n\t</g>\r\n\t<g>\r\n\t\t<g>\r\n\t\t\t<rect x=\"13.571\" y=\"7.173\" width=\"2.857\" height=\"15.654\"/>\r\n\t\t</g>\r\n\t\t<g>\r\n\t\t\t<rect x=\"7.173\" y=\"13.571\" width=\"15.654\" height=\"2.857\"/>\r\n\t\t</g>\r\n\t</g>\r\n</g>\r\n</svg>\r\n"
+  },
+  {
+   "u": "https://360.cascais.pt/sites/all/modules/Custom/html/imgs/icons/PlusCircle.svg",
+   "ct": "image/svg+xml",
+   "m": "GET",
+   "post": "",
+   "t": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\r\n<!-- Generator: Adobe Illustrator 16.0.2, SVG Export Plug-In . SVG Version: 6.00 Build 0)  -->\r\n<!DOCTYPE svg PUBLIC \"-//W3C//DTD SVG 1.1//EN\" \"http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd\">\r\n<svg version=\"1.1\" id=\"Layer_1\" xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" x=\"0px\" y=\"0px\"\r\n\t width=\"30px\" height=\"30px\" viewBox=\"0 0 30 30\" enable-background=\"new 0 0 30 30\" xml:space=\"preserve\">\r\n<g>\r\n\t<g>\r\n\t\t<path d=\"M15,29.999C6.729,29.999,0,23.271,0,15C0,6.729,6.729,0.001,15,0.001c8.271,0,15,6.728,15,14.999\r\n\t\t\tC30,23.271,23.271,29.999,15,29.999z M15,1.43C7.517,1.43,1.429,7.518,1.429,15S7.517,28.57,15,28.57\r\n\t\t\tc7.482,0,13.571-6.088,13.571-13.57S22.482,1.43,15,1.43z\"/>\r\n\t</g>\r\n\t<g>\r\n\t\t<g>\r\n\t\t\t<rect x=\"13.571\" y=\"7.173\" width=\"2.857\" height=\"15.654\"/>\r\n\t\t</g>\r\n\t\t<g>\r\n\t\t\t<rect x=\"7.173\" y=\"13.571\" width=\"15.654\" height=\"2.857\"/>\r\n\t\t</g>\r\n\t</g>\r\n</g>\r\n</svg>\r\n"
+  },
+  {
+   "u": "https://360.cascais.pt/sites/all/modules/Custom/html/imgs/icons/PlusCircle.svg",
+   "ct": "image/svg+xml",
+   "m": "GET",
+   "post": "",
+   "t": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\r\n<!-- Generator: Adobe Illustrator 16.0.2, SVG Export Plug-In . SVG Version: 6.00 Build 0)  -->\r\n<!DOCTYPE svg PUBLIC \"-//W3C//DTD SVG 1.1//EN\" \"http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd\">\r\n<svg version=\"1.1\" id=\"Layer_1\" xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" x=\"0px\" y=\"0px\"\r\n\t width=\"30px\" height=\"30px\" viewBox=\"0 0 30 30\" enable-background=\"new 0 0 30 30\" xml:space=\"preserve\">\r\n<g>\r\n\t<g>\r\n\t\t<path d=\"M15,29.999C6.729,29.999,0,23.271,0,15C0,6.729,6.729,0.001,15,0.001c8.271,0,15,6.728,15,14.999\r\n\t\t\tC30,23.271,23.271,29.999,15,29.999z M15,1.43C7.517,1.43,1.429,7.518,1.429,15S7.517,28.57,15,28.57\r\n\t\t\tc7.482,0,13.571-6.088,13.571-13.57S22.482,1.43,15,1.43z\"/>\r\n\t</g>\r\n\t<g>\r\n\t\t<g>\r\n\t\t\t<rect x=\"13.571\" y=\"7.173\" width=\"2.857\" height=\"15.654\"/>\r\n\t\t</g>\r\n\t\t<g>\r\n\t\t\t<rect x=\"7.173\" y=\"13.571\" width=\"15.654\" height=\"2.857\"/>\r\n\t\t</g>\r\n\t</g>\r\n</g>\r\n</svg>\r\n"
+  },
+  {
+   "u": "https://360.cascais.pt/sites/all/modules/Custom/html/imgs/icons/PlusCircle.svg",
+   "ct": "image/svg+xml",
+   "m": "GET",
+   "post": "",
+   "t": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\r\n<!-- Generator: Adobe Illustrator 16.0.2, SVG Export Plug-In . SVG Version: 6.00 Build 0)  -->\r\n<!DOCTYPE svg PUBLIC \"-//W3C//DTD SVG 1.1//EN\" \"http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd\">\r\n<svg version=\"1.1\" id=\"Layer_1\" xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" x=\"0px\" y=\"0px\"\r\n\t width=\"30px\" height=\"30px\" viewBox=\"0 0 30 30\" enable-background=\"new 0 0 30 30\" xml:space=\"preserve\">\r\n<g>\r\n\t<g>\r\n\t\t<path d=\"M15,29.999C6.729,29.999,0,23.271,0,15C0,6.729,6.729,0.001,15,0.001c8.271,0,15,6.728,15,14.999\r\n\t\t\tC30,23.271,23.271,29.999,15,29.999z M15,1.43C7.517,1.43,1.429,7.518,1.429,15S7.517,28.57,15,28.57\r\n\t\t\tc7.482,0,13.571-6.088,13.571-13.57S22.482,1.43,15,1.43z\"/>\r\n\t</g>\r\n\t<g>\r\n\t\t<g>\r\n\t\t\t<rect x=\"13.571\" y=\"7.173\" width=\"2.857\" height=\"15.654\"/>\r\n\t\t</g>\r\n\t\t<g>\r\n\t\t\t<rect x=\"7.173\" y=\"13.571\" width=\"15.654\" height=\"2.857\"/>\r\n\t\t</g>\r\n\t</g>\r\n</g>\r\n</svg>\r\n"
+  },
+  {
+   "u": "https://360.cascais.pt/sites/all/modules/Custom/html/imgs/icons/PlusCircle.svg",
+   "ct": "image/svg+xml",
+   "m": "GET",
+   "post": "",
+   "t": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\r\n<!-- Generator: Adobe Illustrator 16.0.2, SVG Export Plug-In . SVG Version: 6.00 Build 0)  -->\r\n<!DOCTYPE svg PUBLIC \"-//W3C//DTD SVG 1.1//EN\" \"http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd\">\r\n<svg version=\"1.1\" id=\"Layer_1\" xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" x=\"0px\" y=\"0px\"\r\n\t width=\"30px\" height=\"30px\" viewBox=\"0 0 30 30\" enable-background=\"new 0 0 30 30\" xml:space=\"preserve\">\r\n<g>\r\n\t<g>\r\n\t\t<path d=\"M15,29.999C6.729,29.999,0,23.271,0,15C0,6.729,6.729,0.001,15,0.001c8.271,0,15,6.728,15,14.999\r\n\t\t\tC30,23.271,23.271,29.999,15,29.999z M15,1.43C7.517,1.43,1.429,7.518,1.429,15S7.517,28.57,15,28.57\r\n\t\t\tc7.482,0,13.571-6.088,13.571-13.57S22.482,1.43,15,1.43z\"/>\r\n\t</g>\r\n\t<g>\r\n\t\t<g>\r\n\t\t\t<rect x=\"13.571\" y=\"7.173\" width=\"2.857\" height=\"15.654\"/>\r\n\t\t</g>\r\n\t\t<g>\r\n\t\t\t<rect x=\"7.173\" y=\"13.571\" width=\"15.654\" height=\"2.857\"/>\r\n\t\t</g>\r\n\t</g>\r\n</g>\r\n</svg>\r\n"
+  },
+  {
+   "u": "https://360.cascais.pt/sites/all/modules/Custom/html/imgs/icons/PlusCircle.svg",
+   "ct": "image/svg+xml",
+   "m": "GET",
+   "post": "",
+   "t": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\r\n<!-- Generator: Adobe Illustrator 16.0.2, SVG Export Plug-In . SVG Version: 6.00 Build 0)  -->\r\n<!DOCTYPE svg PUBLIC \"-//W3C//DTD SVG 1.1//EN\" \"http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd\">\r\n<svg version=\"1.1\" id=\"Layer_1\" xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" x=\"0px\" y=\"0px\"\r\n\t width=\"30px\" height=\"30px\" viewBox=\"0 0 30 30\" enable-background=\"new 0 0 30 30\" xml:space=\"preserve\">\r\n<g>\r\n\t<g>\r\n\t\t<path d=\"M15,29.999C6.729,29.999,0,23.271,0,15C0,6.729,6.729,0.001,15,0.001c8.271,0,15,6.728,15,14.999\r\n\t\t\tC30,23.271,23.271,29.999,15,29.999z M15,1.43C7.517,1.43,1.429,7.518,1.429,15S7.517,28.57,15,28.57\r\n\t\t\tc7.482,0,13.571-6.088,13.571-13.57S22.482,1.43,15,1.43z\"/>\r\n\t</g>\r\n\t<g>\r\n\t\t<g>\r\n\t\t\t<rect x=\"13.571\" y=\"7.173\" width=\"2.857\" height=\"15.654\"/>\r\n\t\t</g>\r\n\t\t<g>\r\n\t\t\t<rect x=\"7.173\" y=\"13.571\" width=\"15.654\" height=\"2.857\"/>\r\n\t\t</g>\r\n\t</g>\r\n</g>\r\n</svg>\r\n"
+  },
+  {
+   "u": "https://360.cascais.pt/sites/all/modules/Custom/html/imgs/icons/PlusCircle.svg",
+   "ct": "image/svg+xml",
+   "m": "GET",
+   "post": "",
+   "t": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\r\n<!-- Generator: Adobe Illustrator 16.0.2, SVG Export Plug-In . SVG Version: 6.00 Build 0)  -->\r\n<!DOCTYPE svg PUBLIC \"-//W3C//DTD SVG 1.1//EN\" \"http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd\">\r\n<svg version=\"1.1\" id=\"Layer_1\" xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" x=\"0px\" y=\"0px\"\r\n\t width=\"30px\" height=\"30px\" viewBox=\"0 0 30 30\" enable-background=\"new 0 0 30 30\" xml:space=\"preserve\">\r\n<g>\r\n\t<g>\r\n\t\t<path d=\"M15,29.999C6.729,29.999,0,23.271,0,15C0,6.729,6.729,0.001,15,0.001c8.271,0,15,6.728,15,14.999\r\n\t\t\tC30,23.271,23.271,29.999,15,29.999z M15,1.43C7.517,1.43,1.429,7.518,1.429,15S7.517,28.57,15,28.57\r\n\t\t\tc7.482,0,13.571-6.088,13.571-13.57S22.482,1.43,15,1.43z\"/>\r\n\t</g>\r\n\t<g>\r\n\t\t<g>\r\n\t\t\t<rect x=\"13.571\" y=\"7.173\" width=\"2.857\" height=\"15.654\"/>\r\n\t\t</g>\r\n\t\t<g>\r\n\t\t\t<rect x=\"7.173\" y=\"13.571\" width=\"15.654\" height=\"2.857\"/>\r\n\t\t</g>\r\n\t</g>\r\n</g>\r\n</svg>\r\n"
+  },
+  {
+   "u": "https://360.cascais.pt/sites/all/modules/Custom/html/imgs/icons/PlusCircle.svg",
+   "ct": "image/svg+xml",
+   "m": "GET",
+   "post": "",
+   "t": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\r\n<!-- Generator: Adobe Illustrator 16.0.2, SVG Export Plug-In . SVG Version: 6.00 Build 0)  -->\r\n<!DOCTYPE svg PUBLIC \"-//W3C//DTD SVG 1.1//EN\" \"http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd\">\r\n<svg version=\"1.1\" id=\"Layer_1\" xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" x=\"0px\" y=\"0px\"\r\n\t width=\"30px\" height=\"30px\" viewBox=\"0 0 30 30\" enable-background=\"new 0 0 30 30\" xml:space=\"preserve\">\r\n<g>\r\n\t<g>\r\n\t\t<path d=\"M15,29.999C6.729,29.999,0,23.271,0,15C0,6.729,6.729,0.001,15,0.001c8.271,0,15,6.728,15,14.999\r\n\t\t\tC30,23.271,23.271,29.999,15,29.999z M15,1.43C7.517,1.43,1.429,7.518,1.429,15S7.517,28.57,15,28.57\r\n\t\t\tc7.482,0,13.571-6.088,13.571-13.57S22.482,1.43,15,1.43z\"/>\r\n\t</g>\r\n\t<g>\r\n\t\t<g>\r\n\t\t\t<rect x=\"13.571\" y=\"7.173\" width=\"2.857\" height=\"15.654\"/>\r\n\t\t</g>\r\n\t\t<g>\r\n\t\t\t<rect x=\"7.173\" y=\"13.571\" width=\"15.654\" height=\"2.857\"/>\r\n\t\t</g>\r\n\t</g>\r\n</g>\r\n</svg>\r\n"
+  },
+  {
+   "u": "https://360.cascais.pt/sites/all/modules/Custom/html/imgs/icons/PlusCircle.svg",
+   "ct": "image/svg+xml",
+   "m": "GET",
+   "post": "",
+   "t": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\r\n<!-- Generator: Adobe Illustrator 16.0.2, SVG Export Plug-In . SVG Version: 6.00 Build 0)  -->\r\n<!DOCTYPE svg PUBLIC \"-//W3C//DTD SVG 1.1//EN\" \"http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd\">\r\n<svg version=\"1.1\" id=\"Layer_1\" xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" x=\"0px\" y=\"0px\"\r\n\t width=\"30px\" height=\"30px\" viewBox=\"0 0 30 30\" enable-background=\"new 0 0 30 30\" xml:space=\"preserve\">\r\n<g>\r\n\t<g>\r\n\t\t<path d=\"M15,29.999C6.729,29.999,0,23.271,0,15C0,6.729,6.729,0.001,15,0.001c8.271,0,15,6.728,15,14.999\r\n\t\t\tC30,23.271,23.271,29.999,15,29.999z M15,1.43C7.517,1.43,1.429,7.518,1.429,15S7.517,28.57,15,28.57\r\n\t\t\tc7.482,0,13.571-6.088,13.571-13.57S22.482,1.43,15,1.43z\"/>\r\n\t</g>\r\n\t<g>\r\n\t\t<g>\r\n\t\t\t<rect x=\"13.571\" y=\"7.173\" width=\"2.857\" height=\"15.654\"/>\r\n\t\t</g>\r\n\t\t<g>\r\n\t\t\t<rect x=\"7.173\" y=\"13.571\" width=\"15.654\" height=\"2.857\"/>\r\n\t\t</g>\r\n\t</g>\r\n</g>\r\n</svg>\r\n"
+  },
+  {
+   "u": "https://360.cascais.pt/sites/all/modules/Custom/html/imgs/icons/PlusCircle.svg",
+   "ct": "image/svg+xml",
+   "m": "GET",
+   "post": "",
+   "t": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\r\n<!-- Generator: Adobe Illustrator 16.0.2, SVG Export Plug-In . SVG Version: 6.00 Build 0)  -->\r\n<!DOCTYPE svg PUBLIC \"-//W3C//DTD SVG 1.1//EN\" \"http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd\">\r\n<svg version=\"1.1\" id=\"Layer_1\" xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" x=\"0px\" y=\"0px\"\r\n\t width=\"30px\" height=\"30px\" viewBox=\"0 0 30 30\" enable-background=\"new 0 0 30 30\" xml:space=\"preserve\">\r\n<g>\r\n\t<g>\r\n\t\t<path d=\"M15,29.999C6.729,29.999,0,23.271,0,15C0,6.729,6.729,0.001,15,0.001c8.271,0,15,6.728,15,14.999\r\n\t\t\tC30,23.271,23.271,29.999,15,29.999z M15,1.43C7.517,1.43,1.429,7.518,1.429,15S7.517,28.57,15,28.57\r\n\t\t\tc7.482,0,13.571-6.088,13.571-13.57S22.482,1.43,15,1.43z\"/>\r\n\t</g>\r\n\t<g>\r\n\t\t<g>\r\n\t\t\t<rect x=\"13.571\" y=\"7.173\" width=\"2.857\" height=\"15.654\"/>\r\n\t\t</g>\r\n\t\t<g>\r\n\t\t\t<rect x=\"7.173\" y=\"13.571\" width=\"15.654\" height=\"2.857\"/>\r\n\t\t</g>\r\n\t</g>\r\n</g>\r\n</svg>\r\n"
+  },
+  {
+   "u": "https://360.cascais.pt/sites/all/modules/Custom/html/imgs/icons/PlusCircle.svg",
+   "ct": "image/svg+xml",
+   "m": "GET",
+   "post": "",
+   "t": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\r\n<!-- Generator: Adobe Illustrator 16.0.2, SVG Export Plug-In . SVG Version: 6.00 Build 0)  -->\r\n<!DOCTYPE svg PUBLIC \"-//W3C//DTD SVG 1.1//EN\" \"http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd\">\r\n<svg version=\"1.1\" id=\"Layer_1\" xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" x=\"0px\" y=\"0px\"\r\n\t width=\"30px\" height=\"30px\" viewBox=\"0 0 30 30\" enable-background=\"new 0 0 30 30\" xml:space=\"preserve\">\r\n<g>\r\n\t<g>\r\n\t\t<path d=\"M15,29.999C6.729,29.999,0,23.271,0,15C0,6.729,6.729,0.001,15,0.001c8.271,0,15,6.728,15,14.999\r\n\t\t\tC30,23.271,23.271,29.999,15,29.999z M15,1.43C7.517,1.43,1.429,7.518,1.429,15S7.517,28.57,15,28.57\r\n\t\t\tc7.482,0,13.571-6.088,13.571-13.57S22.482,1.43,15,1.43z\"/>\r\n\t</g>\r\n\t<g>\r\n\t\t<g>\r\n\t\t\t<rect x=\"13.571\" y=\"7.173\" width=\"2.857\" height=\"15.654\"/>\r\n\t\t</g>\r\n\t\t<g>\r\n\t\t\t<rect x=\"7.173\" y=\"13.571\" width=\"15.654\" height=\"2.857\"/>\r\n\t\t</g>\r\n\t</g>\r\n</g>\r\n</svg>\r\n"
+  },
+  {
+   "u": "https://360.cascais.pt/sites/all/modules/Custom/html/imgs/icons/PlusCircle.svg",
+   "ct": "image/svg+xml",
+   "m": "GET",
+   "post": "",
+   "t": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\r\n<!-- Generator: Adobe Illustrator 16.0.2, SVG Export Plug-In . SVG Version: 6.00 Build 0)  -->\r\n<!DOCTYPE svg PUBLIC \"-//W3C//DTD SVG 1.1//EN\" \"http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd\">\r\n<svg version=\"1.1\" id=\"Layer_1\" xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" x=\"0px\" y=\"0px\"\r\n\t width=\"30px\" height=\"30px\" viewBox=\"0 0 30 30\" enable-background=\"new 0 0 30 30\" xml:space=\"preserve\">\r\n<g>\r\n\t<g>\r\n\t\t<path d=\"M15,29.999C6.729,29.999,0,23.271,0,15C0,6.729,6.729,0.001,15,0.001c8.271,0,15,6.728,15,14.999\r\n\t\t\tC30,23.271,23.271,29.999,15,29.999z M15,1.43C7.517,1.43,1.429,7.518,1.429,15S7.517,28.57,15,28.57\r\n\t\t\tc7.482,0,13.571-6.088,13.571-13.57S22.482,1.43,15,1.43z\"/>\r\n\t</g>\r\n\t<g>\r\n\t\t<g>\r\n\t\t\t<rect x=\"13.571\" y=\"7.173\" width=\"2.857\" height=\"15.654\"/>\r\n\t\t</g>\r\n\t\t<g>\r\n\t\t\t<rect x=\"7.173\" y=\"13.571\" width=\"15.654\" height=\"2.857\"/>\r\n\t\t</g>\r\n\t</g>\r\n</g>\r\n</svg>\r\n"
+  },
+  {
+   "u": "https://360.cascais.pt/sites/all/modules/Custom/html/imgs/icons/PlusCircle.svg",
+   "ct": "image/svg+xml",
+   "m": "GET",
+   "post": "",
+   "t": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\r\n<!-- Generator: Adobe Illustrator 16.0.2, SVG Export Plug-In . SVG Version: 6.00 Build 0)  -->\r\n<!DOCTYPE svg PUBLIC \"-//W3C//DTD SVG 1.1//EN\" \"http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd\">\r\n<svg version=\"1.1\" id=\"Layer_1\" xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" x=\"0px\" y=\"0px\"\r\n\t width=\"30px\" height=\"30px\" viewBox=\"0 0 30 30\" enable-background=\"new 0 0 30 30\" xml:space=\"preserve\">\r\n<g>\r\n\t<g>\r\n\t\t<path d=\"M15,29.999C6.729,29.999,0,23.271,0,15C0,6.729,6.729,0.001,15,0.001c8.271,0,15,6.728,15,14.999\r\n\t\t\tC30,23.271,23.271,29.999,15,29.999z M15,1.43C7.517,1.43,1.429,7.518,1.429,15S7.517,28.57,15,28.57\r\n\t\t\tc7.482,0,13.571-6.088,13.571-13.57S22.482,1.43,15,1.43z\"/>\r\n\t</g>\r\n\t<g>\r\n\t\t<g>\r\n\t\t\t<rect x=\"13.571\" y=\"7.173\" width=\"2.857\" height=\"15.654\"/>\r\n\t\t</g>\r\n\t\t<g>\r\n\t\t\t<rect x=\"7.173\" y=\"13.571\" width=\"15.654\" height=\"2.857\"/>\r\n\t\t</g>\r\n\t</g>\r\n</g>\r\n</svg>\r\n"
+  },
+  {
+   "u": "https://360.cascais.pt/sites/all/modules/Custom/html/imgs/icons/PlusCircle.svg",
+   "ct": "image/svg+xml",
+   "m": "GET",
+   "post": "",
+   "t": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\r\n<!-- Generator: Adobe Illustrator 16.0.2, SVG Export Plug-In . SVG Version: 6.00 Build 0)  -->\r\n<!DOCTYPE svg PUBLIC \"-//W3C//DTD SVG 1.1//EN\" \"http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd\">\r\n<svg version=\"1.1\" id=\"Layer_1\" xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" x=\"0px\" y=\"0px\"\r\n\t width=\"30px\" height=\"30px\" viewBox=\"0 0 30 30\" enable-background=\"new 0 0 30 30\" xml:space=\"preserve\">\r\n<g>\r\n\t<g>\r\n\t\t<path d=\"M15,29.999C6.729,29.999,0,23.271,0,15C0,6.729,6.729,0.001,15,0.001c8.271,0,15,6.728,15,14.999\r\n\t\t\tC30,23.271,23.271,29.999,15,29.999z M15,1.43C7.517,1.43,1.429,7.518,1.429,15S7.517,28.57,15,28.57\r\n\t\t\tc7.482,0,13.571-6.088,13.571-13.57S22.482,1.43,15,1.43z\"/>\r\n\t</g>\r\n\t<g>\r\n\t\t<g>\r\n\t\t\t<rect x=\"13.571\" y=\"7.173\" width=\"2.857\" height=\"15.654\"/>\r\n\t\t</g>\r\n\t\t<g>\r\n\t\t\t<rect x=\"7.173\" y=\"13.571\" width=\"15.654\" height=\"2.857\"/>\r\n\t\t</g>\r\n\t</g>\r\n</g>\r\n</svg>\r\n"
+  },
+  {
+   "u": "https://360.cascais.pt/sites/all/modules/Custom/html/imgs/icons/PlusCircle.svg",
+   "ct": "image/svg+xml",
+   "m": "GET",
+   "post": "",
+   "t": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\r\n<!-- Generator: Adobe Illustrator 16.0.2, SVG Export Plug-In . SVG Version: 6.00 Build 0)  -->\r\n<!DOCTYPE svg PUBLIC \"-//W3C//DTD SVG 1.1//EN\" \"http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd\">\r\n<svg version=\"1.1\" id=\"Layer_1\" xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" x=\"0px\" y=\"0px\"\r\n\t width=\"30px\" height=\"30px\" viewBox=\"0 0 30 30\" enable-background=\"new 0 0 30 30\" xml:space=\"preserve\">\r\n<g>\r\n\t<g>\r\n\t\t<path d=\"M15,29.999C6.729,29.999,0,23.271,0,15C0,6.729,6.729,0.001,15,0.001c8.271,0,15,6.728,15,14.999\r\n\t\t\tC30,23.271,23.271,29.999,15,29.999z M15,1.43C7.517,1.43,1.429,7.518,1.429,15S7.517,28.57,15,28.57\r\n\t\t\tc7.482,0,13.571-6.088,13.571-13.57S22.482,1.43,15,1.43z\"/>\r\n\t</g>\r\n\t<g>\r\n\t\t<g>\r\n\t\t\t<rect x=\"13.571\" y=\"7.173\" width=\"2.857\" height=\"15.654\"/>\r\n\t\t</g>\r\n\t\t<g>\r\n\t\t\t<rect x=\"7.173\" y=\"13.571\" width=\"15.654\" height=\"2.857\"/>\r\n\t\t</g>\r\n\t</g>\r\n</g>\r\n</svg>\r\n"
+  }
+ ]
+}

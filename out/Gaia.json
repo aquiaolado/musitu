@@ -1,0 +1,35 @@
+{
+ "nome": "Gaia",
+ "url": "https://www.cm-gaia.pt/pt/eventos/",
+ "final": "https://www.cm-gaia.pt/pt/eventos/",
+ "jsonld": 0,
+ "texto": 0,
+ "ecra": 2,
+ "cands": [
+  "https://www.cm-gaia.pt/pt/eventos/",
+  "https://www.cm-gaia.pt/pt/eventos/pagina-2/",
+  "https://www.cm-gaia.pt/pt/eventos/sakamoto-1996/",
+  "https://www.cm-gaia.pt/pt/eventos/eu-preciso-disto/",
+  "https://www.cm-gaia.pt/pt/eventos/ups-e-quase-natal/",
+  "https://www.cm-gaia.pt/pt/eventos/o-quebra-nozes-2-2-2/",
+  "https://www.cm-gaia.pt/pt/eventos/oficina-de-arqueologia/",
+  "https://www.cm-gaia.pt/pt/eventos/onde-nascem-as-estrelas/",
+  "https://www.cm-gaia.pt/pt/eventos/conversas-com-o-avo-malaquias/",
+  "https://www.cm-gaia.pt/pt/eventos/a-deusa-do-monte-poemas-ilustrados/",
+  "https://www.cm-gaia.pt/pt/eventos/servico-educativo-cmtl-gdm-dezembro-26/",
+  "https://www.cm-gaia.pt/pt/eventos/aos-sabados-e-outra-historia-2-2-2-2-2-2-2-2-2-2/",
+  "https://www.cm-gaia.pt/pt/eventos/a-luz-que-acordou-gaia-espetaculo-de-video-mapping/",
+  "https://www.cm-gaia.pt/pt/eventos/pedalar-o-destino-40-anos-da-roda-de-delmino-pereira/",
+  "https://www.cm-gaia.pt/pt/cidade/cultura/",
+  "https://www.cm-gaia.pt/pt/informacao/pcnta/"
+ ],
+ "json": [
+  {
+   "u": "https://l.sharethis.com/sc?event=pview&version=buttons.js&lang=en&sessionID=1796405826726.55251&hostname=www.cm-gaia.pt&location=%2Fpt%2Feventos%2F&product=widget&fcmp=false&fcmpv2=false&publisher=ur.00000000-0000-0000-0000-000000000000&url=https%3A%2F%2Fwww.cm-gaia.pt%2Fpt%2Feventos%2F&title=Eventos%20-%20C%C3%A2mara%20Municipal%20de%20Gaia&sop=false&description=&ua=%22HeadlessChrome%22%3Bv%3D%22159%22%2C%20%22Not%2FA)Brand%22%3Bv%3D%228%22%2C%20%22Chromium%22%3Bv%3D%22159%22&ua_mobile=false&ua_platform=Windows&ua_full_version_list=%22HeadlessChrome%22%3Bv%3D%22159.0.8154.6%22%2C%20%22Not%2FA)Brand%22%3Bv%3D%228.0.0.0%22%2C%20%22Chromium%22%3Bv%3D%22159.0.8154.6%22&ua_platform_version=10.0&uuid=57c17b8e-d47b-4323-b01c-8e69fdd3c342&samesite=None",
+   "ct": "text/plain; charset=utf-8",
+   "m": "GET",
+   "post": "",
+   "t": "{\"fpestid\":\"vB-DXrKG_4AT2H0fXn7mou-7lR6oF1trFtnaJU78zy6CQJn4HGv4PkHHoSn2kcZJ-U2P9A\",\"fpestid_maxage\":31536000,\"lotame\":\"true\",\"status\":\"true\",\"stid\":\"CgsBAmsS+kIAAAAJS608Aw==\"}"
+  }
+ ]
+}

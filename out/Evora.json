@@ -1,0 +1,46 @@
+{
+ "nome": "Evora",
+ "url": "https://www.cm-evora.pt/municipe/agenda-e-noticias/",
+ "final": "https://www.cm-evora.pt/municipe/agenda-e-noticias/media-center/o-que-pode-encontrar-no-media-center/",
+ "jsonld": 0,
+ "texto": 0,
+ "ecra": 0,
+ "cands": [
+  "https://www.cm-evora.pt/municipe/agenda-e-noticias/",
+  "https://www.cm-evora.pt/formulario-agenda-cultural/",
+  "https://www.cm-evora.pt/agenda-do-municipio-de-evora/",
+  "https://www.cm-evora.pt/formulario-agenda-desportiva/",
+  "https://www.cm-evora.pt/municipe/agenda-e-noticias/agenda/",
+  "https://www.cm-evora.pt/municipe/agenda-e-noticias/galeria/",
+  "https://www.cm-evora.pt/municipe/agenda-e-noticias/noticias/",
+  "https://www.cm-evora.pt/municipe/agenda-e-noticias/media-center/",
+  "https://www.cm-evora.pt/municipe/agenda-e-noticias/contacte-nos/",
+  "https://www.cm-evora.pt/visitante/lazer-visitar/agenda-cultural/",
+  "https://www.cm-evora.pt/municipe/agenda-e-noticias/contactos-uteis/",
+  "https://www.cm-evora.pt/municipe/agenda-e-noticias/revista-municipal/",
+  "https://www.cm-evora.pt/municipe/agenda-e-noticias/publicacoes-municipais/",
+  "https://www.cm-evora.pt/municipe/agenda-e-noticias/agenda/lista-de-eventos/",
+  "https://www.cm-evora.pt/municipe/agenda-e-noticias/media-center/agenda-cultural/",
+  "https://www.cm-evora.pt/municipe/areas-de-acao/cultura/",
+  "https://www.cm-evora.pt/municipe/equipamentos/equipamentos-culturais/",
+  "https://www.cm-evora.pt/municipe/areas-de-acao/cultura/agentes-culturais/",
+  "https://www.cm-evora.pt/municipe/areas-de-acao/saude/programas-para-a-saude/",
+  "https://www.cm-evora.pt/municipe/projetos-municipais/programa-casario-branco/"
+ ],
+ "json": [
+  {
+   "u": "https://www.google-analytics.com/g/collect?v=2&tid=G-51BVQ9NLSR&gtm=45Pe6c21h1v9125250312za208zd9125250312xf1&_p=1796405796865&gcd=13l3l3l3l1l1&npa=0&dma=0&gdid=dZTNiMT&cid=1910108538.1796405798&frm=0&ngs=1&pscdl=noapi&rcb=0&sr=1280x900&uaa=x86&uab=64&uafvl=HeadlessChrome%3B159.0.8154.6%7CNot%252FA)Brand%3B8.0.0.0%7CChromium%3B159.0.8154.6&uam=&uamb=0&uap=Windows&uapv=10.0&uaw=0&ul=pt-pt&_s=1&tag_exp=115938465~115938469~120213116~120385422~123785234~124324574~124324582~124689246~124706730~124706738&sid=1796405797&sct=1&seg=0&dl=https%3A%2F%2Fwww.cm-evora.pt%2Fmunicipe%2Fagenda-e-noticias%2Fmedia-center%2Fo-que-pode-encontrar-no-media-center%2F&dt=O%20que%20pode%20encontrar%20no%20Media%20Center%20-%20Portal%20Institucional&en=page_view&_fv=1&_nsi=1&_ss=1&_ee=1&tfd=6408",
+   "ct": "text/plain",
+   "m": "POST",
+   "post": "",
+   "t": ""
+  },
+  {
+   "u": "https://www.cm-evora.pt/wp-content/themes/gsk-portal-institucional/json/loading/loading-001.json",
+   "ct": "application/json; charset=utf-8",
+   "m": "GET",
+   "post": "",
+   "t": "{\"v\":\"4.6.4\",\"fr\":25,\"ip\":0,\"op\":750,\"w\":1920,\"h\":1080,\"nm\":\"Comp 2\",\"ddd\":0,\"assets\":[],\"layers\":[{\"ddd\":0,\"ind\":1,\"ty\":4,\"nm\":\"Shape Layer 3\",\"ks\":{\"o\":{\"a\":0,\"k\":100},\"r\":{\"a\":0,\"k\":0},\"p\":{\"a\":0,\"k\":[964,540,0]},\"a\":{\"a\":0,\"k\":[0,0,0]},\"s\":{\"a\":0,\"k\":[100,100,100]}},\"ao\":0,\"shapes\":[{\"ty\":\"gr\",\"it\":[{\"d\":3,\"ty\":\"el\",\"s\":{\"a\":0,\"k\":[30,30]},\"p\":{\"a\":0,\"k\":[0,0]},\"nm\":\"Ellipse Path 1\",\"mn\":\"ADBE Vector Shape - Ellipse\"},{\"ty\":\"tm\",\"s\":{\"a\":1,\"k\":[{\"i\":{\"x\":[0.833],\"y\":[0.833]},\"o\":{\"x\":[0.167],\"y\":[0.167]},\"n\":[\"0p833_0p833_0p167_0p167\"],\"t\":5,\"s\":[0],\"e\":[25]},{\"i\":{\"x\":[0.833],\"y\":[0.833]},\"o\":{\"x\":[0.167],\"y\":[0.167]},\"n\":[\"0p833_0p833_0p167_0p167\"],\"t\":25,\"s\":[25],\"e\":[100]},{\"t\":45}],\"x\":\"var $bm_rt;\\n$bm_rt = loopOut();\",\"ix\":1},\"e\":{\"a\":1,\"k\":[{\"i\":{\"x\":[0.833],\"y\":[0.833]},\"o\":{\"x\":[0.167],\"y\":[0.167]},\"n\":[\"0p833_0p833_0p167_0p167\"],\"t\":5,\"s\":[2],\"e\":[95]},{\"i\":{\"x\":[0.833],\"y\":[0.833]},\"o\":{\"x\":[0.167],\"y\":[0.167]},\"n\":[\"0p833_0p833_0p167_0p167\"],\"t\":25,\"s\":[95],\"e\":[99]},{\"t\":45}],\"x\":\"var $bm_rt;\\n$bm_rt = loopOut();\",\"ix\":2},\"o\":{\"a\":0,\"k\":0,\"ix\":3},\"m\":1,\"ix\":2,\"nm\":\"Trim Paths 1\",\"mn\":\"ADBE Vector Filter - Trim\"},{\"ty\":\"st\",\"c\":{\"a\":0,\"k\":[0.8941176470588236,0.6862745098039216,0.13725490196078433,1]},\"o\":{\"a\":0,\"k\":100},\"w\":{\"a\":0,\"k\":15},\"lc\":2,\"lj\":2,\"nm\":\"Stroke 1\",\"mn\":\"ADBE Vector Graphic - Stroke\"},{\"ty\":\"tr\",\"p\":{\"a\":0,\"k\":[0,0],\"ix\":2},\"a\":{\"a\":0,\"k\":[0,0],\"ix\":1},\"s\":{\"a\":0,\"k\":[100,100],\"ix\":3},\"r\":{\"a\":0,\"k\":0,\"ix\":6},\"o\":{\"a\":0,\"k\":100,\"ix\":7},\"sk\":{\"a\":0,\"k\":0,\"ix\":4},\"sa\":{\"a\":0,\"k\":0,\"ix\":5},\"nm\":\"Transform\"}],\"nm\":\"Ellipse 1\",\"np\":3,\"cix\":2,\"ix\":1,\"mn\":\"ADBE Vector Group\"}],\"ip\":5,\"op\":755,\"st\":5,\"bm\":0,\"sr\":1},{\"ddd\":0,\"ind\":2,\"ty\":4,\"nm\":\"Shape Layer 2\",\"ks\":{\"o\":{\"a\":0,\"k\":100},\"r\":{\"a\":0,\"k\":0},\"p\":{\"a\":0,\"k\":[960,540,0]},\"a\":{\"a\":0,\"k\":[0,0,0]},\"s\":{\"a\":0,\"k\":[100,100,100]}},\"ao\":0,\"shapes\":[{\"ty\":\"gr\",\"it\":[{\"d\":1,\"ty\":\"el\",\"s\":{\"a\":0,\"k\":[125,125]},\"p\":{\"a\":0,\"k\":[0,0]},\"nm\":\"Ellipse Path 1\",\"mn\":\"ADBE Vector Shape - Ellipse\"},{\"ty\":\"tm\",\"s\":{\"a\":1,\"k\":[{\"i\":{\"x\":[0.833],\"y\":[0.833]},\"o\":{\"x\":[0.167],\"y\":[0.167]},\"n\":[\"0p833_0p833_0p167_0p167\"],\"t\":5,\"s\":[0],\"e\":[25]},{\"i\":{\"x\":[0.833],\"y\":[0.833]},\"o\":{\"x\":[0.167],\"y\":[0.167]},\"n\":[\"0p833_0p833_0p167_0p167\"],\"t\":25,\"s\":[25],\"e\":[100]},{\"t\":45}],\"x\":\"var $bm_rt;\\n$bm_rt = loopOut();\",\"ix\":1},\"e\":{\"a\":1,\"k\":[{\"i\":{\"x\":[0.833],\"y\":[0.833]},\"o\":{\"x\":[0.167],\"y\":[0.167]},\"n\":[\"0p833_0p833_0p167_0p167\"],\"t\":5,\"s\":[2],\"e\":[95]},{\"i\":{\"x\":[0.833],\"y\":[0.833]},\"o\":{\"x\":[0.167],\"y\":[0.167]},\"n\":[\"0p833_0p833_0p167_0p167\"],\"t\":25,\"s\":[95],\"e\":[99]},{\"t\":45}],\"x\":\"var $bm_rt;\\n$bm_rt = loopOut();\",\"ix\":2},\"o\":{\"a\":0,\"k\":0,\"ix\":3},\"m\":1,\"ix\":2,\"nm\":\"Trim Paths 1\",\"mn\":\"ADBE Vector Filter - Trim\"},{\"ty\":\"st\",\"c\":{\"a\":0,\"k\":[0.3764705882352941,0.6274509803921569,0.8274509803921568,1]},\"o\":{\"a\":0,\"k\":100},\"w\":{\"a\":0,\"k\":20},\"lc\":2,\"lj\":2,\"nm\":\"Stroke 1\",\"mn\":\"ADBE Vector Graphic - Stroke\"},{\"ty\":\"tr\",\"p\":{\"a\":0,\"k\":[0,0],\"ix\":2},\"a\":{\"a\":0,\"k\":[0,0],\"ix\":1},\"s\":{\"a\":0,\"k\":[100,100],\"ix\":3},\"r\":{\"a\":0,\"k\":0,\"ix\":6},\"o\":{\"a\":0,\"k\":100,\"ix\":7},\"sk\":{\"a\":0,\"k\":0,\"ix\":4},\"sa\":{\"a\":0,\"k\":0,\"ix\":5},\"nm\":\"Transform\"}],\"nm\":\"Ellipse 1\",\"np\":3,\"cix\":2,\"ix\":1,\"mn\":\"ADBE Vector Group\"}],\"ip\":5,\"op\":755,\"st\":5,\"bm\":0,\"sr\":1},{\"ddd\":0,\"ind\":3,\"ty\":4,\"nm\":\"Shape Layer 1\",\"ks\":{\"o\":{\"a\":0,\"k\":100},\"r\":{\"a\":0,\"k\":0},\"p\":{\"a\":0,\"k\":[960,540,0]},\"a\":{\"a\":0,\"k\":[0,0,0]},\"s\":{\"a\":0,\"k\":[100,100,100]}},\"ao\":0,\"shapes\":[{\"ty\":\"gr\",\"it\":[{\"d\":1,\"ty\":\"el\",\"s\":{\"a\":0,\"k\":[250,250]},\"p\":{\"a\":0,\"k\":[0,0]},\"nm\":\"Ellipse Path 1\",\"mn\":\"ADBE Vector Shape - Ellipse\"},{\"ty\":\"tm\",\"s\":{\"a\":1,\"k\":[{\"i\":{\"x\":[0.833],\"y\":[0.833]},\"o\":{\"x\":[0.167],\"y\":[0.167]},\"n\":[\"0p833_0p833_0p167_0p167\"],\"t\":0,\"s\":[0],\"e\":[25]},{\"i\":{\"x\":[0.833],\"y\":[0.833]},\"o\":{\"x\":[0.167],\"y\":[0.167]},\"n\":[\"0p833_0p833_0p167_0p167\"],\"t\":20,\"s\":[25],\"e\":[100]},{\"t\":40}],\"x\":\"var $bm_rt;\\n$bm_rt = loopOut();\",\"ix\":1},\"e\":{\"a\":1,\"k\":[{\"i\":{\"x\":[0.833],\"y\":[0.833]},\"o\":{\"x\":[0.167],\"y\":[0.167]},\"n\":[\"0p833_0p833_0p167_0p167\"],\"t\":0,\"s\":[2],\"e\":[95]},{\"i\":{\"x\":[0.833],\"y\":[0.833]},\"o\":{\"x\":[0.167],\"y\":[0.167]},\"n\":[\"0p833_0p833_0p167_0p167\"],\"t\":20,\"s\":[95],\"e\":[99]},{\"t\":40}],\"x\":\"var $bm_rt;\\n$bm_rt = loopOut();\",\"ix\":2},\"o\":{\"a\":0,\"k\":0,\"ix\":3},\"m\":1,\"ix\":2,\"nm\":\"Trim Paths 1\",\"mn\":\"ADBE Vector Filter - Trim\"},{\"ty\":\"st\",\"c\":{\"a\":0,\"k\":[0.8666666666666667,0.1411764705882353,0.1607843137254902,1]},\"o\":{\"a\":0,\"k\":100},\"w\":{\"a\":0,\"k\":20},\"lc\":2,\"lj\":2,\"nm\":\"Stroke 1\",\"mn\":\"ADBE Vector Graphic - Stroke\"},{\"ty\":\"tr\",\"p\":{\"a\":0,\"k\":[0,0],\"ix\":2},\"a\":{\"a\":0,\"k\":[0,0],\"ix\":1},\"s\":{\"a\":0,\"k\":[100,100],\"ix\":3},\"r\":{\"a\":0,\"k\":0,\"ix\":6},\"o\":{\"a\":0,\"k\":100,\"ix\":7},\"sk\":{\"a\":0,\"k\":0,\"ix\":4},\"sa\":{\"a\":0,\"k\":0,\"ix\":5},\"nm\":\"Transform\"}],\"nm\":\"Ellipse 1\",\"np\":3,\"cix\":2,\"ix\":1,\"mn\":\"ADBE Vector Group\"}],\"ip\":0,\"op\":750,\"st\":0,\"bm\":0,\"sr\":1}]}"
+  }
+ ]
+}

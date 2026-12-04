@@ -1,0 +1,16 @@
+{
+ "nome": "Faro",
+ "url": "https://www.cm-faro.pt/pt/agenda.aspx",
+ "final": "https://www.cm-faro.pt/pt/agenda.aspx",
+ "jsonld": 0,
+ "texto": 0,
+ "ecra": 0,
+ "cands": [
+  "https://www.cm-faro.pt/pt/agenda.aspx",
+  "https://www.cm-faro.pt/pt/agenda.aspx?page=2",
+  "https://www.cm-faro.pt/pt/agenda.aspx?page=3",
+  "https://www.cm-faro.pt/pt/menu/11/agenda.aspx",
+  "https://www.cm-faro.pt/pt/menu/1274/cultura.aspx"
+ ],
+ "json": []
+}

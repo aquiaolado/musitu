@@ -1,0 +1,16 @@
+We are sorry, your access has been restricted
+
+Time: 2026-12-04T17:37:47.3981108Z UTC
+
+Original URL: blueticketportugal.queue-it.net/?c=blueticketportugal&e=blueticketgeneral2&ver=aspnetcore-4.4.1&cver=430&man=MEO%20BLUETICKET%202024&enqueuetoken=eyJ0eXAiOiJRVDEiLCJlbmMiOiJBRVMyNTYiLCJpc3MiOjE3OTY0MDU4NjcyODIsImV4cCI6MTc5NjQwNjI4NzI4MiwidGkiOiI4ZDE5YWIyYy05ZmM2LTQ3OTAtYmNlYy04Y2RlYjFkZDQxNzQiLCJjIjoiYmx1ZXRpY2tldHBvcnR1Z2FsIiwiZSI6ImJsdWV0aWNrZXRnZW5lcmFsMiIsImlwIjoiMTAuMTkuNzMuMTkwIn0.sWsSKSXpT4eicK_wUXXgcJn03CYyUx3Yg1souUIrOXk.BwcfOBs9FhIuMdAQUPJwGcvoVaQX6GdK4ab-0OVvhgs&t=https%3A%2F%2Fblueticket.meo.pt%2Fpt%2Fcategory%2F1%2Fmusica
+
+Ip: 4.150.183.134
+
+Why Am I seeing this?
+Your access was restricted when you tried to visit the website.
+The website you tried to access has been configured to block access to a configuration that matches yours.
+Are you using Apple's iCloud Private Relay feature or other privacy networks like Zscaler? Privacy networks feature could be the reason.
+What can I do to resolve this?
+Avoid any actions that might obscure or hide your IP address. The use of proxies, VPNs, or other methods to conceal your real IP could trigger security measures and result in blocked access.
+If you are using an Apple device, disable your iCloud Private Relay feature and try again. On your device, go to Settings -> [your name] > iCloud > Private Relay, then tap on "Turn Off Private Relay".
+Turn off your privacy network feature (like Zscaler etc.) and try connecting directly to the internet.
