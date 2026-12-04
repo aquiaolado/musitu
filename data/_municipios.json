@@ -13,6 +13,27 @@
 "lon": -9.06738,
 "tipo": "câmara"
 },
+"Vila Franca de Xira": {
+"n": "Vila Franca de Xira",
+"web": "https://www.cm-vfxira.pt/",
+"lat": 38.95,
+"lon": -8.983333333,
+"tipo": "câmara"
+},
+"Santo Tirso": {
+"n": "Santo Tirso",
+"web": "https://www.cm-stirso.pt/",
+"lat": 41.3425,
+"lon": -8.4775,
+"tipo": "câmara"
+},
+"Pinhel": {
+"n": "Pinhel",
+"web": "https://www.cm-pinhel.pt/",
+"lat": 40.783333333,
+"lon": -7.066666666,
+"tipo": "câmara"
+},
 "Murtosa": {
 "n": "Murtosa",
 "web": "https://www.cm-murtosa.pt",
@@ -48,55 +69,6 @@
 "lon": -8.480555555,
 "tipo": "câmara"
 },
-"Loures": {
-"n": "Loures",
-"web": "https://www.cm-loures.pt",
-"lat": 38.833333333,
-"lon": -9.166666666,
-"tipo": "câmara"
-},
-"Sátão": {
-"n": "Sátão",
-"web": "https://www.cm-satao.pt/",
-"lat": 40.733333333,
-"lon": -7.716666666,
-"tipo": "câmara"
-},
-"Oeiras": {
-"n": "Oeiras",
-"web": "https://www.oeiras.pt/",
-"lat": 38.697044444,
-"lon": -9.301652777,
-"tipo": "câmara"
-},
-"Mondim de Basto": {
-"n": "Mondim de Basto",
-"web": "https://www.cm-mondimdebasto.pt/",
-"lat": 41.4,
-"lon": -7.95,
-"tipo": "câmara"
-},
-"Moita": {
-"n": "Moita",
-"web": "https://www.cm-moita.pt/",
-"lat": 38.65,
-"lon": -8.983333333,
-"tipo": "câmara"
-},
-"Felgueiras": {
-"n": "Felgueiras",
-"web": "https://cm-felgueiras.pt/",
-"lat": 41.366667,
-"lon": -8.2,
-"tipo": "câmara"
-},
-"Almodôvar": {
-"n": "Almodôvar",
-"web": "https://www.cm-almodovar.pt/",
-"lat": 37.511388888,
-"lon": -8.060277777,
-"tipo": "câmara"
-},
 "Funchal": {
 "n": "Funchal",
 "web": "https://www.funchal.pt/",
@@ -104,130 +76,18 @@
 "lon": -16.916666666,
 "tipo": "câmara"
 },
-"Peniche": {
-"n": "Peniche",
-"web": "https://www.cm-peniche.pt/",
-"lat": 39.362833333,
-"lon": -9.388722222,
+"Coimbra": {
+"n": "Coimbra",
+"web": "https://www.cm-coimbra.pt/",
+"lat": 40.211111111,
+"lon": -8.428888888,
 "tipo": "câmara"
 },
-"Ponta do Sol": {
-"n": "Ponta do Sol",
-"web": "https://www.cm-pontadosol.pt/",
-"lat": 32.681111111,
-"lon": -17.104166666,
-"tipo": "câmara"
-},
-"Paços de Ferreira": {
-"n": "Paços de Ferreira",
-"web": "https://www.cm-pacosdeferreira.pt/",
-"lat": 41.283333333,
-"lon": -8.383333333,
-"tipo": "câmara"
-},
-"Vila Franca de Xira": {
-"n": "Vila Franca de Xira",
-"web": "https://www.cm-vfxira.pt/",
-"lat": 38.95,
-"lon": -8.983333333,
-"tipo": "câmara"
-},
-"Santo Tirso": {
-"n": "Santo Tirso",
-"web": "https://www.cm-stirso.pt/",
-"lat": 41.3425,
-"lon": -8.4775,
-"tipo": "câmara"
-},
-"Pinhel": {
-"n": "Pinhel",
-"web": "https://www.cm-pinhel.pt/",
-"lat": 40.783333333,
-"lon": -7.066666666,
-"tipo": "câmara"
-},
-"Alcanena": {
-"n": "Alcanena",
-"web": "https://www.cm-alcanena.pt/",
-"lat": 39.466666666,
-"lon": -8.666666666,
-"tipo": "câmara"
-},
-"Mafra": {
-"n": "Mafra",
-"web": "https://www.cm-mafra.pt/",
+"Mora": {
+"n": "Mora",
+"web": "https://www.cm-mora.pt/",
 "lat": 38.933333333,
-"lon": -9.333333333,
-"tipo": "câmara"
-},
-"Aljustrel": {
-"n": "Aljustrel",
-"web": "https://www.mun-aljustrel.pt/",
-"lat": 37.878467,
-"lon": -8.161398,
-"tipo": "câmara"
-},
-"Rio Maior": {
-"n": "Rio Maior",
-"web": "https://www.cm-riomaior.pt/",
-"lat": 39.333333333,
-"lon": -8.933333333,
-"tipo": "câmara"
-},
-"Lousada": {
-"n": "Lousada",
-"web": "https://www.cm-lousada.pt/",
-"lat": 41.283333333,
-"lon": -8.283333333,
-"tipo": "câmara"
-},
-"Trofa": {
-"n": "Trofa",
-"web": "https://www.mun-trofa.pt/",
-"lat": 41.337388888,
-"lon": -8.559611111,
-"tipo": "câmara"
-},
-"São Brás de Alportel": {
-"n": "São Brás de Alportel",
-"web": "https://www.cm-sbras.pt/",
-"lat": 37.15,
-"lon": -7.883333333,
-"tipo": "câmara"
-},
-"Monchique": {
-"n": "Monchique",
-"web": "https://www.cm-monchique.pt",
-"lat": 37.316666666,
-"lon": -8.6,
-"tipo": "câmara"
-},
-"Pombal": {
-"n": "Pombal",
-"web": "https://www.cm-pombal.pt/",
-"lat": 39.916111111,
-"lon": -8.628055555,
-"tipo": "câmara"
-},
-"Tarouca": {
-"n": "Tarouca",
-"web": "https://www.cm-tarouca.pt/",
-"lat": 41.016666666,
-"lon": -7.783333333,
-"tipo": "câmara"
-},
-"Sabugal": {
-"n": "Sabugal",
-"web": "https://www.cm-sabugal.pt/",
-"lat": 40.35,
-"lon": -7.083333333,
-"tipo": "câmara"
-},
-"Horta": {
-"n": "Horta",
-"web": "https://www.cmhorta.pt/",
-"lat": 38.533333333,
-"lon": -28.633333333,
+"lon": -8.15,
 "tipo": "câmara"
 },
 "Porto Santo": {
@@ -244,132 +104,6 @@
 "lon": -8.610833333,
 "tipo": "câmara"
 },
-"Mangualde": {
-"n": "Mangualde",
-"web": "https://www.cmmangualde.pt/",
-"lat": 40.6,
-"lon": -7.766666666,
-"tipo": "câmara"
-},
-"Gouveia": {
-"n": "Gouveia",
-"web": "https://www.cm-gouveia.pt/",
-"lat": 40.5,
-"lon": -7.6,
-"tipo": "câmara"
-},
-"Mora": {
-"n": "Mora",
-"web": "https://www.cm-mora.pt/",
-"lat": 38.933333333,
-"lon": -8.15,
-"tipo": "câmara"
-},
-"Chamusca": {
-"n": "Chamusca",
-"web": "https://www.cm-chamusca.pt/",
-"lat": 39.35,
-"lon": -8.483333333,
-"tipo": "câmara"
-},
-"Pampilhosa da Serra": {
-"n": "Pampilhosa da Serra",
-"web": "https://www.cm-pampilhosadaserra.pt/",
-"lat": 40.05,
-"lon": -7.95,
-"tipo": "câmara"
-},
-"Madalena": {
-"n": "Madalena",
-"web": "https://www.cm-madalena.pt/",
-"lat": 38.53559,
-"lon": -28.52343,
-"tipo": "câmara"
-},
-"Vila de Rei": {
-"n": "Vila de Rei",
-"web": "https://www.cm-viladerei.pt/",
-"lat": 39.683333333,
-"lon": -8.15,
-"tipo": "câmara"
-},
-"Santa Cruz das Flores": {
-"n": "Santa Cruz das Flores",
-"web": "https://www.cmscflores.pt/",
-"lat": 39.45,
-"lon": -31.116666666,
-"tipo": "câmara"
-},
-"Sernancelhe": {
-"n": "Sernancelhe",
-"web": "https://www.cm-sernancelhe.pt/",
-"lat": 40.9,
-"lon": -7.483333333,
-"tipo": "câmara"
-},
-"Vizela": {
-"n": "Vizela",
-"web": "https://www.cm-vizela.pt/",
-"lat": 41.383333333,
-"lon": -8.3,
-"tipo": "câmara"
-},
-"Esposende": {
-"n": "Esposende",
-"web": "https://www.cm-esposende.pt/",
-"lat": 41.533333333,
-"lon": -8.783333333,
-"tipo": "câmara"
-},
-"Vila Nova de Famalicão": {
-"n": "Vila Nova de Famalicão",
-"web": "https://www.famalicao.pt/",
-"lat": 41.416666666,
-"lon": -8.516666666,
-"tipo": "câmara"
-},
-"Moura": {
-"n": "Moura",
-"web": "https://www.cm-moura.pt/",
-"lat": 38.139694444,
-"lon": -7.450472222,
-"tipo": "câmara"
-},
-"Carrazeda de Ansiães": {
-"n": "Carrazeda de Ansiães",
-"web": "https://www.cm-carrazedadeansiaes.pt/",
-"lat": 41.25,
-"lon": -7.3,
-"tipo": "câmara"
-},
-"Vila Verde": {
-"n": "Vila Verde",
-"web": "https://www.cm-vilaverde.pt/",
-"lat": 41.648369985,
-"lon": -8.436684943,
-"tipo": "câmara"
-},
-"Mogadouro": {
-"n": "Mogadouro",
-"web": "https://www.mogadouro.pt/",
-"lat": 41.34193,
-"lon": -6.71934,
-"tipo": "câmara"
-},
-"Freixo de Espada à Cinta": {
-"n": "Freixo de Espada à Cinta",
-"web": "https://www.cm-freixoespadacinta.pt/",
-"lat": 41.083333333,
-"lon": -6.8,
-"tipo": "câmara"
-},
-"Vila Nova de Gaia": {
-"n": "Vila Nova de Gaia",
-"web": "https://www.cm-gaia.pt/",
-"lat": 41.133333333,
-"lon": -8.616666666,
-"tipo": "câmara"
-},
 "Lamego": {
 "n": "Lamego",
 "web": "https://www.cm-lamego.pt/",
@@ -384,116 +118,18 @@
 "lon": -7.913888888,
 "tipo": "câmara"
 },
-"Alenquer": {
-"n": "Alenquer",
-"web": "https://www.cm-alenquer.pt/",
-"lat": 39.05,
-"lon": -9.016666666,
+"Loures": {
+"n": "Loures",
+"web": "https://www.cm-loures.pt",
+"lat": 38.833333333,
+"lon": -9.166666666,
 "tipo": "câmara"
 },
-"Tábua": {
-"n": "Tábua",
-"web": "https://www.cm-tabua.pt/",
-"lat": 40.366666666,
-"lon": -8.033333333,
-"tipo": "câmara"
-},
-"Marvão": {
-"n": "Marvão",
-"web": "https://www.cm-marvao.pt/",
-"lat": 39.394166666,
-"lon": -7.377222222,
-"tipo": "câmara"
-},
-"Barcelos": {
-"n": "Barcelos",
-"web": "https://www.cm-barcelos.pt/",
-"lat": 41.533333333,
-"lon": -8.616666666,
-"tipo": "câmara"
-},
-"Beja": {
-"n": "Beja",
-"web": "https://www.cm-beja.pt",
-"lat": 38.015555555,
-"lon": -7.865277777,
-"tipo": "câmara"
-},
-"Coimbra": {
-"n": "Coimbra",
-"web": "https://www.cm-coimbra.pt/",
-"lat": 40.211111111,
-"lon": -8.428888888,
-"tipo": "câmara"
-},
-"Ferreira do Zêzere": {
-"n": "Ferreira do Zêzere",
-"web": "https://www.cm-ferreiradozezere.pt/",
-"lat": 39.7,
-"lon": -8.283333333,
-"tipo": "câmara"
-},
-"Campo Maior": {
-"n": "Campo Maior",
-"web": "https://www.cm-campo-maior.pt/",
-"lat": 39.015,
-"lon": -7.068333333,
-"tipo": "câmara"
-},
-"Vila Nova da Barquinha": {
-"n": "Vila Nova da Barquinha",
-"web": "https://www.cm-vnbarquinha.pt/",
-"lat": 39.458132834,
-"lon": -8.431094609,
-"tipo": "câmara"
-},
-"Penamacor": {
-"n": "Penamacor",
-"web": "https://www.cm-penamacor.pt/",
-"lat": 40.166666666,
-"lon": -7.166666666,
-"tipo": "câmara"
-},
-"Vila Velha de Ródão": {
-"n": "Vila Velha de Ródão",
-"web": "https://www.cm-vvrodao.pt/",
-"lat": 39.65,
-"lon": -7.666666666,
-"tipo": "câmara"
-},
-"Maia": {
-"n": "Maia",
-"web": "https://www.cm-maia.pt/",
-"lat": 41.233333333,
-"lon": -8.616666666,
-"tipo": "câmara"
-},
-"Vendas Novas": {
-"n": "Vendas Novas",
-"web": "https://www.cm-vendasnovas.pt/",
-"lat": 38.678026,
-"lon": -8.455475,
-"tipo": "câmara"
-},
-"Entroncamento": {
-"n": "Entroncamento",
-"web": "https://www.cm-entroncamento.pt/",
-"lat": 39.466666666,
-"lon": -8.466666666,
-"tipo": "câmara"
-},
-"Montemor-o-Velho": {
-"n": "Montemor-o-Velho",
-"web": "https://www.cm-montemorvelho.pt/",
-"lat": 40.166666666,
-"lon": -8.683333333,
-"tipo": "câmara"
-},
-"Praia da Vitória": {
-"n": "Praia da Vitória",
-"web": "https://www.cmpv.pt/",
-"lat": 38.733333333,
-"lon": -27.066666666,
+"Sátão": {
+"n": "Sátão",
+"web": "https://www.cm-satao.pt/",
+"lat": 40.733333333,
+"lon": -7.716666666,
 "tipo": "câmara"
 },
 "Sertã": {
@@ -501,433 +137,6 @@
 "web": "https://cm-serta.pt/",
 "lat": 39.8008,
 "lon": -8.100280555,
-"tipo": "câmara"
-},
-"Mêda": {
-"n": "Mêda",
-"web": "https://www.cm-meda.pt/",
-"lat": 40.966666666,
-"lon": -7.266666666,
-"tipo": "câmara"
-},
-"Ponte de Sor": {
-"n": "Ponte de Sor",
-"web": "https://www.cm-pontedesor.pt/",
-"lat": 39.25,
-"lon": -8.016666666,
-"tipo": "câmara"
-},
-"Oliveira do Hospital": {
-"n": "Oliveira do Hospital",
-"web": "https://www.cm-oliveiradohospital.pt/",
-"lat": 40.366666666,
-"lon": -7.866666666,
-"tipo": "câmara"
-},
-"Barreiro": {
-"n": "Barreiro",
-"web": "https://www.cm-barreiro.pt/",
-"lat": 38.660888888,
-"lon": -9.073277777,
-"tipo": "câmara"
-},
-"Condeixa-a-Nova": {
-"n": "Condeixa-a-Nova",
-"web": "https://www.cm-condeixa.pt/",
-"lat": 40.116666666,
-"lon": -8.5,
-"tipo": "câmara"
-},
-"Faro": {
-"n": "Faro",
-"web": "https://www.cm-faro.pt/",
-"lat": 37.016111111,
-"lon": -7.935,
-"tipo": "câmara"
-},
-"Ferreira do Alentejo": {
-"n": "Ferreira do Alentejo",
-"web": "https://ferreiradoalentejo.pt/",
-"lat": 38.058888888,
-"lon": -8.115555555,
-"tipo": "câmara"
-},
-"Vila Flor": {
-"n": "Vila Flor",
-"web": "https://www.cm-vilaflor.pt/",
-"lat": 41.3,
-"lon": -7.15,
-"tipo": "câmara"
-},
-"Cuba": {
-"n": "Cuba",
-"web": "https://www.cm-cuba.pt/",
-"lat": 38.15,
-"lon": -7.883333333,
-"tipo": "câmara"
-},
-"Aguiar da Beira": {
-"n": "Aguiar da Beira",
-"web": "https://www.cm-aguiardabeira.pt/",
-"lat": 40.818008,
-"lon": -7.541404,
-"tipo": "câmara"
-},
-"Santiago do Cacém": {
-"n": "Santiago do Cacém",
-"web": "https://www.cm-santiagocacem.pt/",
-"lat": 38.0,
-"lon": -8.683333333,
-"tipo": "câmara"
-},
-"Reguengos de Monsaraz": {
-"n": "Reguengos de Monsaraz",
-"web": "https://www.cm-reguengos-monsaraz.pt/",
-"lat": 38.416666666,
-"lon": -7.533333333,
-"tipo": "câmara"
-},
-"Seixal": {
-"n": "Seixal",
-"web": "https://www.cm-seixal.pt/",
-"lat": 38.6422246,
-"lon": -9.1072662,
-"tipo": "câmara"
-},
-"Vila Nova de Cerveira": {
-"n": "Vila Nova de Cerveira",
-"web": "https://www.cm-vncerveira.pt/",
-"lat": 41.933333333,
-"lon": -8.733333333,
-"tipo": "câmara"
-},
-"Lagoa": {
-"n": "Lagoa",
-"web": "https://www.cm-lagoa.pt/",
-"lat": 37.133333333,
-"lon": -8.45,
-"tipo": "câmara"
-},
-"Lourinhã": {
-"n": "Lourinhã",
-"web": "https://cm-lourinha.pt/",
-"lat": 39.25,
-"lon": -9.316666666,
-"tipo": "câmara"
-},
-"Grândola": {
-"n": "Grândola",
-"web": "https://www.cm-grandola.pt/",
-"lat": 38.176809,
-"lon": -8.568896,
-"tipo": "câmara"
-},
-"Évora": {
-"n": "Évora",
-"web": "https://www.cm-evora.pt",
-"lat": 38.5725,
-"lon": -7.907222222,
-"tipo": "câmara"
-},
-"Marco de Canaveses": {
-"n": "Marco de Canaveses",
-"web": "https://www.cm-marco-canaveses.pt/",
-"lat": 41.183333333,
-"lon": -8.15,
-"tipo": "câmara"
-},
-"Amadora": {
-"n": "Amadora",
-"web": "https://www.cm-amadora.pt/",
-"lat": 38.75,
-"lon": -9.233333333,
-"tipo": "câmara"
-},
-"Santa Maria da Feira": {
-"n": "Santa Maria da Feira",
-"web": "https://www.cm-feira.pt/",
-"lat": 40.933333333,
-"lon": -8.533333333,
-"tipo": "câmara"
-},
-"São João da Madeira": {
-"n": "São João da Madeira",
-"web": "https://www.cm-sjm.pt/",
-"lat": 40.9,
-"lon": -8.5,
-"tipo": "câmara"
-},
-"Póvoa de Lanhoso": {
-"n": "Póvoa de Lanhoso",
-"web": "https://www.cm-povoadelanhoso.pt/",
-"lat": 41.566666666,
-"lon": -8.266666666,
-"tipo": "câmara"
-},
-"Macedo de Cavaleiros": {
-"n": "Macedo de Cavaleiros",
-"web": "https://www.cm-macedodecavaleiros.pt/",
-"lat": 41.533333333,
-"lon": -6.95,
-"tipo": "câmara"
-},
-"Castro Verde": {
-"n": "Castro Verde",
-"web": "https://www.cm-castroverde.pt/",
-"lat": 37.697625,
-"lon": -8.081861111,
-"tipo": "câmara"
-},
-"Gondomar": {
-"n": "Gondomar",
-"web": "https://www.cm-gondomar.pt/",
-"lat": 41.15,
-"lon": -8.533333333,
-"tipo": "câmara"
-},
-"Penafiel": {
-"n": "Penafiel",
-"web": "https://www.cm-penafiel.pt/",
-"lat": 41.2,
-"lon": -8.283333333,
-"tipo": "câmara"
-},
-"Armamar": {
-"n": "Armamar",
-"web": "https://www.cm-armamar.pt/",
-"lat": 41.116666666,
-"lon": -7.683333333,
-"tipo": "câmara"
-},
-"Nordeste": {
-"n": "Nordeste",
-"web": "https://cmnordeste.pt",
-"lat": 37.833333333,
-"lon": -25.15,
-"tipo": "câmara"
-},
-"Terras de Bouro": {
-"n": "Terras de Bouro",
-"web": "https://www.cm-terrasdebouro.pt/",
-"lat": 41.716666666,
-"lon": -8.3,
-"tipo": "câmara"
-},
-"Vimioso": {
-"n": "Vimioso",
-"web": "https://www.cm-vimioso.pt/",
-"lat": 41.566666666,
-"lon": -6.516666666,
-"tipo": "câmara"
-},
-"Celorico de Basto": {
-"n": "Celorico de Basto",
-"web": "https://www.mun-celoricodebasto.pt/",
-"lat": 41.386888888,
-"lon": -8.002166666,
-"tipo": "câmara"
-},
-"Proença-a-Nova": {
-"n": "Proença-a-Nova",
-"web": "https://www.cm-proencanova.pt/",
-"lat": 39.75,
-"lon": -7.916666666,
-"tipo": "câmara"
-},
-"Penacova": {
-"n": "Penacova",
-"web": "http://www.cm-penacova.pt/",
-"lat": 40.27055556,
-"lon": -8.28333333,
-"tipo": "câmara"
-},
-"Gavião": {
-"n": "Gavião",
-"web": "https://www.cm-gaviao.pt/",
-"lat": 39.466666666,
-"lon": -7.933333333,
-"tipo": "câmara"
-},
-"Seia": {
-"n": "Seia",
-"web": "https://www.cm-seia.pt/",
-"lat": 40.42203,
-"lon": -7.70245,
-"tipo": "câmara"
-},
-"Torres Novas": {
-"n": "Torres Novas",
-"web": "https://www.cm-torresnovas.pt/",
-"lat": 39.483333333,
-"lon": -8.533333333,
-"tipo": "câmara"
-},
-"Sintra": {
-"n": "Sintra",
-"web": "https://cm-sintra.pt/",
-"lat": 38.797361111,
-"lon": -9.390416666,
-"tipo": "câmara"
-},
-"Penela": {
-"n": "Penela",
-"web": "https://www.cm-penela.pt/",
-"lat": 40.033333333,
-"lon": -8.383333333,
-"tipo": "câmara"
-},
-"Loulé": {
-"n": "Loulé",
-"web": "https://www.cm-loule.pt/",
-"lat": 37.14399,
-"lon": -8.02345,
-"tipo": "câmara"
-},
-"Portel": {
-"n": "Portel",
-"web": "https://www.cm-portel.pt/",
-"lat": 38.3,
-"lon": -7.7,
-"tipo": "câmara"
-},
-"Porto Moniz": {
-"n": "Porto Moniz",
-"web": "https://www.portomoniz.pt/",
-"lat": 32.866666666,
-"lon": -17.166666666,
-"tipo": "câmara"
-},
-"Elvas": {
-"n": "Elvas",
-"web": "https://www.cm-elvas.pt/",
-"lat": 38.88,
-"lon": -7.162777777,
-"tipo": "câmara"
-},
-"Guimarães": {
-"n": "Guimarães",
-"web": "https://www.cm-guimaraes.pt/",
-"lat": 41.445,
-"lon": -8.290833333,
-"tipo": "câmara"
-},
-"Setúbal": {
-"n": "Setúbal",
-"web": "https://www.mun-setubal.pt/",
-"lat": 38.524305555,
-"lon": -8.892611111,
-"tipo": "câmara"
-},
-"Castelo de Vide": {
-"n": "Castelo de Vide",
-"web": "https://www.cm-castelo-vide.pt/",
-"lat": 39.416666666,
-"lon": -7.45,
-"tipo": "câmara"
-},
-"Alcoutim": {
-"n": "Alcoutim",
-"web": "https://www.cm-alcoutim.pt/",
-"lat": 37.469972222,
-"lon": -7.473111111,
-"tipo": "câmara"
-},
-"Coruche": {
-"n": "Coruche",
-"web": "https://www.cm-coruche.pt/",
-"lat": 38.95,
-"lon": -8.533333333,
-"tipo": "câmara"
-},
-"Vila Nova de Paiva": {
-"n": "Vila Nova de Paiva",
-"web": "https://www.cm-vnpaiva.pt/",
-"lat": 40.85,
-"lon": -7.733333333,
-"tipo": "câmara"
-},
-"Constância": {
-"n": "Constância",
-"web": "https://www.cm-constancia.pt/",
-"lat": 39.483333333,
-"lon": -8.333333333,
-"tipo": "câmara"
-},
-"Vila do Porto": {
-"n": "Vila do Porto",
-"web": "https://www.cm-viladoporto.pt/",
-"lat": 36.945,
-"lon": -25.145,
-"tipo": "câmara"
-},
-"Castro Marim": {
-"n": "Castro Marim",
-"web": "https://www.cm-castromarim.pt/",
-"lat": 37.216666666,
-"lon": -7.45,
-"tipo": "câmara"
-},
-"Manteigas": {
-"n": "Manteigas",
-"web": "https://www.cm-manteigas.pt/",
-"lat": 40.4,
-"lon": -7.533333333,
-"tipo": "câmara"
-},
-"Aljezur": {
-"n": "Aljezur",
-"web": "https://www.cm-aljezur.pt/",
-"lat": 37.317777777,
-"lon": -8.8,
-"tipo": "câmara"
-},
-"Viana do Castelo": {
-"n": "Viana do Castelo",
-"web": "https://www.cm-viana-castelo.pt/",
-"lat": 41.7,
-"lon": -8.833333333,
-"tipo": "câmara"
-},
-"Águeda": {
-"n": "Águeda",
-"web": "https://www.cm-agueda.pt/",
-"lat": 40.580519444,
-"lon": -8.441666666,
-"tipo": "câmara"
-},
-"Ribeira Brava": {
-"n": "Ribeira Brava",
-"web": "https://www.cm-ribeirabrava.pt/",
-"lat": 32.672222222,
-"lon": -17.063888888,
-"tipo": "câmara"
-},
-"Cascais": {
-"n": "Cascais",
-"web": "https://www.cascais.pt/",
-"lat": 38.696944444,
-"lon": -9.420555555,
-"tipo": "câmara"
-},
-"Braga": {
-"n": "Braga",
-"web": "https://www.cm-braga.pt/",
-"lat": 41.533333333,
-"lon": -8.416666666,
-"tipo": "câmara"
-},
-"Odemira": {
-"n": "Odemira",
-"web": "https://www.cm-odemira.pt/",
-"lat": 37.583333333,
-"lon": -8.633333333,
-"tipo": "câmara"
-},
-"Vidigueira": {
-"n": "Vidigueira",
-"web": "https://www.cm-vidigueira.pt/",
-"lat": 38.2,
-"lon": -7.8,
 "tipo": "câmara"
 },
 "Valongo": {
@@ -951,214 +160,228 @@
 "lon": -6.905583333,
 "tipo": "câmara"
 },
-"Lousã": {
-"n": "Lousã",
-"web": "https://www.cm-lousa.pt/",
-"lat": 40.112527777,
-"lon": -8.246888888,
+"Mangualde": {
+"n": "Mangualde",
+"web": "https://www.cmmangualde.pt/",
+"lat": 40.6,
+"lon": -7.766666666,
 "tipo": "câmara"
 },
-"Mira": {
-"n": "Mira",
-"web": "https://www.cm-mira.pt/",
-"lat": 40.428472222,
-"lon": -8.73625,
+"Gouveia": {
+"n": "Gouveia",
+"web": "https://www.cm-gouveia.pt/",
+"lat": 40.5,
+"lon": -7.6,
 "tipo": "câmara"
 },
-"Município do Corvo": {
-"n": "Município do Corvo",
-"web": "https://www.cm-corvo.pt/",
-"lat": 39.673055555,
-"lon": -31.1125,
+"Vizela": {
+"n": "Vizela",
+"web": "https://www.cm-vizela.pt/",
+"lat": 41.383333333,
+"lon": -8.3,
 "tipo": "câmara"
 },
-"Estremoz": {
-"n": "Estremoz",
-"web": "https://www.cm-estremoz.pt/",
-"lat": 38.8422,
-"lon": -7.588083333,
+"Esposende": {
+"n": "Esposende",
+"web": "https://www.cm-esposende.pt/",
+"lat": 41.533333333,
+"lon": -8.783333333,
 "tipo": "câmara"
 },
-"Paredes": {
-"n": "Paredes",
-"web": "https://www.cm-paredes.pt/",
+"Oeiras": {
+"n": "Oeiras",
+"web": "https://www.oeiras.pt/",
+"lat": 38.697044444,
+"lon": -9.301652777,
+"tipo": "câmara"
+},
+"Mondim de Basto": {
+"n": "Mondim de Basto",
+"web": "https://www.cm-mondimdebasto.pt/",
+"lat": 41.4,
+"lon": -7.95,
+"tipo": "câmara"
+},
+"Moita": {
+"n": "Moita",
+"web": "https://www.cm-moita.pt/",
+"lat": 38.65,
+"lon": -8.983333333,
+"tipo": "câmara"
+},
+"Penela": {
+"n": "Penela",
+"web": "https://www.cm-penela.pt/",
+"lat": 40.033333333,
+"lon": -8.383333333,
+"tipo": "câmara"
+},
+"Loulé": {
+"n": "Loulé",
+"web": "https://www.cm-loule.pt/",
+"lat": 37.14399,
+"lon": -8.02345,
+"tipo": "câmara"
+},
+"Portel": {
+"n": "Portel",
+"web": "https://www.cm-portel.pt/",
+"lat": 38.3,
+"lon": -7.7,
+"tipo": "câmara"
+},
+"Lousada": {
+"n": "Lousada",
+"web": "https://www.cm-lousada.pt/",
+"lat": 41.283333333,
+"lon": -8.283333333,
+"tipo": "câmara"
+},
+"Trofa": {
+"n": "Trofa",
+"web": "https://www.mun-trofa.pt/",
+"lat": 41.337388888,
+"lon": -8.559611111,
+"tipo": "câmara"
+},
+"São Brás de Alportel": {
+"n": "São Brás de Alportel",
+"web": "https://www.cm-sbras.pt/",
+"lat": 37.15,
+"lon": -7.883333333,
+"tipo": "câmara"
+},
+"Ferreira do Alentejo": {
+"n": "Ferreira do Alentejo",
+"web": "https://ferreiradoalentejo.pt/",
+"lat": 38.058888888,
+"lon": -8.115555555,
+"tipo": "câmara"
+},
+"Vila Flor": {
+"n": "Vila Flor",
+"web": "https://www.cm-vilaflor.pt/",
+"lat": 41.3,
+"lon": -7.15,
+"tipo": "câmara"
+},
+"Cuba": {
+"n": "Cuba",
+"web": "https://www.cm-cuba.pt/",
+"lat": 38.15,
+"lon": -7.883333333,
+"tipo": "câmara"
+},
+"Gondomar": {
+"n": "Gondomar",
+"web": "https://www.cm-gondomar.pt/",
+"lat": 41.15,
+"lon": -8.533333333,
+"tipo": "câmara"
+},
+"Penafiel": {
+"n": "Penafiel",
+"web": "https://www.cm-penafiel.pt/",
 "lat": 41.2,
-"lon": -8.333333333,
+"lon": -8.283333333,
 "tipo": "câmara"
 },
-"Bragança": {
-"n": "Bragança",
-"web": "https://www.cm-braganca.pt/",
-"lat": 41.8,
-"lon": -6.75,
+"Montemor-o-Velho": {
+"n": "Montemor-o-Velho",
+"web": "https://www.cm-montemorvelho.pt/",
+"lat": 40.166666666,
+"lon": -8.683333333,
 "tipo": "câmara"
 },
-"Monforte": {
-"n": "Monforte",
-"web": "https://www.cm-monforte.pt/",
-"lat": 39.05,
-"lon": -7.433333333,
+"Praia da Vitória": {
+"n": "Praia da Vitória",
+"web": "https://www.cmpv.pt/",
+"lat": 38.733333333,
+"lon": -27.066666666,
 "tipo": "câmara"
 },
-"Nisa": {
-"n": "Nisa",
-"web": "https://www.cm-nisa.pt/",
-"lat": 39.516666666,
-"lon": -7.65,
+"Condeixa-a-Nova": {
+"n": "Condeixa-a-Nova",
+"web": "https://www.cm-condeixa.pt/",
+"lat": 40.116666666,
+"lon": -8.5,
 "tipo": "câmara"
 },
-"São Roque do Pico": {
-"n": "São Roque do Pico",
-"web": "https://cm-saoroquedopico.pt/",
-"lat": 38.516666666,
-"lon": -28.316666666,
+"Faro": {
+"n": "Faro",
+"web": "https://www.cm-faro.pt/",
+"lat": 37.016111111,
+"lon": -7.935,
 "tipo": "câmara"
 },
-"Calheta": {
-"n": "Calheta",
-"web": "https://www.cm-calheta.pt/",
-"lat": 38.6,
-"lon": -28.016666666,
+"Maia": {
+"n": "Maia",
+"web": "https://www.cm-maia.pt/",
+"lat": 41.233333333,
+"lon": -8.616666666,
 "tipo": "câmara"
 },
-"Lajes do Pico": {
-"n": "Lajes do Pico",
-"web": "https://cm-lajesdopico.pt/",
-"lat": 38.4,
-"lon": -28.25,
+"Vendas Novas": {
+"n": "Vendas Novas",
+"web": "https://www.cm-vendasnovas.pt/",
+"lat": 38.678026,
+"lon": -8.455475,
 "tipo": "câmara"
 },
-"Tomar": {
-"n": "Tomar",
-"web": "https://www.cm-tomar.pt/",
-"lat": 39.6,
-"lon": -8.416666666,
+"Entroncamento": {
+"n": "Entroncamento",
+"web": "https://www.cm-entroncamento.pt/",
+"lat": 39.466666666,
+"lon": -8.466666666,
 "tipo": "câmara"
 },
-"Portalegre": {
-"n": "Portalegre",
-"web": "https://www.cm-portalegre.pt/",
-"lat": 39.316666666,
-"lon": -7.416666666,
-"tipo": "câmara"
-},
-"Redondo": {
-"n": "Redondo",
-"web": "https://www.cm-redondo.pt/",
-"lat": 38.646388888,
-"lon": -7.546388888,
-"tipo": "câmara"
-},
-"Idanha-a-Nova": {
-"n": "Idanha-a-Nova",
-"web": "https://www.cm-idanhanova.pt",
-"lat": 39.916666666,
-"lon": -7.233333333,
-"tipo": "câmara"
-},
-"Alpiarça": {
-"n": "Alpiarça",
-"web": "https://www.cm-alpiarca.pt/",
-"lat": 39.259305555,
-"lon": -8.584972222,
-"tipo": "câmara"
-},
-"Sabrosa": {
-"n": "Sabrosa",
-"web": "https://www.sabrosa.pt/",
-"lat": 41.265101944,
-"lon": -7.575051666,
-"tipo": "câmara"
-},
-"Vila Pouca de Aguiar": {
-"n": "Vila Pouca de Aguiar",
-"web": "https://www.cm-vpaguiar.pt/",
-"lat": 41.483333333,
-"lon": -7.633333333,
-"tipo": "câmara"
-},
-"Sesimbra": {
-"n": "Sesimbra",
-"web": "https://www.sesimbra.pt/",
-"lat": 38.443722222,
-"lon": -9.099638888,
-"tipo": "câmara"
-},
-"Viana do Alentejo": {
-"n": "Viana do Alentejo",
-"web": "https://www.cm-vianadoalentejo.pt/",
-"lat": 38.334166666,
-"lon": -8.001361111,
-"tipo": "câmara"
-},
-"Fundão": {
-"n": "Fundão",
-"web": "https://www.cm-fundao.pt/",
-"lat": 40.133333333,
-"lon": -7.5,
-"tipo": "câmara"
-},
-"Santarém": {
-"n": "Santarém",
-"web": "https://www.cm-santarem.pt/",
-"lat": 39.239166666,
-"lon": -8.686944444,
-"tipo": "câmara"
-},
-"Vale de Cambra": {
-"n": "Vale de Cambra",
-"web": "https://www.cm-valedecambra.pt/",
-"lat": 40.85,
-"lon": -8.4,
-"tipo": "câmara"
-},
-"Castelo de Paiva": {
-"n": "Castelo de Paiva",
-"web": "https://www.cm-castelo-paiva.pt/",
-"lat": 41.033333333,
-"lon": -8.266666666,
-"tipo": "câmara"
-},
-"Vagos": {
-"n": "Vagos",
-"web": "https://www.cm-vagos.pt/",
-"lat": 40.55,
+"Alcanena": {
+"n": "Alcanena",
+"web": "https://www.cm-alcanena.pt/",
+"lat": 39.466666666,
 "lon": -8.666666666,
 "tipo": "câmara"
 },
-"Caldas da Rainha": {
-"n": "Caldas da Rainha",
-"web": "https://www.mcr.pt/",
-"lat": 39.406916666,
-"lon": -9.13625,
+"Mafra": {
+"n": "Mafra",
+"web": "https://www.cm-mafra.pt/",
+"lat": 38.933333333,
+"lon": -9.333333333,
 "tipo": "câmara"
 },
-"Óbidos": {
-"n": "Óbidos",
-"web": "https://www.cm-obidos.pt/",
-"lat": 39.361952,
-"lon": -9.157131,
+"Armamar": {
+"n": "Armamar",
+"web": "https://www.cm-armamar.pt/",
+"lat": 41.116666666,
+"lon": -7.683333333,
 "tipo": "câmara"
 },
-"Santa Marta de Penaguião": {
-"n": "Santa Marta de Penaguião",
-"web": "https://www.cm-smpenaguiao.pt/",
-"lat": 41.2,
-"lon": -7.783333333,
+"Lagoa": {
+"n": "Lagoa",
+"web": "https://lagoa-acores.pt/",
+"lat": 37.75,
+"lon": -25.583333333,
 "tipo": "câmara"
 },
-"Ribeira de Pena": {
-"n": "Ribeira de Pena",
-"web": "https://www.cm-rpena.pt",
-"lat": 41.516666666,
-"lon": -7.8,
+"Nordeste": {
+"n": "Nordeste",
+"web": "https://cmnordeste.pt",
+"lat": 37.833333333,
+"lon": -25.15,
 "tipo": "câmara"
 },
-"Mesão Frio": {
-"n": "Mesão Frio",
-"web": "https://www.cm-mesaofrio.pt/",
-"lat": 41.166666666,
-"lon": -7.883333333,
+"Felgueiras": {
+"n": "Felgueiras",
+"web": "https://cm-felgueiras.pt/",
+"lat": 41.366667,
+"lon": -8.2,
+"tipo": "câmara"
+},
+"Almodôvar": {
+"n": "Almodôvar",
+"web": "https://www.cm-almodovar.pt/",
+"lat": 37.511388888,
+"lon": -8.060277777,
 "tipo": "câmara"
 },
 "Povoação": {
@@ -1182,25 +405,256 @@
 "lon": -8.816666666,
 "tipo": "câmara"
 },
-"Sobral de Monte Agraço": {
-"n": "Sobral de Monte Agraço",
-"web": "https://www.cm-sobral-monte-agraco.pt/",
-"lat": 39.01666667,
-"lon": -9.15,
+"Vila Nova de Cerveira": {
+"n": "Vila Nova de Cerveira",
+"web": "https://www.cm-vncerveira.pt/",
+"lat": 41.933333333,
+"lon": -8.733333333,
 "tipo": "câmara"
 },
-"Mourão": {
-"n": "Mourão",
-"web": "https://www.cm-mourao.pt/",
-"lat": 38.333333333,
-"lon": -7.366666666,
+"Mêda": {
+"n": "Mêda",
+"web": "https://www.cm-meda.pt/",
+"lat": 40.966666666,
+"lon": -7.266666666,
 "tipo": "câmara"
 },
-"Crato": {
-"n": "Crato",
-"web": "https://www.cm-crato.pt/",
-"lat": 39.283333333,
-"lon": -7.65,
+"Ponte de Sor": {
+"n": "Ponte de Sor",
+"web": "https://www.cm-pontedesor.pt/",
+"lat": 39.25,
+"lon": -8.016666666,
+"tipo": "câmara"
+},
+"Oliveira do Hospital": {
+"n": "Oliveira do Hospital",
+"web": "https://www.cm-oliveiradohospital.pt/",
+"lat": 40.366666666,
+"lon": -7.866666666,
+"tipo": "câmara"
+},
+"Alenquer": {
+"n": "Alenquer",
+"web": "https://www.cm-alenquer.pt/",
+"lat": 39.05,
+"lon": -9.016666666,
+"tipo": "câmara"
+},
+"Tábua": {
+"n": "Tábua",
+"web": "https://www.cm-tabua.pt/",
+"lat": 40.366666666,
+"lon": -8.033333333,
+"tipo": "câmara"
+},
+"Marvão": {
+"n": "Marvão",
+"web": "https://www.cm-marvao.pt/",
+"lat": 39.394166666,
+"lon": -7.377222222,
+"tipo": "câmara"
+},
+"Seia": {
+"n": "Seia",
+"web": "https://www.cm-seia.pt/",
+"lat": 40.42203,
+"lon": -7.70245,
+"tipo": "câmara"
+},
+"Torres Novas": {
+"n": "Torres Novas",
+"web": "https://www.cm-torresnovas.pt/",
+"lat": 39.483333333,
+"lon": -8.533333333,
+"tipo": "câmara"
+},
+"Lourinhã": {
+"n": "Lourinhã",
+"web": "https://cm-lourinha.pt/",
+"lat": 39.25,
+"lon": -9.316666666,
+"tipo": "câmara"
+},
+"Grândola": {
+"n": "Grândola",
+"web": "https://www.cm-grandola.pt/",
+"lat": 38.176809,
+"lon": -8.568896,
+"tipo": "câmara"
+},
+"Santa Maria da Feira": {
+"n": "Santa Maria da Feira",
+"web": "https://www.cm-feira.pt/",
+"lat": 40.933333333,
+"lon": -8.533333333,
+"tipo": "câmara"
+},
+"São João da Madeira": {
+"n": "São João da Madeira",
+"web": "https://www.cm-sjm.pt/",
+"lat": 40.9,
+"lon": -8.5,
+"tipo": "câmara"
+},
+"Vila Nova da Barquinha": {
+"n": "Vila Nova da Barquinha",
+"web": "https://www.cm-vnbarquinha.pt/",
+"lat": 39.458132834,
+"lon": -8.431094609,
+"tipo": "câmara"
+},
+"Penamacor": {
+"n": "Penamacor",
+"web": "https://www.cm-penamacor.pt/",
+"lat": 40.166666666,
+"lon": -7.166666666,
+"tipo": "câmara"
+},
+"Vila Velha de Ródão": {
+"n": "Vila Velha de Ródão",
+"web": "https://www.cm-vvrodao.pt/",
+"lat": 39.65,
+"lon": -7.666666666,
+"tipo": "câmara"
+},
+"Aguiar da Beira": {
+"n": "Aguiar da Beira",
+"web": "https://www.cm-aguiardabeira.pt/",
+"lat": 40.818008,
+"lon": -7.541404,
+"tipo": "câmara"
+},
+"Aljustrel": {
+"n": "Aljustrel",
+"web": "https://www.mun-aljustrel.pt/",
+"lat": 37.878467,
+"lon": -8.161398,
+"tipo": "câmara"
+},
+"Rio Maior": {
+"n": "Rio Maior",
+"web": "https://www.cm-riomaior.pt/",
+"lat": 39.333333333,
+"lon": -8.933333333,
+"tipo": "câmara"
+},
+"Santiago do Cacém": {
+"n": "Santiago do Cacém",
+"web": "https://www.cm-santiagocacem.pt/",
+"lat": 38.0,
+"lon": -8.683333333,
+"tipo": "câmara"
+},
+"Reguengos de Monsaraz": {
+"n": "Reguengos de Monsaraz",
+"web": "https://www.cm-reguengos-monsaraz.pt/",
+"lat": 38.416666666,
+"lon": -7.533333333,
+"tipo": "câmara"
+},
+"Seixal": {
+"n": "Seixal",
+"web": "https://www.cm-seixal.pt/",
+"lat": 38.6422246,
+"lon": -9.1072662,
+"tipo": "câmara"
+},
+"Horta": {
+"n": "Horta",
+"web": "https://www.cmhorta.pt/",
+"lat": 38.533333333,
+"lon": -28.633333333,
+"tipo": "câmara"
+},
+"Terras de Bouro": {
+"n": "Terras de Bouro",
+"web": "https://www.cm-terrasdebouro.pt/",
+"lat": 41.716666666,
+"lon": -8.3,
+"tipo": "câmara"
+},
+"Vimioso": {
+"n": "Vimioso",
+"web": "https://www.cm-vimioso.pt/",
+"lat": 41.566666666,
+"lon": -6.516666666,
+"tipo": "câmara"
+},
+"Celorico de Basto": {
+"n": "Celorico de Basto",
+"web": "https://www.mun-celoricodebasto.pt/",
+"lat": 41.386888888,
+"lon": -8.002166666,
+"tipo": "câmara"
+},
+"Tomar": {
+"n": "Tomar",
+"web": "https://www.cm-tomar.pt/",
+"lat": 39.6,
+"lon": -8.416666666,
+"tipo": "câmara"
+},
+"Portalegre": {
+"n": "Portalegre",
+"web": "https://www.cm-portalegre.pt/",
+"lat": 39.316666666,
+"lon": -7.416666666,
+"tipo": "câmara"
+},
+"Vila Nova de Famalicão": {
+"n": "Vila Nova de Famalicão",
+"web": "https://www.famalicao.pt/",
+"lat": 41.416666666,
+"lon": -8.516666666,
+"tipo": "câmara"
+},
+"Moura": {
+"n": "Moura",
+"web": "https://www.cm-moura.pt/",
+"lat": 38.139694444,
+"lon": -7.450472222,
+"tipo": "câmara"
+},
+"Carrazeda de Ansiães": {
+"n": "Carrazeda de Ansiães",
+"web": "https://www.cm-carrazedadeansiaes.pt/",
+"lat": 41.25,
+"lon": -7.3,
+"tipo": "câmara"
+},
+"Évora": {
+"n": "Évora",
+"web": "https://www.cm-evora.pt",
+"lat": 38.5725,
+"lon": -7.907222222,
+"tipo": "câmara"
+},
+"Marco de Canaveses": {
+"n": "Marco de Canaveses",
+"web": "https://www.cm-marco-canaveses.pt/",
+"lat": 41.183333333,
+"lon": -8.15,
+"tipo": "câmara"
+},
+"Amadora": {
+"n": "Amadora",
+"web": "https://www.cm-amadora.pt/",
+"lat": 38.75,
+"lon": -9.233333333,
+"tipo": "câmara"
+},
+"Tarouca": {
+"n": "Tarouca",
+"web": "https://www.cm-tarouca.pt/",
+"lat": 41.016666666,
+"lon": -7.783333333,
+"tipo": "câmara"
+},
+"Sabugal": {
+"n": "Sabugal",
+"web": "https://www.cm-sabugal.pt/",
+"lat": 40.35,
+"lon": -7.083333333,
 "tipo": "câmara"
 },
 "Azambuja": {
@@ -1210,60 +664,165 @@
 "lon": -8.866666666,
 "tipo": "câmara"
 },
-"Sardoal": {
-"n": "Sardoal",
-"web": "https://www.cm-sardoal.pt/",
-"lat": 39.533333333,
-"lon": -8.166666666,
+"Porto": {
+"n": "Porto",
+"web": "https://www.cm-porto.pt/",
+"lat": 41.15,
+"lon": -8.610833333,
 "tipo": "câmara"
 },
-"Fornos de Algodres": {
-"n": "Fornos de Algodres",
-"web": "https://www.cm-fornosdealgodres.pt/",
-"lat": 40.616666666,
+"Mangualde": {
+"n": "Mangualde",
+"web": "https://www.cmmangualde.pt/",
+"lat": 40.6,
+"lon": -7.766666666,
+"tipo": "câmara"
+},
+"Gouveia": {
+"n": "Gouveia",
+"web": "https://www.cm-gouveia.pt/",
+"lat": 40.5,
+"lon": -7.6,
+"tipo": "câmara"
+},
+"Peniche": {
+"n": "Peniche",
+"web": "https://www.cm-peniche.pt/",
+"lat": 39.362833333,
+"lon": -9.388722222,
+"tipo": "câmara"
+},
+"Ponta do Sol": {
+"n": "Ponta do Sol",
+"web": "https://www.cm-pontadosol.pt/",
+"lat": 32.681111111,
+"lon": -17.104166666,
+"tipo": "câmara"
+},
+"Paços de Ferreira": {
+"n": "Paços de Ferreira",
+"web": "https://www.cm-pacosdeferreira.pt/",
+"lat": 41.283333333,
+"lon": -8.383333333,
+"tipo": "câmara"
+},
+"Sintra": {
+"n": "Sintra",
+"web": "https://cm-sintra.pt/",
+"lat": 38.797361111,
+"lon": -9.390416666,
+"tipo": "câmara"
+},
+"Guimarães": {
+"n": "Guimarães",
+"web": "https://www.cm-guimaraes.pt/",
+"lat": 41.445,
+"lon": -8.290833333,
+"tipo": "câmara"
+},
+"Setúbal": {
+"n": "Setúbal",
+"web": "https://www.mun-setubal.pt/",
+"lat": 38.524305555,
+"lon": -8.892611111,
+"tipo": "câmara"
+},
+"Braga": {
+"n": "Braga",
+"web": "https://www.cm-braga.pt/",
+"lat": 41.533333333,
+"lon": -8.416666666,
+"tipo": "câmara"
+},
+"Odemira": {
+"n": "Odemira",
+"web": "https://www.cm-odemira.pt/",
+"lat": 37.583333333,
+"lon": -8.633333333,
+"tipo": "câmara"
+},
+"Vidigueira": {
+"n": "Vidigueira",
+"web": "https://www.cm-vidigueira.pt/",
+"lat": 38.2,
+"lon": -7.8,
+"tipo": "câmara"
+},
+"Castro Marim": {
+"n": "Castro Marim",
+"web": "https://www.cm-castromarim.pt/",
+"lat": 37.216666666,
+"lon": -7.45,
+"tipo": "câmara"
+},
+"Manteigas": {
+"n": "Manteigas",
+"web": "https://www.cm-manteigas.pt/",
+"lat": 40.4,
 "lon": -7.533333333,
 "tipo": "câmara"
 },
-"Figueira de Castelo Rodrigo": {
-"n": "Figueira de Castelo Rodrigo",
-"web": "https://www.cm-fcr.pt/",
-"lat": 40.9,
-"lon": -6.966666666,
+"Aljezur": {
+"n": "Aljezur",
+"web": "https://www.cm-aljezur.pt/",
+"lat": 37.317777777,
+"lon": -8.8,
 "tipo": "câmara"
 },
-"Matosinhos": {
-"n": "Matosinhos",
-"web": "https://www.cm-matosinhos.pt/",
-"lat": 41.186666666,
-"lon": -8.684444444,
+"Leiria": {
+"n": "Leiria",
+"web": "https://www.cm-leiria.pt",
+"lat": 39.743055555,
+"lon": -8.806944444,
 "tipo": "câmara"
 },
-"Cartaxo": {
-"n": "Cartaxo",
-"web": "https://www.cm-cartaxo.pt/",
-"lat": 39.15,
-"lon": -8.783333333,
+"Ponta Delgada": {
+"n": "Ponta Delgada",
+"web": "https://www.cm-pontadelgada.pt/",
+"lat": 37.74,
+"lon": -25.67,
 "tipo": "câmara"
 },
-"Olhão": {
-"n": "Olhão",
-"web": "https://www.cm-olhao.pt/",
-"lat": 37.027777777,
-"lon": -7.838888888,
+"Vila Franca do Campo": {
+"n": "Vila Franca do Campo",
+"web": "https://www.cmvfc.pt/",
+"lat": 37.716666666,
+"lon": -25.433333333,
 "tipo": "câmara"
 },
-"Silves": {
-"n": "Silves",
-"web": "https://www.cm-silves.pt/",
-"lat": 37.183333333,
-"lon": -8.433333333,
+"Arouca": {
+"n": "Arouca",
+"web": "https://www.cm-arouca.pt",
+"lat": 40.933333333,
+"lon": -8.25,
 "tipo": "câmara"
 },
-"Santana": {
-"n": "Santana",
-"web": "https://www.cm-santana.com/",
-"lat": 32.8,
-"lon": -16.866666666,
+"Ribeira Grande": {
+"n": "Ribeira Grande",
+"web": "https://www.cm-ribeiragrande.pt/",
+"lat": 37.816666666,
+"lon": -25.516666666,
+"tipo": "câmara"
+},
+"Viana do Castelo": {
+"n": "Viana do Castelo",
+"web": "https://www.cm-viana-castelo.pt/",
+"lat": 41.7,
+"lon": -8.833333333,
+"tipo": "câmara"
+},
+"Monchique": {
+"n": "Monchique",
+"web": "https://www.cm-monchique.pt",
+"lat": 37.316666666,
+"lon": -8.6,
+"tipo": "câmara"
+},
+"Pombal": {
+"n": "Pombal",
+"web": "https://www.cm-pombal.pt/",
+"lat": 39.916111111,
+"lon": -8.628055555,
 "tipo": "câmara"
 },
 "Câmara de Lobos": {
@@ -1273,74 +832,172 @@
 "lon": -16.966666666,
 "tipo": "câmara"
 },
-"Ovar": {
-"n": "Ovar",
-"web": "https://www.cm-ovar.pt/",
-"lat": 40.866666666,
-"lon": -8.633333333,
+"Vila Nova de Gaia": {
+"n": "Vila Nova de Gaia",
+"web": "https://www.cm-gaia.pt/",
+"lat": 41.133333333,
+"lon": -8.616666666,
 "tipo": "câmara"
 },
-"Oliveira do Bairro": {
-"n": "Oliveira do Bairro",
-"web": "https://www.cm-olb.pt",
-"lat": 40.516666666,
+"Fronteira": {
+"n": "Fronteira",
+"web": "https://www.cm-fronteira.pt/",
+"lat": 39.05,
+"lon": -7.65,
+"tipo": "câmara"
+},
+"Alcobaça": {
+"n": "Alcobaça",
+"web": "https://www.cm-alcobaca.pt/",
+"lat": 39.55,
+"lon": -8.975,
+"tipo": "câmara"
+},
+"Ferreira do Zêzere": {
+"n": "Ferreira do Zêzere",
+"web": "https://www.cm-ferreiradozezere.pt/",
+"lat": 39.7,
+"lon": -8.283333333,
+"tipo": "câmara"
+},
+"Campo Maior": {
+"n": "Campo Maior",
+"web": "https://www.cm-campo-maior.pt/",
+"lat": 39.015,
+"lon": -7.068333333,
+"tipo": "câmara"
+},
+"Estremoz": {
+"n": "Estremoz",
+"web": "https://www.cm-estremoz.pt/",
+"lat": 38.8422,
+"lon": -7.588083333,
+"tipo": "câmara"
+},
+"Paredes": {
+"n": "Paredes",
+"web": "https://www.cm-paredes.pt/",
+"lat": 41.2,
+"lon": -8.333333333,
+"tipo": "câmara"
+},
+"Vila Verde": {
+"n": "Vila Verde",
+"web": "https://www.cm-vilaverde.pt/",
+"lat": 41.648369985,
+"lon": -8.436684943,
+"tipo": "câmara"
+},
+"Mogadouro": {
+"n": "Mogadouro",
+"web": "https://www.mogadouro.pt/",
+"lat": 41.34193,
+"lon": -6.71934,
+"tipo": "câmara"
+},
+"Freixo de Espada à Cinta": {
+"n": "Freixo de Espada à Cinta",
+"web": "https://www.cm-freixoespadacinta.pt/",
+"lat": 41.083333333,
+"lon": -6.8,
+"tipo": "câmara"
+},
+"Condeixa-a-Nova": {
+"n": "Condeixa-a-Nova",
+"web": "https://www.cm-condeixa.pt/",
+"lat": 40.116666666,
 "lon": -8.5,
 "tipo": "câmara"
 },
-"Oliveira de Azeméis": {
-"n": "Oliveira de Azeméis",
-"web": "https://www.cm-oaz.pt/",
-"lat": 40.833333333,
-"lon": -8.483333333,
+"Faro": {
+"n": "Faro",
+"web": "https://www.cm-faro.pt/",
+"lat": 37.016111111,
+"lon": -7.935,
 "tipo": "câmara"
 },
-"Arronches": {
-"n": "Arronches",
-"web": "https://www.cm-arronches.pt/",
-"lat": 39.116666666,
-"lon": -7.283333333,
+"Ferreira do Alentejo": {
+"n": "Ferreira do Alentejo",
+"web": "https://ferreiradoalentejo.pt/",
+"lat": 38.058888888,
+"lon": -8.115555555,
 "tipo": "câmara"
 },
-"Arruda dos Vinhos": {
-"n": "Arruda dos Vinhos",
-"web": "https://www.cm-arruda.pt/",
-"lat": 38.983333333,
-"lon": -9.066666666,
+"Vila do Bispo": {
+"n": "Vila do Bispo",
+"web": "https://www.cm-viladobispo.pt/",
+"lat": 37.0825,
+"lon": -8.911944444,
 "tipo": "câmara"
 },
-"Alijó": {
-"n": "Alijó",
-"web": "https://www.cm-alijo.pt/",
-"lat": 41.276444,
-"lon": -7.474889,
+"Miranda do Douro": {
+"n": "Miranda do Douro",
+"web": "https://www.cm-mdouro.pt/",
+"lat": 41.5,
+"lon": -6.266666666,
 "tipo": "câmara"
 },
-"Angra do Heroísmo": {
-"n": "Angra do Heroísmo",
-"web": "https://angradoheroismo.pt/",
-"lat": 38.655833333,
-"lon": -27.215277777,
+"Póvoa de Lanhoso": {
+"n": "Póvoa de Lanhoso",
+"web": "https://www.cm-povoadelanhoso.pt/",
+"lat": 41.566666666,
+"lon": -8.266666666,
 "tipo": "câmara"
 },
-"Póvoa de Varzim": {
-"n": "Póvoa de Varzim",
-"web": "https://www.cm-pvarzim.pt/",
-"lat": 41.39158,
-"lon": -8.75713,
+"Macedo de Cavaleiros": {
+"n": "Macedo de Cavaleiros",
+"web": "https://www.cm-macedodecavaleiros.pt/",
+"lat": 41.533333333,
+"lon": -6.95,
 "tipo": "câmara"
 },
-"Amares": {
-"n": "Amares",
-"web": "https://amares.pt/",
-"lat": 41.633333333,
-"lon": -8.35,
+"Castro Verde": {
+"n": "Castro Verde",
+"web": "https://www.cm-castroverde.pt/",
+"lat": 37.697625,
+"lon": -8.081861111,
 "tipo": "câmara"
 },
-"Aveiro": {
-"n": "Aveiro",
-"web": "https://www.cm-aveiro.pt/",
-"lat": 40.638888888,
-"lon": -8.655277777,
+"Vila Nova de Paiva": {
+"n": "Vila Nova de Paiva",
+"web": "https://www.cm-vnpaiva.pt/",
+"lat": 40.85,
+"lon": -7.733333333,
+"tipo": "câmara"
+},
+"Constância": {
+"n": "Constância",
+"web": "https://www.cm-constancia.pt/",
+"lat": 39.483333333,
+"lon": -8.333333333,
+"tipo": "câmara"
+},
+"Vila do Porto": {
+"n": "Vila do Porto",
+"web": "https://www.cm-viladoporto.pt/",
+"lat": 36.945,
+"lon": -25.145,
+"tipo": "câmara"
+},
+"Anadia": {
+"n": "Anadia",
+"web": "https://www.cm-anadia.pt/",
+"lat": 40.433333333,
+"lon": -8.433333333,
+"tipo": "câmara"
+},
+"Barcelos": {
+"n": "Barcelos",
+"web": "https://www.cm-barcelos.pt/",
+"lat": 41.533333333,
+"lon": -8.616666666,
+"tipo": "câmara"
+},
+"Beja": {
+"n": "Beja",
+"web": "https://www.cm-beja.pt",
+"lat": 38.015555555,
+"lon": -7.865277777,
 "tipo": "câmara"
 },
 "Santa Cruz da Graciosa": {
@@ -1364,74 +1021,95 @@
 "lon": -28.207944444,
 "tipo": "câmara"
 },
-"Marinha Grande": {
-"n": "Marinha Grande",
-"web": "https://www.cm-mgrande.pt/",
-"lat": 39.75,
-"lon": -8.933333333,
+"Nelas": {
+"n": "Nelas",
+"web": "https://www.cm-nelas.pt/",
+"lat": 40.516666666,
+"lon": -7.85,
 "tipo": "câmara"
 },
-"Ílhavo": {
-"n": "Ílhavo",
-"web": "https://www.cm-ilhavo.pt/",
-"lat": 40.6,
-"lon": -8.666666666,
+"Machico": {
+"n": "Machico",
+"web": "https://www.cm-machico.pt/",
+"lat": 32.716666666,
+"lon": -16.766666666,
 "tipo": "câmara"
 },
-"Leiria": {
-"n": "Leiria",
-"web": "https://www.cm-leiria.pt",
-"lat": 39.743055555,
-"lon": -8.806944444,
+"Arraiolos": {
+"n": "Arraiolos",
+"web": "https://www.cm-arraiolos.pt/",
+"lat": 38.722916666,
+"lon": -7.984333333,
 "tipo": "câmara"
 },
-"Ponta Delgada": {
-"n": "Ponta Delgada",
-"web": "https://www.cm-pontadelgada.pt/",
-"lat": 37.74,
-"lon": -25.67,
+"São Vicente": {
+"n": "São Vicente",
+"web": "http://www.cm-saovicente.pt/",
+"lat": 32.796666666,
+"lon": -17.043333333,
 "tipo": "câmara"
 },
-"Vila Real de Santo António": {
-"n": "Vila Real de Santo António",
-"web": "https://www.cm-vrsa.pt/",
-"lat": 37.2,
-"lon": -7.416666666,
+"Almada": {
+"n": "Almada",
+"web": "https://www.cm-almada.pt/",
+"lat": 38.68027778,
+"lon": -9.15833333,
 "tipo": "câmara"
 },
-"Guarda": {
-"n": "Guarda",
-"web": "https://www.mun-guarda.pt/",
-"lat": 40.536388888,
-"lon": -7.268333333,
+"Redondo": {
+"n": "Redondo",
+"web": "https://www.cm-redondo.pt/",
+"lat": 38.646388888,
+"lon": -7.546388888,
 "tipo": "câmara"
 },
-"Miranda do Douro": {
-"n": "Miranda do Douro",
-"web": "https://www.cm-mdouro.pt/",
-"lat": 41.5,
-"lon": -6.266666666,
+"Idanha-a-Nova": {
+"n": "Idanha-a-Nova",
+"web": "https://www.cm-idanhanova.pt",
+"lat": 39.916666666,
+"lon": -7.233333333,
 "tipo": "câmara"
 },
-"Santa Cruz": {
-"n": "Santa Cruz",
-"web": "https://www.cm-santacruz.pt/",
-"lat": 32.67495,
-"lon": -16.83088,
+"Alpiarça": {
+"n": "Alpiarça",
+"web": "https://www.cm-alpiarca.pt/",
+"lat": 39.259305555,
+"lon": -8.584972222,
 "tipo": "câmara"
 },
-"Figueiró dos Vinhos": {
-"n": "Figueiró dos Vinhos",
-"web": "https://www.cm-figueirodosvinhos.pt/",
-"lat": 39.9,
-"lon": -8.266666666,
+"Sever do Vouga": {
+"n": "Sever do Vouga",
+"web": "https://www.cm-sever.pt/",
+"lat": 40.716666666,
+"lon": -8.366666666,
 "tipo": "câmara"
 },
-"Trancoso": {
-"n": "Trancoso",
-"web": "https://www.cm-trancoso.pt/",
-"lat": 40.7833,
-"lon": -7.35,
+"Barrancos": {
+"n": "Barrancos",
+"web": "https://cm-barrancos.pt/",
+"lat": 38.130733333,
+"lon": -6.976102777,
+"tipo": "câmara"
+},
+"Miranda do Corvo": {
+"n": "Miranda do Corvo",
+"web": "https://www.cm-mirandadocorvo.pt/",
+"lat": 40.1,
+"lon": -8.333333333,
+"tipo": "câmara"
+},
+"Santarém": {
+"n": "Santarém",
+"web": "https://www.cm-santarem.pt/",
+"lat": 39.239166666,
+"lon": -8.686944444,
+"tipo": "câmara"
+},
+"Barreiro": {
+"n": "Barreiro",
+"web": "https://www.cm-barreiro.pt/",
+"lat": 38.660888888,
+"lon": -9.073277777,
 "tipo": "câmara"
 },
 "Tabuaço": {
@@ -1462,139 +1140,6 @@
 "lon": -8.116666666,
 "tipo": "câmara"
 },
-"São Vicente": {
-"n": "São Vicente",
-"web": "http://www.cm-saovicente.pt/",
-"lat": 32.796666666,
-"lon": -17.043333333,
-"tipo": "câmara"
-},
-"Almada": {
-"n": "Almada",
-"web": "https://www.cm-almada.pt/",
-"lat": 38.68027778,
-"lon": -9.15833333,
-"tipo": "câmara"
-},
-"Melgaço": {
-"n": "Melgaço",
-"web": "https://www.cm-melgaco.pt/",
-"lat": 42.116666666,
-"lon": -8.266666666,
-"tipo": "câmara"
-},
-"Valença": {
-"n": "Valença",
-"web": "https://www.cm-valenca.pt/",
-"lat": 42.02821,
-"lon": -8.63388,
-"tipo": "câmara"
-},
-"Nazaré": {
-"n": "Nazaré",
-"web": "https://www.cm-nazare.pt/",
-"lat": 39.6,
-"lon": -9.066666666,
-"tipo": "câmara"
-},
-"Castanheira de Pera": {
-"n": "Castanheira de Pera",
-"web": "https://www.cm-castanheiradepera.pt/",
-"lat": 40.0,
-"lon": -8.216666666,
-"tipo": "câmara"
-},
-"Vila Viçosa": {
-"n": "Vila Viçosa",
-"web": "https://www.cm-vilavicosa.pt/",
-"lat": 38.75,
-"lon": -7.433333333,
-"tipo": "câmara"
-},
-"Covilhã": {
-"n": "Covilhã",
-"web": "https://www.cm-covilha.pt",
-"lat": 40.28333333,
-"lon": -7.5,
-"tipo": "câmara"
-},
-"Alcácer do Sal": {
-"n": "Alcácer do Sal",
-"web": "https://www.cm-alcacerdosal.pt/",
-"lat": 38.3725,
-"lon": -8.513333333,
-"tipo": "câmara"
-},
-"Vila Franca do Campo": {
-"n": "Vila Franca do Campo",
-"web": "https://www.cmvfc.pt/",
-"lat": 37.716666666,
-"lon": -25.433333333,
-"tipo": "câmara"
-},
-"Arouca": {
-"n": "Arouca",
-"web": "https://www.cm-arouca.pt",
-"lat": 40.933333333,
-"lon": -8.25,
-"tipo": "câmara"
-},
-"Ribeira Grande": {
-"n": "Ribeira Grande",
-"web": "https://www.cm-ribeiragrande.pt/",
-"lat": 37.816666666,
-"lon": -25.516666666,
-"tipo": "câmara"
-},
-"Arcos de Valdevez": {
-"n": "Arcos de Valdevez",
-"web": "https://www.cmav.pt/",
-"lat": 41.85,
-"lon": -8.416666666,
-"tipo": "câmara"
-},
-"Ponte da Barca": {
-"n": "Ponte da Barca",
-"web": "https://www.cmpb.pt/",
-"lat": 41.8,
-"lon": -8.416666666,
-"tipo": "câmara"
-},
-"Vila Real": {
-"n": "Vila Real",
-"web": "https://www.cm-vilareal.pt",
-"lat": 41.295277777,
-"lon": -7.746111111,
-"tipo": "câmara"
-},
-"Chaves": {
-"n": "Chaves",
-"web": "https://www.chaves.pt/",
-"lat": 41.739869444,
-"lon": -7.470680555,
-"tipo": "câmara"
-},
-"Nelas": {
-"n": "Nelas",
-"web": "https://www.cm-nelas.pt/",
-"lat": 40.516666666,
-"lon": -7.85,
-"tipo": "câmara"
-},
-"Machico": {
-"n": "Machico",
-"web": "https://www.cm-machico.pt/",
-"lat": 32.716666666,
-"lon": -16.766666666,
-"tipo": "câmara"
-},
-"Arraiolos": {
-"n": "Arraiolos",
-"web": "https://www.cm-arraiolos.pt/",
-"lat": 38.722916666,
-"lon": -7.984333333,
-"tipo": "câmara"
-},
 "Oleiros": {
 "n": "Oleiros",
 "web": "https://www.cm-oleiros.pt/",
@@ -1616,88 +1161,25 @@
 "lon": -8.15,
 "tipo": "câmara"
 },
-"Tavira": {
-"n": "Tavira",
-"web": "https://www.cm-tavira.pt/",
-"lat": 37.13085,
-"lon": -7.6506,
+"Águeda": {
+"n": "Águeda",
+"web": "https://www.cm-agueda.pt/",
+"lat": 40.580519444,
+"lon": -8.441666666,
 "tipo": "câmara"
 },
-"Sines": {
-"n": "Sines",
-"web": "https://www.sines.pt/",
-"lat": 37.954722222,
-"lon": -8.864166666,
+"Ribeira Brava": {
+"n": "Ribeira Brava",
+"web": "https://www.cm-ribeirabrava.pt/",
+"lat": 32.672222222,
+"lon": -17.063888888,
 "tipo": "câmara"
 },
-"Castro Daire": {
-"n": "Castro Daire",
-"web": "https://www.cm-castrodaire.pt/",
-"lat": 40.9,
-"lon": -7.933333333,
-"tipo": "câmara"
-},
-"Santa Comba Dão": {
-"n": "Santa Comba Dão",
-"web": "https://www.cm-santacombadao.pt/",
-"lat": 40.4,
-"lon": -8.133333333,
-"tipo": "câmara"
-},
-"Cinfães": {
-"n": "Cinfães",
-"web": "https://www.cm-cinfaes.pt/",
-"lat": 41.066666666,
-"lon": -8.083333333,
-"tipo": "câmara"
-},
-"Fronteira": {
-"n": "Fronteira",
-"web": "https://www.cm-fronteira.pt/",
-"lat": 39.05,
-"lon": -7.65,
-"tipo": "câmara"
-},
-"Alcobaça": {
-"n": "Alcobaça",
-"web": "https://www.cm-alcobaca.pt/",
-"lat": 39.55,
-"lon": -8.975,
-"tipo": "câmara"
-},
-"Montijo": {
-"n": "Montijo",
-"web": "https://www.mun-montijo.pt/",
-"lat": 38.704888888,
-"lon": -8.975666666,
-"tipo": "câmara"
-},
-"Almeirim": {
-"n": "Almeirim",
-"web": "https://www.cm-almeirim.pt/",
-"lat": 39.216666666,
-"lon": -8.633333333,
-"tipo": "câmara"
-},
-"Estarreja": {
-"n": "Estarreja",
-"web": "https://www.cm-estarreja.pt/",
-"lat": 40.75,
-"lon": -8.566666666,
-"tipo": "câmara"
-},
-"Mealhada": {
-"n": "Mealhada",
-"web": "https://www.cm-mealhada.pt/",
-"lat": 40.383333333,
-"lon": -8.45,
-"tipo": "câmara"
-},
-"Vila do Bispo": {
-"n": "Vila do Bispo",
-"web": "https://www.cm-viladobispo.pt/",
-"lat": 37.0825,
-"lon": -8.911944444,
+"Cascais": {
+"n": "Cascais",
+"web": "https://www.cascais.pt/",
+"lat": 38.696944444,
+"lon": -9.420555555,
 "tipo": "câmara"
 },
 "Alandroal": {
@@ -1714,20 +1196,6 @@
 "lon": -8.672777777,
 "tipo": "câmara"
 },
-"Cantanhede": {
-"n": "Cantanhede",
-"web": "https://www.cm-cantanhede.pt/",
-"lat": 40.34624,
-"lon": -8.59407,
-"tipo": "câmara"
-},
-"Arganil": {
-"n": "Arganil",
-"web": "https://www.cm-arganil.pt/",
-"lat": 40.216666666,
-"lon": -8.05,
-"tipo": "câmara"
-},
 "Abrantes": {
 "n": "Abrantes",
 "web": "https://www.cm-abrantes.pt/",
@@ -1735,32 +1203,515 @@
 "lon": -8.197819444,
 "tipo": "câmara"
 },
-"Ourém": {
-"n": "Ourém",
-"web": "https://www.ourem.pt/",
-"lat": 39.65,
-"lon": -8.583333333,
+"Porto Moniz": {
+"n": "Porto Moniz",
+"web": "https://www.portomoniz.pt/",
+"lat": 32.866666666,
+"lon": -17.166666666,
 "tipo": "câmara"
 },
-"Penalva do Castelo": {
-"n": "Penalva do Castelo",
-"web": "https://www.cm-penalvadocastelo.pt/",
-"lat": 40.666666666,
-"lon": -7.683333333,
+"Elvas": {
+"n": "Elvas",
+"web": "https://www.cm-elvas.pt/",
+"lat": 38.88,
+"lon": -7.162777777,
 "tipo": "câmara"
 },
-"Murça": {
-"n": "Murça",
-"web": "https://www.cm-murca.pt/",
-"lat": 41.4,
+"Sobral de Monte Agraço": {
+"n": "Sobral de Monte Agraço",
+"web": "https://www.cm-sobral-monte-agraco.pt/",
+"lat": 39.01666667,
+"lon": -9.15,
+"tipo": "câmara"
+},
+"Mourão": {
+"n": "Mourão",
+"web": "https://www.cm-mourao.pt/",
+"lat": 38.333333333,
+"lon": -7.366666666,
+"tipo": "câmara"
+},
+"Crato": {
+"n": "Crato",
+"web": "https://www.cm-crato.pt/",
+"lat": 39.283333333,
+"lon": -7.65,
+"tipo": "câmara"
+},
+"Chamusca": {
+"n": "Chamusca",
+"web": "https://www.cm-chamusca.pt/",
+"lat": 39.35,
+"lon": -8.483333333,
+"tipo": "câmara"
+},
+"Pampilhosa da Serra": {
+"n": "Pampilhosa da Serra",
+"web": "https://www.cm-pampilhosadaserra.pt/",
+"lat": 40.05,
+"lon": -7.95,
+"tipo": "câmara"
+},
+"Madalena": {
+"n": "Madalena",
+"web": "https://www.cm-madalena.pt/",
+"lat": 38.53559,
+"lon": -28.52343,
+"tipo": "câmara"
+},
+"Proença-a-Nova": {
+"n": "Proença-a-Nova",
+"web": "https://www.cm-proencanova.pt/",
+"lat": 39.75,
+"lon": -7.916666666,
+"tipo": "câmara"
+},
+"Penacova": {
+"n": "Penacova",
+"web": "http://www.cm-penacova.pt/",
+"lat": 40.27055556,
+"lon": -8.28333333,
+"tipo": "câmara"
+},
+"Gavião": {
+"n": "Gavião",
+"web": "https://www.cm-gaviao.pt/",
+"lat": 39.466666666,
+"lon": -7.933333333,
+"tipo": "câmara"
+},
+"Caldas da Rainha": {
+"n": "Caldas da Rainha",
+"web": "https://www.mcr.pt/",
+"lat": 39.406916666,
+"lon": -9.13625,
+"tipo": "câmara"
+},
+"Óbidos": {
+"n": "Óbidos",
+"web": "https://www.cm-obidos.pt/",
+"lat": 39.361952,
+"lon": -9.157131,
+"tipo": "câmara"
+},
+"Vila de Rei": {
+"n": "Vila de Rei",
+"web": "https://www.cm-viladerei.pt/",
+"lat": 39.683333333,
+"lon": -8.15,
+"tipo": "câmara"
+},
+"Santa Cruz das Flores": {
+"n": "Santa Cruz das Flores",
+"web": "https://www.cmscflores.pt/",
+"lat": 39.45,
+"lon": -31.116666666,
+"tipo": "câmara"
+},
+"Sernancelhe": {
+"n": "Sernancelhe",
+"web": "https://www.cm-sernancelhe.pt/",
+"lat": 40.9,
+"lon": -7.483333333,
+"tipo": "câmara"
+},
+"Angra do Heroísmo": {
+"n": "Angra do Heroísmo",
+"web": "https://angradoheroismo.pt/",
+"lat": 38.655833333,
+"lon": -27.215277777,
+"tipo": "câmara"
+},
+"Póvoa de Varzim": {
+"n": "Póvoa de Varzim",
+"web": "https://www.cm-pvarzim.pt/",
+"lat": 41.39158,
+"lon": -8.75713,
+"tipo": "câmara"
+},
+"Santa Cruz": {
+"n": "Santa Cruz",
+"web": "https://www.cm-santacruz.pt/",
+"lat": 32.67495,
+"lon": -16.83088,
+"tipo": "câmara"
+},
+"Figueiró dos Vinhos": {
+"n": "Figueiró dos Vinhos",
+"web": "https://www.cm-figueirodosvinhos.pt/",
+"lat": 39.9,
+"lon": -8.266666666,
+"tipo": "câmara"
+},
+"Trancoso": {
+"n": "Trancoso",
+"web": "https://www.cm-trancoso.pt/",
+"lat": 40.7833,
+"lon": -7.35,
+"tipo": "câmara"
+},
+"Santana": {
+"n": "Santana",
+"web": "https://www.cm-santana.com/",
+"lat": 32.8,
+"lon": -16.866666666,
+"tipo": "câmara"
+},
+"Calheta": {
+"n": "Calheta",
+"web": "https://www.cmcalheta.pt/",
+"lat": 32.733333333,
+"lon": -17.166666666,
+"tipo": "câmara"
+},
+"Vila Real de Santo António": {
+"n": "Vila Real de Santo António",
+"web": "https://www.cm-vrsa.pt/",
+"lat": 37.2,
+"lon": -7.416666666,
+"tipo": "câmara"
+},
+"Guarda": {
+"n": "Guarda",
+"web": "https://www.mun-guarda.pt/",
+"lat": 40.536388888,
+"lon": -7.268333333,
+"tipo": "câmara"
+},
+"Vale de Cambra": {
+"n": "Vale de Cambra",
+"web": "https://www.cm-valedecambra.pt/",
+"lat": 40.85,
+"lon": -8.4,
+"tipo": "câmara"
+},
+"Castelo de Paiva": {
+"n": "Castelo de Paiva",
+"web": "https://www.cm-castelo-paiva.pt/",
+"lat": 41.033333333,
+"lon": -8.266666666,
+"tipo": "câmara"
+},
+"Vagos": {
+"n": "Vagos",
+"web": "https://www.cm-vagos.pt/",
+"lat": 40.55,
+"lon": -8.666666666,
+"tipo": "câmara"
+},
+"Castelo de Vide": {
+"n": "Castelo de Vide",
+"web": "https://www.cm-castelo-vide.pt/",
+"lat": 39.416666666,
 "lon": -7.45,
 "tipo": "câmara"
 },
-"Ourique": {
-"n": "Ourique",
-"web": "http://www.cm-ourique.pt/",
-"lat": 37.65,
-"lon": -8.225,
+"Alcoutim": {
+"n": "Alcoutim",
+"web": "https://www.cm-alcoutim.pt/",
+"lat": 37.469972222,
+"lon": -7.473111111,
+"tipo": "câmara"
+},
+"Coruche": {
+"n": "Coruche",
+"web": "https://www.cm-coruche.pt/",
+"lat": 38.95,
+"lon": -8.533333333,
+"tipo": "câmara"
+},
+"Marinha Grande": {
+"n": "Marinha Grande",
+"web": "https://www.cm-mgrande.pt/",
+"lat": 39.75,
+"lon": -8.933333333,
+"tipo": "câmara"
+},
+"Ílhavo": {
+"n": "Ílhavo",
+"web": "https://www.cm-ilhavo.pt/",
+"lat": 40.6,
+"lon": -8.666666666,
+"tipo": "câmara"
+},
+"Santa Marta de Penaguião": {
+"n": "Santa Marta de Penaguião",
+"web": "https://www.cm-smpenaguiao.pt/",
+"lat": 41.2,
+"lon": -7.783333333,
+"tipo": "câmara"
+},
+"Ribeira de Pena": {
+"n": "Ribeira de Pena",
+"web": "https://www.cm-rpena.pt",
+"lat": 41.516666666,
+"lon": -7.8,
+"tipo": "câmara"
+},
+"Mesão Frio": {
+"n": "Mesão Frio",
+"web": "https://www.cm-mesaofrio.pt/",
+"lat": 41.166666666,
+"lon": -7.883333333,
+"tipo": "câmara"
+},
+"Castanheira de Pera": {
+"n": "Castanheira de Pera",
+"web": "https://www.cm-castanheiradepera.pt/",
+"lat": 40.0,
+"lon": -8.216666666,
+"tipo": "câmara"
+},
+"Vila Viçosa": {
+"n": "Vila Viçosa",
+"web": "https://www.cm-vilavicosa.pt/",
+"lat": 38.75,
+"lon": -7.433333333,
+"tipo": "câmara"
+},
+"Lousã": {
+"n": "Lousã",
+"web": "https://www.cm-lousa.pt/",
+"lat": 40.112527777,
+"lon": -8.246888888,
+"tipo": "câmara"
+},
+"Mira": {
+"n": "Mira",
+"web": "https://www.cm-mira.pt/",
+"lat": 40.428472222,
+"lon": -8.73625,
+"tipo": "câmara"
+},
+"Município do Corvo": {
+"n": "Município do Corvo",
+"web": "https://www.cm-corvo.pt/",
+"lat": 39.673055555,
+"lon": -31.1125,
+"tipo": "câmara"
+},
+"Olhão": {
+"n": "Olhão",
+"web": "https://www.cm-olhao.pt/",
+"lat": 37.027777777,
+"lon": -7.838888888,
+"tipo": "câmara"
+},
+"Silves": {
+"n": "Silves",
+"web": "https://www.cm-silves.pt/",
+"lat": 37.183333333,
+"lon": -8.433333333,
+"tipo": "câmara"
+},
+"Bragança": {
+"n": "Bragança",
+"web": "https://www.cm-braganca.pt/",
+"lat": 41.8,
+"lon": -6.75,
+"tipo": "câmara"
+},
+"Monforte": {
+"n": "Monforte",
+"web": "https://www.cm-monforte.pt/",
+"lat": 39.05,
+"lon": -7.433333333,
+"tipo": "câmara"
+},
+"Nisa": {
+"n": "Nisa",
+"web": "https://www.cm-nisa.pt/",
+"lat": 39.516666666,
+"lon": -7.65,
+"tipo": "câmara"
+},
+"São Roque do Pico": {
+"n": "São Roque do Pico",
+"web": "https://cm-saoroquedopico.pt/",
+"lat": 38.516666666,
+"lon": -28.316666666,
+"tipo": "câmara"
+},
+"Lajes do Pico": {
+"n": "Lajes do Pico",
+"web": "https://cm-lajesdopico.pt/",
+"lat": 38.4,
+"lon": -28.25,
+"tipo": "câmara"
+},
+"Tavira": {
+"n": "Tavira",
+"web": "https://www.cm-tavira.pt/",
+"lat": 37.13085,
+"lon": -7.6506,
+"tipo": "câmara"
+},
+"Sines": {
+"n": "Sines",
+"web": "https://www.sines.pt/",
+"lat": 37.954722222,
+"lon": -8.864166666,
+"tipo": "câmara"
+},
+"Paredes de Coura": {
+"n": "Paredes de Coura",
+"web": "https://www.paredesdecoura.pt",
+"lat": 41.912683333,
+"lon": -8.562180555,
+"tipo": "câmara"
+},
+"Ponte de Lima": {
+"n": "Ponte de Lima",
+"web": "https://www.cm-pontedelima.pt/",
+"lat": 41.766666666,
+"lon": -8.583333333,
+"tipo": "câmara"
+},
+"Sabrosa": {
+"n": "Sabrosa",
+"web": "https://www.sabrosa.pt/",
+"lat": 41.265101944,
+"lon": -7.575051666,
+"tipo": "câmara"
+},
+"Vila Pouca de Aguiar": {
+"n": "Vila Pouca de Aguiar",
+"web": "https://www.cm-vpaguiar.pt/",
+"lat": 41.483333333,
+"lon": -7.633333333,
+"tipo": "câmara"
+},
+"Sesimbra": {
+"n": "Sesimbra",
+"web": "https://www.sesimbra.pt/",
+"lat": 38.443722222,
+"lon": -9.099638888,
+"tipo": "câmara"
+},
+"Celorico da Beira": {
+"n": "Celorico da Beira",
+"web": "https://www.cm-celoricodabeira.pt/",
+"lat": 40.633333333,
+"lon": -7.4,
+"tipo": "câmara"
+},
+"Vila Nova de Foz Côa": {
+"n": "Vila Nova de Foz Côa",
+"web": "https://www.cm-fozcoa.pt/",
+"lat": 41.083333333,
+"lon": -7.133333333,
+"tipo": "câmara"
+},
+"Montemor-o-Novo": {
+"n": "Montemor-o-Novo",
+"web": "https://www.cm-montemornovo.pt/",
+"lat": 38.65,
+"lon": -8.216666666,
+"tipo": "câmara"
+},
+"Ovar": {
+"n": "Ovar",
+"web": "https://www.cm-ovar.pt/",
+"lat": 40.866666666,
+"lon": -8.633333333,
+"tipo": "câmara"
+},
+"Oliveira do Bairro": {
+"n": "Oliveira do Bairro",
+"web": "https://www.cm-olb.pt",
+"lat": 40.516666666,
+"lon": -8.5,
+"tipo": "câmara"
+},
+"Oliveira de Azeméis": {
+"n": "Oliveira de Azeméis",
+"web": "https://www.cm-oaz.pt/",
+"lat": 40.833333333,
+"lon": -8.483333333,
+"tipo": "câmara"
+},
+"Castelo Branco": {
+"n": "Castelo Branco",
+"web": "https://www.cm-castelobranco.pt/",
+"lat": 39.822777777,
+"lon": -7.493055555,
+"tipo": "câmara"
+},
+"Albufeira": {
+"n": "Albufeira",
+"web": "https://www.cm-albufeira.pt/",
+"lat": 37.0897,
+"lon": -8.24583,
+"tipo": "câmara"
+},
+"Valpaços": {
+"n": "Valpaços",
+"web": "https://www.valpacos.pt/",
+"lat": 41.6,
+"lon": -7.316666666,
+"tipo": "câmara"
+},
+"Peso da Régua": {
+"n": "Peso da Régua",
+"web": "https://www.cm-pesoregua.pt/",
+"lat": 41.163176,
+"lon": -7.789014,
+"tipo": "câmara"
+},
+"Montalegre": {
+"n": "Montalegre",
+"web": "https://www.cm-montalegre.pt/",
+"lat": 41.816666666,
+"lon": -7.783333333,
+"tipo": "câmara"
+},
+"Avis": {
+"n": "Avis",
+"web": "https://www.cm-avis.pt/",
+"lat": 39.05,
+"lon": -7.883333333,
+"tipo": "câmara"
+},
+"Tondela": {
+"n": "Tondela",
+"web": "https://www.cm-tondela.pt/",
+"lat": 40.516666666,
+"lon": -8.083333333,
+"tipo": "câmara"
+},
+"Carregal do Sal": {
+"n": "Carregal do Sal",
+"web": "https://www.cm-carregal.pt/",
+"lat": 40.433333333,
+"lon": -8.0,
+"tipo": "câmara"
+},
+"Torre de Moncorvo": {
+"n": "Torre de Moncorvo",
+"web": "https://www.cm-moncorvo.pt/",
+"lat": 41.17922,
+"lon": -7.0358,
+"tipo": "câmara"
+},
+"Amares": {
+"n": "Amares",
+"web": "https://amares.pt/",
+"lat": 41.633333333,
+"lon": -8.35,
+"tipo": "câmara"
+},
+"Aveiro": {
+"n": "Aveiro",
+"web": "https://www.cm-aveiro.pt/",
+"lat": 40.638888888,
+"lon": -8.655277777,
+"tipo": "câmara"
+},
+"Torres Vedras": {
+"n": "Torres Vedras",
+"web": "https://www.cm-tvedras.pt/",
+"lat": 39.083333333,
+"lon": -9.266666666,
 "tipo": "câmara"
 },
 "Baião": {
@@ -1782,6 +1733,174 @@
 "web": "https://www.cm-belmonte.pt/",
 "lat": 40.366666666,
 "lon": -7.35,
+"tipo": "câmara"
+},
+"Alvaiázere": {
+"n": "Alvaiázere",
+"web": "https://www.cm-alvaiazere.pt",
+"lat": 39.833333333,
+"lon": -8.383333333,
+"tipo": "câmara"
+},
+"Alvito": {
+"n": "Alvito",
+"web": "https://www.cm-alvito.pt/",
+"lat": 38.25,
+"lon": -7.983333333,
+"tipo": "câmara"
+},
+"Amarante": {
+"n": "Amarante",
+"web": "https://www.cm-amarante.pt/",
+"lat": 41.269027777,
+"lon": -8.078361111,
+"tipo": "câmara"
+},
+"Ourém": {
+"n": "Ourém",
+"web": "https://www.ourem.pt/",
+"lat": 39.65,
+"lon": -8.583333333,
+"tipo": "câmara"
+},
+"Penalva do Castelo": {
+"n": "Penalva do Castelo",
+"web": "https://www.cm-penalvadocastelo.pt/",
+"lat": 40.666666666,
+"lon": -7.683333333,
+"tipo": "câmara"
+},
+"Estarreja": {
+"n": "Estarreja",
+"web": "https://www.cm-estarreja.pt/",
+"lat": 40.75,
+"lon": -8.566666666,
+"tipo": "câmara"
+},
+"Mealhada": {
+"n": "Mealhada",
+"web": "https://www.cm-mealhada.pt/",
+"lat": 40.383333333,
+"lon": -8.45,
+"tipo": "câmara"
+},
+"Odivelas": {
+"n": "Odivelas",
+"web": "https://www.cm-odivelas.pt/",
+"lat": 38.8,
+"lon": -9.183333333,
+"tipo": "câmara"
+},
+"Palmela": {
+"n": "Palmela",
+"web": "https://www.cm-palmela.pt/",
+"lat": 38.567489,
+"lon": -8.89908,
+"tipo": "câmara"
+},
+"Viana do Alentejo": {
+"n": "Viana do Alentejo",
+"web": "https://www.cm-vianadoalentejo.pt/",
+"lat": 38.334166666,
+"lon": -8.001361111,
+"tipo": "câmara"
+},
+"Fundão": {
+"n": "Fundão",
+"web": "https://www.cm-fundao.pt/",
+"lat": 40.133333333,
+"lon": -7.5,
+"tipo": "câmara"
+},
+"Portimão": {
+"n": "Portimão",
+"web": "https://www.cm-portimao.pt/",
+"lat": 37.133333333,
+"lon": -8.533333333,
+"tipo": "câmara"
+},
+"Arcos de Valdevez": {
+"n": "Arcos de Valdevez",
+"web": "https://www.cmav.pt/",
+"lat": 41.85,
+"lon": -8.416666666,
+"tipo": "câmara"
+},
+"Ponte da Barca": {
+"n": "Ponte da Barca",
+"web": "https://www.cmpb.pt/",
+"lat": 41.8,
+"lon": -8.416666666,
+"tipo": "câmara"
+},
+"Cantanhede": {
+"n": "Cantanhede",
+"web": "https://www.cm-cantanhede.pt/",
+"lat": 40.34624,
+"lon": -8.59407,
+"tipo": "câmara"
+},
+"Arganil": {
+"n": "Arganil",
+"web": "https://www.cm-arganil.pt/",
+"lat": 40.216666666,
+"lon": -8.05,
+"tipo": "câmara"
+},
+"Vila Real": {
+"n": "Vila Real",
+"web": "https://www.cm-vilareal.pt",
+"lat": 41.295277777,
+"lon": -7.746111111,
+"tipo": "câmara"
+},
+"Chaves": {
+"n": "Chaves",
+"web": "https://www.chaves.pt/",
+"lat": 41.739869444,
+"lon": -7.470680555,
+"tipo": "câmara"
+},
+"Góis": {
+"n": "Góis",
+"web": "https://www.cm-gois.pt/",
+"lat": 40.15,
+"lon": -8.116666666,
+"tipo": "câmara"
+},
+"Monção": {
+"n": "Monção",
+"web": "https://www.cm-moncao.pt/",
+"lat": 42.073333333,
+"lon": -8.48,
+"tipo": "câmara"
+},
+"Vila Nova de Poiares": {
+"n": "Vila Nova de Poiares",
+"web": "https://www.cm-vilanovadepoiares.pt/",
+"lat": 40.216666666,
+"lon": -8.25,
+"tipo": "câmara"
+},
+"Castro Daire": {
+"n": "Castro Daire",
+"web": "https://www.cm-castrodaire.pt/",
+"lat": 40.9,
+"lon": -7.933333333,
+"tipo": "câmara"
+},
+"Santa Comba Dão": {
+"n": "Santa Comba Dão",
+"web": "https://www.cm-santacombadao.pt/",
+"lat": 40.4,
+"lon": -8.133333333,
+"tipo": "câmara"
+},
+"Cinfães": {
+"n": "Cinfães",
+"web": "https://www.cm-cinfaes.pt/",
+"lat": 41.066666666,
+"lon": -8.083333333,
 "tipo": "câmara"
 },
 "Soure": {
@@ -1812,60 +1931,130 @@
 "lon": -7.65,
 "tipo": "câmara"
 },
-"Paredes de Coura": {
-"n": "Paredes de Coura",
-"web": "https://www.paredesdecoura.pt",
-"lat": 41.912683333,
-"lon": -8.562180555,
+"Oliveira de Frades": {
+"n": "Oliveira de Frades",
+"web": "https://www.cm-ofrades.com/",
+"lat": 40.733333333,
+"lon": -8.166666666,
 "tipo": "câmara"
 },
-"Ponte de Lima": {
-"n": "Ponte de Lima",
-"web": "https://www.cm-pontedelima.pt/",
-"lat": 41.766666666,
-"lon": -8.583333333,
+"Penedono": {
+"n": "Penedono",
+"web": "https://www.cm-penedono.pt/",
+"lat": 40.983333333,
+"lon": -7.383333333,
 "tipo": "câmara"
 },
-"Sever do Vouga": {
-"n": "Sever do Vouga",
-"web": "https://www.cm-sever.pt/",
-"lat": 40.716666666,
-"lon": -8.366666666,
-"tipo": "câmara"
-},
-"Barrancos": {
-"n": "Barrancos",
-"web": "https://cm-barrancos.pt/",
-"lat": 38.130733333,
-"lon": -6.976102777,
-"tipo": "câmara"
-},
-"Miranda do Corvo": {
-"n": "Miranda do Corvo",
-"web": "https://www.cm-mirandadocorvo.pt/",
-"lat": 40.1,
-"lon": -8.333333333,
-"tipo": "câmara"
-},
-"Celorico da Beira": {
-"n": "Celorico da Beira",
-"web": "https://www.cm-celoricodabeira.pt/",
-"lat": 40.633333333,
-"lon": -7.4,
-"tipo": "câmara"
-},
-"Vila Nova de Foz Côa": {
-"n": "Vila Nova de Foz Côa",
-"web": "https://www.cm-fozcoa.pt/",
-"lat": 41.083333333,
-"lon": -7.133333333,
-"tipo": "câmara"
-},
-"Montemor-o-Novo": {
-"n": "Montemor-o-Novo",
-"web": "https://www.cm-montemornovo.pt/",
-"lat": 38.65,
+"Mortágua": {
+"n": "Mortágua",
+"web": "https://www.cm-mortagua.pt/",
+"lat": 40.383333333,
 "lon": -8.216666666,
+"tipo": "câmara"
+},
+"Melgaço": {
+"n": "Melgaço",
+"web": "https://www.cm-melgaco.pt/",
+"lat": 42.116666666,
+"lon": -8.266666666,
+"tipo": "câmara"
+},
+"Valença": {
+"n": "Valença",
+"web": "https://www.cm-valenca.pt/",
+"lat": 42.02821,
+"lon": -8.63388,
+"tipo": "câmara"
+},
+"Nazaré": {
+"n": "Nazaré",
+"web": "https://www.cm-nazare.pt/",
+"lat": 39.6,
+"lon": -9.066666666,
+"tipo": "câmara"
+},
+"Borba": {
+"n": "Borba",
+"web": "https://www.cm-borba.pt/",
+"lat": 38.8,
+"lon": -7.45,
+"tipo": "câmara"
+},
+"Boticas": {
+"n": "Boticas",
+"web": "https://www.cm-boticas.pt/",
+"lat": 41.683333333,
+"lon": -7.666666666,
+"tipo": "câmara"
+},
+"Vila do Conde": {
+"n": "Vila do Conde",
+"web": "https://www.cm-viladoconde.pt/",
+"lat": 41.35,
+"lon": -8.75,
+"tipo": "câmara"
+},
+"Figueira da Foz": {
+"n": "Figueira da Foz",
+"web": "https://www.cm-figfoz.pt/",
+"lat": 40.15085,
+"lon": -8.86179,
+"tipo": "câmara"
+},
+"Alter do Chão": {
+"n": "Alter do Chão",
+"web": "https://www.cm-alter-chao.pt/",
+"lat": 39.2,
+"lon": -7.666666666,
+"tipo": "câmara"
+},
+"Moimenta da Beira": {
+"n": "Moimenta da Beira",
+"web": "https://www.cm-moimenta.pt/",
+"lat": 40.981944444,
+"lon": -7.615833333,
+"tipo": "câmara"
+},
+"Resende": {
+"n": "Resende",
+"web": "https://www.cm-resende.pt/",
+"lat": 41.1,
+"lon": -7.95,
+"tipo": "câmara"
+},
+"Bombarral": {
+"n": "Bombarral",
+"web": "https://www.cm-bombarral.pt/",
+"lat": 39.266666666,
+"lon": -9.15,
+"tipo": "câmara"
+},
+"Montijo": {
+"n": "Montijo",
+"web": "https://www.mun-montijo.pt/",
+"lat": 38.704888888,
+"lon": -8.975666666,
+"tipo": "câmara"
+},
+"Almeirim": {
+"n": "Almeirim",
+"web": "https://www.cm-almeirim.pt/",
+"lat": 39.216666666,
+"lon": -8.633333333,
+"tipo": "câmara"
+},
+"Murça": {
+"n": "Murça",
+"web": "https://www.cm-murca.pt/",
+"lat": 41.4,
+"lon": -7.45,
+"tipo": "câmara"
+},
+"Ourique": {
+"n": "Ourique",
+"web": "http://www.cm-ourique.pt/",
+"lat": 37.65,
+"lon": -8.225,
 "tipo": "câmara"
 },
 "Alfândega da Fé": {
@@ -1882,81 +2071,11 @@
 "lon": -8.166666666,
 "tipo": "câmara"
 },
-"Anadia": {
-"n": "Anadia",
-"web": "https://www.cm-anadia.pt/",
-"lat": 40.433333333,
-"lon": -8.433333333,
-"tipo": "câmara"
-},
-"Castelo Branco": {
-"n": "Castelo Branco",
-"web": "https://www.cm-castelobranco.pt/",
-"lat": 39.822777777,
-"lon": -7.493055555,
-"tipo": "câmara"
-},
-"Albufeira": {
-"n": "Albufeira",
-"web": "https://www.cm-albufeira.pt/",
-"lat": 37.0897,
-"lon": -8.24583,
-"tipo": "câmara"
-},
-"Góis": {
-"n": "Góis",
-"web": "https://www.cm-gois.pt/",
-"lat": 40.15,
-"lon": -8.116666666,
-"tipo": "câmara"
-},
-"Monção": {
-"n": "Monção",
-"web": "https://www.cm-moncao.pt/",
-"lat": 42.073333333,
-"lon": -8.48,
-"tipo": "câmara"
-},
-"Vila Nova de Poiares": {
-"n": "Vila Nova de Poiares",
-"web": "https://www.cm-vilanovadepoiares.pt/",
-"lat": 40.216666666,
-"lon": -8.25,
-"tipo": "câmara"
-},
-"Odivelas": {
-"n": "Odivelas",
-"web": "https://www.cm-odivelas.pt/",
-"lat": 38.8,
-"lon": -9.183333333,
-"tipo": "câmara"
-},
-"Palmela": {
-"n": "Palmela",
-"web": "https://www.cm-palmela.pt/",
-"lat": 38.567489,
-"lon": -8.89908,
-"tipo": "câmara"
-},
-"Valpaços": {
-"n": "Valpaços",
-"web": "https://www.valpacos.pt/",
-"lat": 41.6,
-"lon": -7.316666666,
-"tipo": "câmara"
-},
-"Peso da Régua": {
-"n": "Peso da Régua",
-"web": "https://www.cm-pesoregua.pt/",
-"lat": 41.163176,
-"lon": -7.789014,
-"tipo": "câmara"
-},
-"Montalegre": {
-"n": "Montalegre",
-"web": "https://www.cm-montalegre.pt/",
-"lat": 41.816666666,
-"lon": -7.783333333,
+"Salvaterra de Magos": {
+"n": "Salvaterra de Magos",
+"web": "https://www.cm-salvaterrademagos.pt/",
+"lat": 39.016666666,
+"lon": -8.783333333,
 "tipo": "câmara"
 },
 "Vinhais": {
@@ -1980,18 +2099,18 @@
 "lon": -7.183333333,
 "tipo": "câmara"
 },
-"Moimenta da Beira": {
-"n": "Moimenta da Beira",
-"web": "https://www.cm-moimenta.pt/",
-"lat": 40.981944444,
-"lon": -7.615833333,
+"Matosinhos": {
+"n": "Matosinhos",
+"web": "https://www.cm-matosinhos.pt/",
+"lat": 41.186666666,
+"lon": -8.684444444,
 "tipo": "câmara"
 },
-"Resende": {
-"n": "Resende",
-"web": "https://www.cm-resende.pt/",
-"lat": 41.1,
-"lon": -7.95,
+"Cartaxo": {
+"n": "Cartaxo",
+"web": "https://www.cm-cartaxo.pt/",
+"lat": 39.15,
+"lon": -8.783333333,
 "tipo": "câmara"
 },
 "Bombarral": {
@@ -2111,20 +2230,6 @@
 "web": "https://www.cm-amarante.pt/",
 "lat": 41.269027777,
 "lon": -8.078361111,
-"tipo": "câmara"
-},
-"Salvaterra de Magos": {
-"n": "Salvaterra de Magos",
-"web": "https://www.cm-salvaterrademagos.pt/",
-"lat": 39.016666666,
-"lon": -8.783333333,
-"tipo": "câmara"
-},
-"Portimão": {
-"n": "Portimão",
-"web": "https://www.cm-portimao.pt/",
-"lat": 37.133333333,
-"lon": -8.533333333,
 "tipo": "câmara"
 }
 }
