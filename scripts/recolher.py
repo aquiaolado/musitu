@@ -18,7 +18,7 @@ RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DADOS = os.path.join(RAIZ, "data")
 LAGENDA = "https://lagenda.pt"
 WD = "https://query.wikidata.org/sparql"
-UA = "Musitu/1.0 (https://musitu.lagenda.pt; recolha diaria) python-urllib"
+UA = "Musitu/1.0 (https://musitu.pt; recolha diaria) python-urllib"
 CATS_MUSICA = {"musica", "classica", "coros", "jazz", "rock", "hiphop", "fado-mundo", "noite", "experimental", "opera"}
 
 

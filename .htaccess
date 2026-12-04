@@ -2,6 +2,11 @@
 DirectoryIndex index.php index.html
 Options -Indexes
 RewriteEngine On
+# o endereço antigo (subdomínio do Lagenda) passa a levar ao musitu.pt
+RewriteCond %{HTTP_HOST} ^musitu\.lagenda\.pt$ [NC]
+RewriteRule ^(.*)$ https://musitu.pt/$1 [R=301,L]
+RewriteCond %{HTTP_HOST} ^www\.musitu\.pt$ [NC]
+RewriteRule ^(.*)$ https://musitu.pt/$1 [R=301,L]
 RewriteRule ^robots\.txt$ robots.php [L]
 RewriteRule ^sitemap\.xml$ sitemap.php [L]
 RewriteRule ^index\.html$ index.php [L]

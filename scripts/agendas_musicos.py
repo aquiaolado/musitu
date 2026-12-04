@@ -15,7 +15,7 @@ from html.parser import HTMLParser
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DADOS = os.path.join(RAIZ, "data")
-UA = "Mozilla/5.0 (compatible; Musitu/1.0; +https://musitu.lagenda.pt)"
+UA = "Mozilla/5.0 (compatible; Musitu/1.0; +https://musitu.pt)"
 PALAVRAS = re.compile(r"concert|agenda|datas|dates|tour|live|ao-vivo|espet|shows?\b|eventos?|gigs?", re.I)
 MAX_SITES = 1500
 PT_PAIS = {"pt", "portugal", "prt"}
