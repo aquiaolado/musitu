@@ -1,0 +1,21 @@
+name: Diagnóstico
+on:
+  push:
+    branches: ["diag/**"]
+    paths: ["diag/**"]
+permissions:
+  contents: write
+jobs:
+  sondar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install -q playwright && python3 -m playwright install --with-deps chromium > /dev/null
+      - run: bash diag/correr.sh
+        continue-on-error: true
+      - run: |
+          git config user.name diag; git config user.email noreply@github.com
+          git checkout -B "${GITHUB_REF_NAME}-out"; git add -f out; git commit -qm "resultado"; git push -f origin "${GITHUB_REF_NAME}-out"
