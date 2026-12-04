@@ -22,6 +22,7 @@ import agendas_musicos as am  # noqa: E402
 from recolher import MUSICA, NAO_MUSICA, sparql  # noqa: E402
 
 AGENDA = re.compile(r"agenda|eventos?\b|programa(cao|ção)?|espetaculos|cultura", re.I)
+VERSAO = 2  # quando o leitor melhora, sobe-se este número e todas as fontes são relidas
 ORCAMENTO = 30 * 60  # segundos; o que não couber fica para amanhã
 HOJE = date.today().isoformat()
 am.UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36 Musitu/1.0"
@@ -340,7 +341,7 @@ def main():
         cache = {}
     limite = (date.today() + timedelta(days=300)).isoformat()
     sem7 = (date.today() - timedelta(days=7)).isoformat()
-    fila = [k for k in fontes if cache.get(k, {}).get("visto", "") < sem7 or cache.get(k, {}).get("evs")]
+    fila = [k for k in fontes if cache.get(k, {}).get("visto", "") < sem7 or cache.get(k, {}).get("evs") or cache.get(k, {}).get("v") != VERSAO]
     fila.sort(key=lambda k: cache.get(k, {}).get("visto", ""))  # os mais antigos primeiro
     diz(f"Fontes: {len(fontes)} no total ({sum(k.startswith('cm:') for k in fontes)} câmaras), {len(fila)} a ler hoje")
     feitos = com = 0
@@ -354,6 +355,7 @@ def main():
                 estados[estado.split(":")[0] if estado.startswith(("site", "falhou")) else estado if not estado[0].isdigit() else "eventos sem música"] = estados.get(estado.split(":")[0] if estado.startswith(("site", "falhou")) else estado if not estado[0].isdigit() else "eventos sem música", 0) + 1
                 c = cache.setdefault(k, {})
                 c["visto"] = HOJE
+                c["v"] = VERSAO
                 if evs is not None:
                     c["evs"] = evs
                     com += bool(evs)
