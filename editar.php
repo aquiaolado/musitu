@@ -30,5 +30,13 @@ $contrato = array_filter(['email' => filter_var(trim($k['email'] ?? ''), FILTER_
 $prop = ['id' => bin2hex(random_bytes(6)), 'quando' => date('c'), 'artista' => $artista, 'nome' => limpa($d['nome'] ?? '', 120), 'contrato' => $contrato,
          'email' => $email, 'quem' => limpa($d['quem'] ?? '', 120), 'bio' => limpa($d['bio'] ?? '', 1200), 'lig' => $lig,
          'concertos' => $conc, 'nota' => limpa($d['nota'] ?? '', 600)];
+// quem já teve uma alteração aprovada para este músico e entrou pelo link do email: entra logo
+$quem = sessao_musico();
+if ($quem && confia($artista, $quem)) {
+  $prop['email'] = $quem;
+  aplicar_proposta($prop);
+  $hist = ler_json("$p/historico.json", []); $hist[] = $prop + ['decisao' => 'automática']; gravar_json("$p/historico.json", $hist);
+  echo '{"ok":true,"aplicado":true}'; exit;
+}
 gravar_json("$p/pendentes/{$prop['id']}.json", $prop);
 echo '{"ok":true}';

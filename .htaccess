@@ -1,8 +1,15 @@
-# Endereços curtos: musitu.lagenda.pt/nome-do-musico abre a página do músico
-DirectoryIndex index.html
+# Musitu: endereços curtos e páginas legíveis pelos motores de busca
+DirectoryIndex index.php index.html
 Options -Indexes
 RewriteEngine On
+RewriteRule ^robots\.txt$ robots.php [L]
+RewriteRule ^sitemap\.xml$ sitemap.php [L]
+RewriteRule ^index\.html$ index.php [L]
+RewriteRule ^terra/([a-z0-9-]+)/?$ pagina.php?t=$1 [L,QSA]
 RewriteRule ^([a-z0-9-]+)/$ /$1 [R=301,L]
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME} !-d
-RewriteRule ^([a-z0-9-]+)$ index.html [L]
+RewriteRule ^([a-z0-9-]+)$ pagina.php?a=$1 [L,QSA]
+<FilesMatch "^(casca|comum)\.php$">
+  Require all denied
+</FilesMatch>

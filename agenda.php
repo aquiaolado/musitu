@@ -11,32 +11,8 @@ $art = (ler_json("$dados/artistas.json", ['artistas' => []])['artistas'] ?? [])[
 if (!$art) { http_response_code(404); exit('Músico não encontrado'); }
 $hoje = date('Y-m-d');
 $nome = $art['n'];
-$varias = strpos(trim($nome), ' ') !== false && mb_strlen($nome) >= 6; // uma só palavra: só se o título começar pelo nome
-$re = mb_strlen(trim($nome)) >= 5 ? '~' . ($varias ? '(?<![\p{L}\d])' : '^') . preg_quote(mb_strtolower(trim($nome)), '~') . ($varias ? '(?![\p{L}\d])~u' : '\s*([-–—:|,(/+&]|e\s|$)~u') : null;
-$lista = [];
-foreach (['concertos.json', 'concertos_musicos.json', 'concertos_fontes.json'] as $fx) {
-  $d = ler_json("$dados/$fx", []);
-  $salas = $d['salas'] ?? [];
-  foreach ($d['concertos'] ?? [] as $c) {
-    $meu = in_array($a, $c['a'] ?? [], true) || ($re && preg_match($re, mb_strtolower($c['n'])));
-    if (!$meu) continue;
-    $s = $salas[$c['l']] ?? [];
-    foreach ($c['d'] as $dia) {
-      if ($dia < $hoje) continue;
-      $k = $dia . '|' . mb_strtolower(mb_substr(($s['n'] ?? '') ?: $c['n'], 0, 20));
-      $lista[$k] = ['d' => $dia, 'h' => $c['h'] ?? '', 'n' => $c['n'], 'sala' => $s['n'] ?? '', 'cidade' => $s['c'] ?? '',
-                    'g' => !empty($c['g']), 'p' => $c['p'] ?? '', 'u' => $c['u'] ?? (($c['pg'] ?? '') ? "https://lagenda.pt/e/{$c['pg']}.html" : '')];
-    }
-  }
-}
-$ap = ler_json(pasta_privada() . '/aprovadas.json', [])[$a] ?? [];
-foreach ($ap['concertos'] ?? [] as $c) {
-  if ($c['d'] < $hoje) continue;
-  $lista[$c['d'] . '|' . mb_strtolower(mb_substr($c['sala'], 0, 20))] = ['d' => $c['d'], 'h' => $c['h'], 'n' => $nome, 'sala' => $c['sala'], 'cidade' => $c['cidade'], 'g' => !empty($c['g']), 'p' => $c['p'], 'u' => $c['u']];
-}
-ksort($lista);
-$lista = array_values($lista);
-$ficha = "https://musitu.lagenda.pt/$a";
+$lista = concertos_do_musico($a, $art);
+$ficha = site_base() . "/$a";
 $M = ['', 'jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
 $W = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
 

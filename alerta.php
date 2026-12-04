@@ -6,7 +6,7 @@
 require __DIR__ . '/comum.php';
 $p = pasta_privada();
 $f = "$p/alertas.json";
-const SITE = 'https://musitu.lagenda.pt';
+define('SITE', site_base());
 function pagina($titulo, $texto) {
   header('Content-Type: text/html; charset=utf-8');
   echo '<!doctype html><html lang="pt-PT"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Musitu</title>'

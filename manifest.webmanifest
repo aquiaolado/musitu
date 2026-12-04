@@ -1,0 +1,16 @@
+{
+  "name": "Musitu · tu e os teus músicos",
+  "short_name": "Musitu",
+  "description": "Os concertos de todos os músicos portugueses, perto de ti.",
+  "lang": "pt-PT",
+  "start_url": "/#inicio",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#111111",
+  "icons": [
+    {"src": "/icone-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "/icone-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "/icone-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

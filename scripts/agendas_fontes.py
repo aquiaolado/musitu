@@ -22,7 +22,7 @@ import agendas_musicos as am  # noqa: E402
 from recolher import MUSICA, NAO_MUSICA, sparql  # noqa: E402
 
 AGENDA = re.compile(r"agenda|eventos?\b|programa(cao|ção)?|espetaculos|cultura", re.I)
-VERSAO = 3  # quando o leitor melhora, sobe-se este número e todas as fontes são relidas
+VERSAO = 4  # quando o leitor melhora, sobe-se este número e todas as fontes são relidas
 ORCAMENTO = 30 * 60  # segundos; o que não couber fica para amanhã
 HOJE = date.today().isoformat()
 am.UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36 Musitu/1.0"
@@ -179,6 +179,9 @@ def agenda_texto(h, base, terra):
     return [e for e in out if not ((e["name"], e["startDate"]) in vistos or vistos.add((e["name"], e["startDate"])))]
 
 
+NAO_E = re.compile(r"\b(ioga|yoga|pilates|zumba|torneio|corta-mato|caminhada|percurso pedestre|workshop|exposicao|feira|mercado|filme|conferencia|palestra|seminario|apresentacao (do|de) livro|hora do conto|futebol|futsal|basquet|desporto|xadrez|visita guiada|rastreio|formacao|missa|eucaristia)\b")
+
+
 def e_musica(e):
     t = " ".join(str(x) for x in (e.get("name"), e.get("description", "")[:300], e.get("genre", ""), e.get("keywords", "")))
     tipo = str(e.get("@type", ""))
@@ -290,6 +293,8 @@ def _ler(chave, fonte, cidades, limite):
     if not brutos:
         return chave, [], "sem agenda legível" if not cands else "agenda sem dados estruturados"
     for e in brutos:
+        if NAO_E.search(norm(str(e.get("name", "")))) and "MusicEvent" not in str(e.get("@type", "")):
+            continue
         if not fonte.get("musica") and not e_musica(e):
             continue
         x = evento(preparar(e, fonte), cidades, HOJE, limite)

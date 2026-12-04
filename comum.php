@@ -1,6 +1,11 @@
 <?php
 // Funções comuns do Musitu. Os dados das edições ficam fora da pasta pública do site.
 function pasta_privada() {
+  // O musitu.pt e o musitu.lagenda.pt partilham os mesmos dados privados (aprovações, seguidores, avisos):
+  // se já existir a pasta do subdomínio (domains/lagenda.pt/musitu_privado), usa-se essa.
+  static $p = null; if ($p) return $p;
+  foreach ([dirname(__DIR__, 2) . '/musitu_privado', dirname(__DIR__, 2) . '/lagenda.pt/musitu_privado', dirname(__DIR__, 3) . '/lagenda.pt/musitu_privado'] as $c)
+    if (is_dir($c)) { $p = $c; return $p; }
   $p = dirname(__DIR__, 2) . '/musitu_privado';
   if (!is_dir($p)) { @mkdir($p, 0700, true); @mkdir("$p/pendentes", 0700, true); }
   if (!is_dir("$p/pendentes")) @mkdir("$p/pendentes", 0700, true);
@@ -41,9 +46,9 @@ function avisos_do_dia() {
     foreach ($al as $em => &$x) {
       if (empty($x['ok']) || ($x['ult'] ?? '') === $hoje) continue;
       $txt = '';
-      foreach ($x['a'] as $a) if (isset($novos[$a])) $txt .= "\n" . $art[$a]['n'] . "\n  " . implode("\n  ", array_slice($novos[$a], 0, 10)) . "\n  https://musitu.lagenda.pt/$a\n";
+      foreach ($x['a'] as $a) if (isset($novos[$a])) $txt .= "\n" . $art[$a]['n'] . "\n  " . implode("\n  ", array_slice($novos[$a], 0, 10)) . "\n  " . site_base() . "/$a\n";
       if (!$txt) continue;
-      $sair = "https://musitu.lagenda.pt/alerta.php?sair={$x['t']}";
+      $sair = site_base() . "/alerta.php?sair={$x['t']}";
       if (enviar_email($em, 'Concertos novos dos teus músicos', "Olá,\n\nHá concertos novos dos músicos que segues:\n$txt\nConfirma sempre a hora e os bilhetes na página da sala.\n\nPara deixares de receber estes avisos: $sair\n\nMusitu · tu e os teus músicos", "\r\nList-Unsubscribe: <$sair>")) { $x['ult'] = $hoje; $n++; }
     }
     unset($x); gravar_json($f, $al); flock($fl, LOCK_UN);
@@ -51,3 +56,65 @@ function avisos_do_dia() {
   }
   file_put_contents("$p/avisos.log", $log . "\n", FILE_APPEND);
 }
+
+// O endereço público é musitu.pt; o subdomínio do Lagenda continua escondido dos motores de busca.
+function e_publico() { return (bool)preg_match('~(^|\.)musitu\.pt$~', strtolower($_SERVER['HTTP_HOST'] ?? '')); }
+function site_base() { $h = strtolower($_SERVER['HTTP_HOST'] ?? ''); return preg_match('~(^|\.)(musitu\.pt|lagenda\.pt)$~', $h) ? "https://$h" : 'https://musitu.pt'; }
+
+// Próximos concertos de um músico, juntando todas as fontes e os acrescentados por ele.
+function concertos_do_musico($a, $art) {
+  $dados = __DIR__ . '/data';
+  $hoje = date('Y-m-d');
+  $nome = $art['n'];
+  $varias = strpos(trim($nome), ' ') !== false && mb_strlen($nome) >= 6; // uma só palavra: só se o título começar pelo nome
+  $re = mb_strlen(trim($nome)) >= 5 ? '~' . ($varias ? '(?<![\p{L}\d])' : '^') . preg_quote(mb_strtolower(trim($nome)), '~') . ($varias ? '(?![\p{L}\d])~u' : '\s*([-–—:|,(/+&]|e\s|$)~u') : null;
+  $lista = [];
+  foreach (['concertos.json', 'concertos_musicos.json', 'concertos_fontes.json'] as $fx) {
+    $d = ler_json("$dados/$fx", []);
+    $salas = $d['salas'] ?? [];
+    foreach ($d['concertos'] ?? [] as $c) {
+      $meu = in_array($a, $c['a'] ?? [], true) || ($re && preg_match($re, mb_strtolower($c['n'])));
+      if (!$meu) continue;
+      $s = $salas[$c['l']] ?? [];
+      foreach ($c['d'] as $dia) {
+        if ($dia < $hoje) continue;
+        $k = $dia . '|' . mb_strtolower(mb_substr(($s['n'] ?? '') ?: $c['n'], 0, 20));
+        $lista[$k] = ['d' => $dia, 'h' => $c['h'] ?? '', 'n' => $c['n'], 'sala' => $s['n'] ?? '', 'cidade' => $s['c'] ?? '',
+                      'g' => !empty($c['g']), 'p' => $c['p'] ?? '', 'u' => $c['u'] ?? (($c['pg'] ?? '') ? "https://lagenda.pt/e/{$c['pg']}.html" : '')];
+      }
+    }
+  }
+  $ap = ler_json(pasta_privada() . '/aprovadas.json', [])[$a] ?? [];
+  foreach ($ap['concertos'] ?? [] as $c) {
+    if ($c['d'] < $hoje) continue;
+    $lista[$c['d'] . '|' . mb_strtolower(mb_substr($c['sala'], 0, 20))] = ['d' => $c['d'], 'h' => $c['h'], 'n' => $nome, 'sala' => $c['sala'], 'cidade' => $c['cidade'], 'g' => !empty($c['g']), 'p' => $c['p'], 'u' => $c['u']];
+  }
+  ksort($lista);
+  $lista = array_values($lista);
+  return $lista;
+}
+
+// Junta uma proposta aprovada à página do músico e passa a confiar no email de quem a fez,
+// para as alterações seguintes dessa pessoa entrarem logo (depois de entrar pelo link enviado por email).
+function aplicar_proposta($pr) {
+  $p = pasta_privada();
+  $ap = ler_json("$p/aprovadas.json", []); $a = $ap[$pr['artista']] ?? ['lig' => [], 'concertos' => []];
+  if (($pr['bio'] ?? '') !== '') $a['bio'] = $pr['bio'];
+  $a['lig'] = array_merge($a['lig'] ?? [], $pr['lig'] ?? []);
+  if (!empty($pr['contrato'])) $a['contrato'] = array_merge($a['contrato'] ?? [], $pr['contrato']);
+  $a['concertos'] = array_values(array_filter(array_merge($a['concertos'] ?? [], $pr['concertos'] ?? []), fn($c) => $c['d'] >= date('Y-m-d')));
+  $a['editado'] = date('Y-m-d'); $ap[$pr['artista']] = $a; gravar_json("$p/aprovadas.json", $ap);
+  if (!empty($pr['email'])) {
+    $cf = ler_json("$p/confiaveis.json", []);
+    $cf[$pr['artista']] = array_values(array_unique(array_merge($cf[$pr['artista']] ?? [], [strtolower($pr['email'])])));
+    gravar_json("$p/confiaveis.json", $cf);
+  }
+}
+// Quem entrou pelo link do email: devolve o email, ou '' se não há sessão válida.
+function sessao_musico() {
+  $t = preg_replace('~[^a-f0-9]~', '', $_COOKIE['musitu_m'] ?? '');
+  if (strlen($t) !== 48) return '';
+  $s = ler_json(pasta_privada() . '/sessoes.json', [])[$t] ?? null;
+  return ($s && $s['exp'] > time()) ? $s['email'] : '';
+}
+function confia($artista, $email) { return $email && in_array(strtolower($email), ler_json(pasta_privada() . '/confiaveis.json', [])[$artista] ?? [], true); }

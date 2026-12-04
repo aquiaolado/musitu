@@ -12,12 +12,7 @@ if (!empty($_SESSION['ok']) && isset($_POST['acao'], $_POST['id'])) {
   if (is_file($f)) {
     $pr = ler_json($f, []);
     if ($_POST['acao'] === 'aprovar') {
-      $ap = ler_json("$p/aprovadas.json", []); $a = $ap[$pr['artista']] ?? ['lig' => [], 'concertos' => []];
-      if ($pr['bio'] !== '') $a['bio'] = $pr['bio'];
-      $a['lig'] = array_merge($a['lig'] ?? [], $pr['lig']);
-      if (!empty($pr['contrato'])) $a['contrato'] = array_merge($a['contrato'] ?? [], $pr['contrato']);
-      $a['concertos'] = array_values(array_filter(array_merge($a['concertos'] ?? [], $pr['concertos']), fn($c) => $c['d'] >= date('Y-m-d')));
-      $a['editado'] = date('Y-m-d'); $ap[$pr['artista']] = $a; gravar_json("$p/aprovadas.json", $ap);
+      aplicar_proposta($pr);
       $hist = ler_json("$p/historico.json", []); $hist[] = $pr + ['decisao' => 'aprovada']; gravar_json("$p/historico.json", $hist);
     } else { $hist = ler_json("$p/historico.json", []); $hist[] = $pr + ['decisao' => 'rejeitada']; gravar_json("$p/historico.json", $hist); }
     unlink($f);

@@ -9,6 +9,7 @@
 <link rel="icon" href="favicon.svg?v=2" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
 <meta property="og:title" content="Musitu · tu e os teus músicos">
 <meta property="og:description" content="Os concertos de todos os músicos portugueses, perto de ti.">
 <meta property="og:image" content="https://musitu.lagenda.pt/og.png">
@@ -16,7 +17,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Archivo+Narrow:wght@500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css">
-<link rel="stylesheet" href="assets/app.css?v=30">
+<link rel="stylesheet" href="assets/app.css?v=34">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -81,6 +82,7 @@
   </section>
   <section id="v-seguidos" class="vista" hidden></section>
   <section id="v-contratar" class="vista" hidden></section>
+  <section id="v-terra" class="vista" hidden></section>
   <section id="v-artista" class="vista" hidden></section>
   <section id="v-sala" class="vista" hidden></section>
 </main>
@@ -98,12 +100,12 @@
 
 <footer class="pe">
   <p><b>Musitu</b> · tu e os teus músicos. Os concertos de todo o país e as páginas de todos os músicos portugueses, atualizados todas as manhãs. Confirma sempre a hora e os bilhetes na página da sala.</p>
-  <p><a href="#contratar">Contratar músicos</a> · <a href="#artistas">Todos os músicos</a></p>
+  <p><a href="#contratar">Contratar músicos</a> · <a href="#terras">Música por concelho</a> · <a href="#artistas">Todos os músicos</a></p>
   <p id="gerado"></p>
 </footer>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
-<script src="assets/app.js?v=33"></script>
+<script src="assets/app.js?v=34"></script>
 </body>
 </html>

@@ -165,11 +165,15 @@ def ligacoes_wikidata(qids):
         lote = qids[i:i + 150]
         sel = " ".join(f"(SAMPLE(?{k}) AS ?{k}_)" for k in WDQ)
         opt = " ".join(f"OPTIONAL{{?a wdt:{p} ?{k}}}" for k, p in WDQ.items())
+        # também: título na Wikipédia em português (para a biografia) e concelho de nascimento ou de formação (página da terra)
+        sel += " (SAMPLE(?wp) AS ?wp_) (SAMPLE(?terra) AS ?terra_)"
+        opt += (" OPTIONAL{?pw schema:about ?a; schema:isPartOf <https://pt.wikipedia.org/>; schema:name ?wp}"
+                " OPTIONAL{?a wdt:P740|wdt:P19 ?lug . ?lug wdt:P131* ?mun . ?mun wdt:P31 wd:Q13217644; rdfs:label ?terra FILTER(LANG(?terra)='pt')}")
         q = f"SELECT ?a {sel} WHERE {{ VALUES ?a {{{' '.join('wd:' + x for x in lote)}}} {opt} }} GROUP BY ?a"
         try:
             for b in sparql(q):
                 qid = b["a"]["value"].rsplit("/", 1)[1]
-                out[qid] = {k: b[k + "_"]["value"] for k in WDQ if k + "_" in b}
+                out[qid] = {k: b[k + "_"]["value"] for k in (*WDQ, "wp", "terra") if k + "_" in b}
                 if "img" in out[qid]:  # só o nome do ficheiro na Wikimedia Commons
                     out[qid]["img"] = out[qid]["img"].rsplit("/", 1)[1]
         except Exception as e:
@@ -345,7 +349,7 @@ def main():
     if not lig:  # sem Wikidata: aproveita as ligações da recolha anterior
         for s, v in antigos.items():
             if s in artistas:
-                for k in (*LIG, "img"):
+                for k in (*LIG, "img", "wp", "terra"):
                     if v.get(k) and not artistas[s].get(k):
                         artistas[s][k] = v[k]
     for v in artistas.values():
@@ -397,6 +401,20 @@ def main():
     gravar("_vistos.json", {k: v for k, v in vistos.items() if k in atuais})
     gravar("concertos.json", {"gerado": hoje, "cats": cats, "dists": dists, "salas": salas, "concertos": conc})
     gravar("artistas.json", {"gerado": hoje, "artistas": artistas})
+    # páginas das terras: os músicos de cada concelho (nascimento ou formação, segundo a Wikidata)
+    mun = ler_json("_municipios.json", {})
+    terras = {}
+    for k, v in sorted(artistas.items(), key=lambda x: x[1]["n"]):
+        if v.get("terra"):
+            t = slug(v["terra"])
+            x = terras.setdefault(t, {"n": v["terra"], "m": []})
+            x["m"].append(k)
+    for t, x in terras.items():
+        m = mun.get(x["n"])
+        if m:
+            x["lat"], x["lon"] = round(m["lat"], 4), round(m["lon"], 4)
+    gravar("terras.json", terras)
+    diz(f"  Terras: {len(terras)} concelhos com músicos de lá ({sum(len(x['m']) for x in terras.values())} músicos)")
     n_lig = sum(1 for v in artistas.values() if any(v.get(k) for k in LIG))
     diz(f"Pronto: {len(conc)} concertos, {len(salas)} salas, {len(artistas)} artistas ({n_lig} com ligações).")
 

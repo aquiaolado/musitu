@@ -45,7 +45,20 @@ function distLocal() {
   const L = st.local; if (!L) return ""; if (L.dist) return L.dist;
   let m = null, md = 1e9; for (const s of Object.values(S)) if (s.lat && s.dist) { const d = hv([L.lat, L.lon], [s.lat, s.lon]); if (d < md) { md = d; m = s.dist; } } return m || "";
 }
-let ED = {}, ARQ = null, PORMB = {};
+let ED = {}, ARQ = null, PORMB = {}, EU = {email: "", artistas: []};
+fetch("entrar.php?quem", {cache: "no-store"}).then(r => r.json()).then(r => { EU = r; if (EU.email && location.hash.startsWith("#a-")) rota(); }).catch(() => {});
+function entrar(a) {
+  const d = document.createElement("dialog");
+  d.innerHTML = `<form method="dialog"><h2>Entrar</h2><p class="meta">Escreve o email que usaste quando atualizaste a página de ${esc(A[a].n)}. Enviamos-te um link para entrares, sem palavra-passe.</p>
+  <label>Email<input name="email" type="email" required autocomplete="email"></label><input name="website" class="armadilha" tabindex="-1" autocomplete="off">
+  <div class="acoes"><button class="btn pri" value="ok">Enviar link</button><button class="btn" value="x" formnovalidate>Cancelar</button></div></form>`;
+  document.body.append(d); d.showModal(); d.addEventListener("close", () => d.remove());
+  d.querySelector("form").addEventListener("submit", ev => {
+    if (ev.submitter?.value !== "ok") return; ev.preventDefault(); const f = new FormData(ev.target);
+    fetch("entrar.php", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({email: f.get("email"), artista: a, website: f.get("website")})}).then(r => r.json())
+      .then(() => { ev.target.innerHTML = `<h2>Vê o teu email</h2><p>Se esse email já estiver associado a ${esc(A[a].n)}, recebes um link para entrar dentro de minutos (vê também no spam). Se for a primeira vez, usa «Editar esta página»: depois da primeira aprovação já podes entrar.</p><div class="acoes"><button class="btn pri" value="x">Fechar</button></div>`; });
+  });
+}
 const copiar = (t, msg) => navigator.clipboard?.writeText(t).then(() => aviso(msg || "Copiado"), () => prompt("Copia:", t));
 const guardaFiltros = () => guarda("filtros", {quando: st.quando, gratis: st.gratis, estilo: st.estilo, local: st.local});
 
@@ -252,7 +265,8 @@ function ficha(a) {
   $("v-artista").innerHTML = `<div class="ficha"><a class="volta" href="#artistas">← Músicos</a>
   <div class="capa"><div><div class="ft">${retrato(a)}</div>${v.img ? `<div class="credito">Fotografia: <a href="https://commons.wikimedia.org/wiki/File:${esc(v.img)}" target="_blank" rel="noopener">Wikimedia Commons</a></div>` : ""}</div>
   <div><h1>${esc(v.n)}</h1>${v.fim ? `<p class="meta">Já não está em atividade. Fica aqui pela história e pela música que deixou.</p>` : p.length ? `<p class="meta">${p.length} ${p.length === 1 ? "concerto marcado" : "concertos marcados"}</p>` : ""}</div></div>
-  ${v.bio ? `<p class="bio">${esc(v.bio)}</p>` : ""}
+  ${v.bio ? `<p class="bio">${esc(v.bio)}</p>` : `<div id="wbio"></div>`}
+  ${v.terra ? `<p class="meta">De <a href="#t-${esc(slugT(v.terra))}">${esc(v.terra)}</a></p>` : ""}
   ${ED[a]?.editado ? `<p class="selo">✓ Página atualizada pelo próprio projeto · ${pd(ED[a].editado).getDate()} ${M[pd(ED[a].editado).getMonth()]} ${pd(ED[a].editado).getFullYear()}</p>` : ""}
   <div class="botoes"><button class="btn ${on ? "on" : "pri"}" data-seg="${esc(a)}"><svg><use href="#i-cor"/></svg>${on ? "A seguir" : "Seguir"}</button>
   ${v.fim ? "" : `<button class="btn" data-acao="email-${esc(a)}"><svg><use href="#i-sino"/></svg>Avisa-me por email</button>`}
@@ -268,9 +282,15 @@ function ficha(a) {
     <div class="leva-g"><div><b>No telemóvel</b><p>Subscreve e os concertos novos aparecem sozinhos no teu calendário.</p><a class="btn" href="webcal://${location.host}/agenda.php?a=${esc(a)}&f=ics">Subscrever calendário</a></div>
     <div><b>No site da banda</b><p>Cola este código no teu site: a agenda fica sempre atualizada, sem fazeres nada.</p><button class="btn" data-acao="widget-${esc(a)}">Copiar código</button> <a class="ic" href="agenda.php?a=${esc(a)}&f=html" target="_blank" rel="noopener">Ver</a></div>
     <div><b>Endereço curto</b><p>Para a biografia do Instagram ou um cartaz.</p><button class="btn" data-acao="curto-${esc(a)}">${esc(location.host)}/${esc(a)}</button></div></div></section>
-  <section class="leva"><h2>És deste projeto?</h2><p class="meta">Atualiza a descrição, as ligações e o contacto para contratação, ou acrescenta um concerto. Tudo é visto pela equipa antes de aparecer.</p>
+  <section class="leva"><h2>És deste projeto?</h2>${EU.artistas.includes(a) ? `<p class="selo">Estás a gerir esta página (${esc(EU.email)}). As alterações entram logo. <a href="entrar.php?sair">Sair</a></p>` : `<p class="meta">Atualiza a descrição, as ligações e o contacto para contratação, ou acrescenta um concerto. A primeira vez é vista pela equipa; depois podes <a href="#" data-acao="entrar-${esc(a)}">entrar com o teu email</a> e as alterações entram logo.</p>`}
     <div class="botoes"><button class="btn pri" data-acao="data-${esc(a)}">Acrescentar um concerto</button><button class="btn" id="bedit">Editar esta página</button><button class="btn" onclick="print()">Dossier de imprensa (imprimir ou PDF)</button></div></section>`}</div>`;
-  fetch("seguir.php?a=" + encodeURIComponent(a)).then(r => r.json()).then(r => { if (r.n && $("segs")) $("segs").textContent = `${r.n} ${r.n === 1 ? "pessoa segue" : "pessoas seguem"}${r.zonas.length ? " · sobretudo em " + r.zonas.slice(0, 3).map(z => z[0]).join(", ") : ""}`; }).catch(() => {});
+  Promise.all([fetch("seguir.php?a=" + encodeURIComponent(a)).then(r => r.json()).catch(() => ({})), fetch("vistas.php?a=" + encodeURIComponent(a)).then(r => r.json()).catch(() => ({}))]).then(([r, w]) => {
+    const t = [r.n ? `${r.n} ${r.n === 1 ? "pessoa segue" : "pessoas seguem"}${r.zonas?.length ? " · sobretudo em " + r.zonas.slice(0, 3).map(z => z[0]).join(", ") : ""}` : "", w.mes > 1 ? `${w.mes} visitas este mês` : ""].filter(Boolean).join(" · ");
+    if (t && $("segs")) $("segs").textContent = t; });
+  if (!ficha.contou?.[a]) { (ficha.contou ||= {})[a] = 1; fetch("vistas.php", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({a})}).catch(() => {}); }
+  if (!v.bio && v.wp) fetch("https://pt.wikipedia.org/api/rest_v1/page/summary/" + encodeURIComponent(v.wp.replace(/ /g, "_"))).then(r => r.ok ? r.json() : null).then(w => {
+    if (!w?.extract || !$("wbio") || location.hash !== "#a-" + a) return;
+    $("wbio").innerHTML = `<p class="bio">${esc(w.extract.length > 700 ? w.extract.slice(0, 680).replace(/\s\S*$/, "") + "…" : w.extract)}</p><p class="credito">Texto da <a href="${esc(w.content_urls?.desktop?.page || "https://pt.wikipedia.org/wiki/" + encodeURIComponent(v.wp))}" target="_blank" rel="noopener">Wikipédia</a> (CC BY-SA). O próprio projeto pode substituí-lo na página.</p>`; }).catch(() => {});
   arquivo(a); discos(a);
   if ($("bedit")) $("bedit").onclick = () => editar(a);
 }
@@ -321,10 +341,38 @@ function editar(a) {
     const corpo = {artista: a, nome: v.n, contrato, quem: f.get("quem"), email: f.get("email"), bio: (f.get("bio") || "") === (v.bio || "") ? "" : f.get("bio"), lig, concertos, nota: f.get("nota"), website: f.get("website")};
     $("ed-msg").textContent = "A enviar…";
     fetch("editar.php", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(corpo)}).then(r => r.json())
-      .then(r => { if (r.ok) ev.target.innerHTML = `<h2>Obrigado!</h2><p>Recebemos as alterações para ${esc(v.n)}. Aparecem no site depois de vistas pela equipa.</p><div class="acoes"><button class="btn pri" value="cancelar">Fechar</button></div>`; else $("ed-msg").textContent = r.erro || "Não foi possível enviar."; })
+      .then(r => { if (r.ok && r.aplicado) { aviso("Feito: a página já está atualizada"); setTimeout(() => location.reload(), 900); return; } if (r.ok) ev.target.innerHTML = `<h2>Obrigado!</h2><p>Recebemos as alterações para ${esc(v.n)}. Aparecem no site depois de vistas pela equipa. Depois da primeira aprovação, podes entrar com o teu email e as alterações seguintes entram logo.</p><div class="acoes"><button class="btn pri" value="cancelar">Fechar</button></div>`; else $("ed-msg").textContent = r.erro || "Não foi possível enviar."; })
       .catch(() => { $("ed-msg").textContent = "Não foi possível enviar. Tenta outra vez."; });
   });
   d.addEventListener("close", () => d.remove());
+}
+
+/* ---------- música por terra (concelho) ---------- */
+const slugT = t => norm(t).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+let TER = null;
+const carregaTer = () => TER ? Promise.resolve(TER) : fetch("data/terras.json", {cache: "no-cache"}).then(r => r.ok ? r.json() : {}).catch(() => ({})).then(x => (TER = x));
+function terra(t) {
+  $("v-terra").innerHTML = `<div class="vazio">A carregar…</div>`;
+  carregaTer().then(T => {
+    if (t === "") return terras(T);
+    const x = T[t]; if (!x) { $("v-terra").innerHTML = `<div class="vazio">Ainda não temos músicos registados deste concelho. <a href="#terras">Ver todos os concelhos</a></div>`; return; }
+    const mus = (x.m || []).filter(a => A[a]), ativos = mus.filter(a => !A[a].fim), hist = mus.filter(a => A[a].fim);
+    const nt = norm(x.n), h = somar(0), lim = somar(90);
+    const conc = unicos(C.flatMap(c => { const s = S[c.l]; if (!s || norm(s.c || "") !== nt) return []; return c.d.filter(d => d >= h && d <= lim).map(d => ({c, s, d, dist: null})); }).sort((p, q) => p.d.localeCompare(q.d)));
+    const daqui = unicos(mus.flatMap(a => proximas(a))).slice(0, 12);
+    $("v-terra").innerHTML = `<div class="ficha" style="max-width:1100px"><a class="volta" href="#terras">← Todos os concelhos</a>
+    <div class="cab"><div><h1>Música em ${esc(x.n)}</h1><p class="meta">${mus.length} ${mus.length === 1 ? "músico ou banda" : "músicos e bandas"} de ${esc(x.n)}${conc.length ? ` · ${conc.length} ${conc.length === 1 ? "concerto" : "concertos"} no concelho nos próximos 3 meses` : ""}</p></div></div>
+    ${conc.length ? bloco(`Concertos em ${esc(x.n)}`, "Nos próximos 3 meses", conc.slice(0, 16), "") : ""}
+    ${daqui.length ? bloco(`Os músicos de ${esc(x.n)} na estrada`, "Onde vão tocar a seguir", daqui, "") : ""}
+    ${ativos.length ? `<section class="bloco"><div class="bloco-cab"><h2>Músicos e bandas</h2></div><div class="grelha">${ativos.map(a => cartao(a, `${proximas(a).length || "Sem"} ${proximas(a).length === 1 ? "concerto" : "concertos"}`)).join("")}</div></section>` : ""}
+    ${hist.length ? `<section class="bloco"><div class="bloco-cab"><h2>Na história</h2></div><div class="grelha">${hist.map(a => cartao(a, "Histórico")).join("")}</div></section>` : ""}
+    <p class="credito" style="margin-top:40px">A terra de cada músico vem da Wikidata (onde nasceu ou onde a banda se formou). Falta alguém? Diz-nos na página do músico, em «Editar esta página».</p></div>`;
+  });
+}
+function terras(T) {
+  const l = Object.entries(T).map(([k, x]) => [k, x, (x.m || []).filter(a => A[a]).length]).filter(x => x[2]).sort((p, q) => p[1].n.localeCompare(q[1].n, "pt"));
+  $("v-terra").innerHTML = `<div class="ficha" style="max-width:1100px"><div class="cab"><div><h1>Música por concelho</h1><p class="meta">Os músicos e as bandas de cada terra, e os concertos lá.</p></div></div>
+  <div class="salas">${l.map(([k, x, n]) => `<a class="sala-c" href="#t-${esc(k)}"><b>${esc(x.n)}</b><span>${n} ${n === 1 ? "músico" : "músicos"}</span></a>`).join("")}</div></div>`;
 }
 
 /* ---------- para contratar ---------- */
@@ -436,7 +484,7 @@ function novaData(a) {
     const corpo = {artista: a, nome: v.n, quem: "", email: f.get("email"), bio: "", lig: {}, contrato: {}, website: f.get("website"), nota: "Concerto acrescentado pelo formulário rápido",
       concertos: [{d: f.get("d"), h: f.get("h"), sala: f.get("sala"), cidade: f.get("cidade"), p: f.get("p"), g: f.get("g") ? 1 : 0, u: f.get("u")}]};
     fetch("editar.php", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(corpo)}).then(r => r.json())
-      .then(r => { if (r.ok) ev.target.innerHTML = `<h2>Obrigado!</h2><p>O concerto aparece na página depois de visto pela equipa.</p><div class="acoes"><button class="btn pri" value="x">Fechar</button></div>`; else d.querySelector("#nd-msg").textContent = r.erro || "Não foi possível."; })
+      .then(r => { if (r.ok && r.aplicado) { aviso("Concerto acrescentado"); setTimeout(() => location.reload(), 900); return; } if (r.ok) ev.target.innerHTML = `<h2>Obrigado!</h2><p>O concerto aparece na página depois de visto pela equipa.</p><div class="acoes"><button class="btn pri" value="x">Fechar</button></div>`; else d.querySelector("#nd-msg").textContent = r.erro || "Não foi possível."; })
       .catch(() => { d.querySelector("#nd-msg").textContent = "Não foi possível. Tenta outra vez."; });
   });
 }
@@ -503,11 +551,11 @@ function sugerir() {
 /* ---------- rotas ---------- */
 function rota() {
   const h = location.hash.slice(1) || "inicio";
-  const v = h.startsWith("a-") ? "artista" : h.startsWith("s-") ? "sala" : h.startsWith("e-") ? "evento" : (["inicio", "agenda", "mapa", "artistas", "seguidos", "contratar"].includes(h) ? h : "inicio");
+  const v = h.startsWith("a-") ? "artista" : h.startsWith("s-") ? "sala" : h.startsWith("e-") ? "evento" : h.startsWith("t-") || h === "terras" ? "terra" : (["inicio", "agenda", "mapa", "artistas", "seguidos", "contratar"].includes(h) ? h : "inicio");
   for (const s of document.querySelectorAll(".vista")) s.hidden = s.id !== "v-" + v;
-  for (const a of $("nav").children) a.classList.toggle("on", a.getAttribute("href") === "#" + (v === "artista" || v === "contratar" ? "artistas" : v === "sala" || v === "evento" ? "agenda" : v));
+  for (const a of $("nav").children) a.classList.toggle("on", a.getAttribute("href") === "#" + (v === "artista" || v === "contratar" || v === "terra" ? "artistas" : v === "sala" || v === "evento" ? "agenda" : v));
   $("filtros").hidden = !["agenda", "mapa"].includes(v);
-  if (v === "inicio") inicio(); else if (v === "evento") evento(h.slice(2)); else if (v === "agenda") agenda(); else if (v === "mapa") vistaMapa(); else if (v === "artistas") artistas(); else if (v === "seguidos") seguidos(); else if (v === "contratar") contratar(); else if (v === "artista") ficha(h.slice(2)); else sala(h.slice(2));
+  if (v === "inicio") inicio(); else if (v === "evento") evento(h.slice(2)); else if (v === "agenda") agenda(); else if (v === "mapa") vistaMapa(); else if (v === "artistas") artistas(); else if (v === "seguidos") seguidos(); else if (v === "contratar") contratar(); else if (v === "terra") terra(h === "terras" ? "" : h.slice(2)); else if (v === "artista") ficha(h.slice(2)); else sala(h.slice(2));
 }
 function ligar() {
   $("quando").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; st.quando = b.dataset.v; dias = 10; guardaFiltros(); atualizarTopo(); rota(); });
@@ -530,7 +578,8 @@ function ligar() {
     if (av2.startsWith("email-")) { pedirAvisos(av2.slice(6) === "*" ? seg.filter(x => A[x]) : [av2.slice(6)]); return; }
     if (av2.startsWith("widget-")) { const x = av2.slice(7); copiar(`<iframe src="${location.origin}/agenda.php?a=${x}&f=html" title="Concertos de ${A[x].n}" style="width:100%;max-width:560px;height:420px;border:0"></iframe>`, "Código copiado. Cola-o no teu site."); return; }
     if (av2.startsWith("curto-")) { copiar(`${location.origin}/${av2.slice(6)}`, "Endereço copiado"); return; }
-    if (av2.startsWith("data-")) { novaData(av2.slice(5)); return; } if (ac) { if (ac.dataset.acao === "alargar") { st.quando = "tudo"; st.gratis = false; st.estilo = ""; guardaFiltros(); atualizarTopo(); rota(); } else abrirLocal(); }
+    if (av2.startsWith("data-")) { novaData(av2.slice(5)); return; }
+    if (av2.startsWith("entrar-")) { e.preventDefault(); entrar(av2.slice(7)); return; } if (ac) { if (ac.dataset.acao === "alargar") { st.quando = "tudo"; st.gratis = false; st.estilo = ""; guardaFiltros(); atualizarTopo(); rota(); } else abrirLocal(); }
   });
   addEventListener("hashchange", () => { rota(); scrollTo(0, 0); });
   ligarLocal();
@@ -555,10 +604,16 @@ Promise.all([json("data/concertos.json"), json("data/artistas.json"), json("data
     return [k, new RegExp(varias ? `(^|[^a-z0-9])${q}([^a-z0-9]|$)` : `^${q}\\s*([-–—:|,(/+&]|e\\s|$)`), varias]; });
   for (const c of C) { c.ar = (c.a || []).filter(a => A[a]); const t = norm(c.n + " " + c.s), t1 = norm(c.n).trim(); for (const [k, re, varias] of nomes) if (!c.ar.includes(k) && re.test(varias ? t : t1)) c.ar.push(k); for (const a of c.ar) (porArt[a] ||= []).push(c); }
   if (dm) for (const c of dm.concertos) { const a = c.a[0]; if (!A[a] || (porArt[a] || []).some(x => x.d.includes(c.d[0]))) continue; S[c.l] = dm.salas[c.l]; c.ar = [a]; C.push(c); (porArt[a] ||= []).push(c); }
+  // o mesmo concerto vindo de fontes ou páginas diferentes: mesmo dia, mesma sala e mesmos músicos (ou mesmo nome) → fica um só
+  { const visto = new Map(), chave = c => { const s = S[c.l] || {}; return [c.d.join(","), norm(s.n || "").replace(/[^a-z0-9]/g, "").slice(0, 10) || norm(s.c || ""), c.ar.length ? [...c.ar].sort().join("+") : norm(c.n).replace(/[^a-z0-9]/g, "").slice(0, 18)].join("|"); };
+    const melhor = (x, y) => (!!y.i - !!x.i) || (!!y.p - !!x.p) || (!!y.pg - !!x.pg);
+    C = C.filter(c => { const k = chave(c), o = visto.get(k); if (!o) { visto.set(k, c); return true; } if (melhor(o, c) > 0) { Object.assign(o, c); } return false; });
+    porArt = {}; for (const c of C) for (const a of c.ar || []) (porArt[a] ||= []).push(c); }
   ED = de || {};
   for (const [k, v] of Object.entries(A)) if (v.mb) PORMB[v.mb] = k;
-  const curto = location.pathname.replace(/^\/+|\/+$/g, "");
-  if (curto && /^[a-z0-9-]+$/.test(curto) && !location.hash) history.replaceState(null, "", "/" + (A[curto] ? "#a-" + curto : ""));
+  const curto = location.pathname.replace(/^\/+|\/+$/g, ""), terra = /^terra\/([a-z0-9-]+)$/.exec(curto);
+  if (curto && !location.hash) history.replaceState(null, "", "/" + (terra ? "#t-" + terra[1] : A[curto] ? "#a-" + curto : ""));
+  $("pre")?.remove();
   if (de) {
     const centro = {}; for (const x of Object.values(S)) if (x.lat && x.c) { const k = norm(x.c), q = centro[k] ||= [0, 0, 0, x.dist]; q[0] += x.lat; q[1] += x.lon; q[2]++; }
     for (const [a, e] of Object.entries(de)) {
@@ -584,3 +639,6 @@ Promise.all([json("data/concertos.json"), json("data/artistas.json"), json("data
   if (!le("viu-local", false) && !st.local && ["", "#inicio", "#agenda"].includes(location.hash)) { guarda("viu-local", true); setTimeout(abrirLocal, 600); }
 }).catch(() => { $("v-inicio").innerHTML = $("l-agenda").innerHTML = `<div class="vazio">Não foi possível carregar os concertos. Tenta recarregar a página.</div>`; });
 }
+
+/* aplicação instalável: guarda o essencial para abrir mesmo sem rede */
+if ("serviceWorker" in navigator && location.protocol === "https:") addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch(() => {}));
