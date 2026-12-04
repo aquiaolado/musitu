@@ -269,6 +269,49 @@ def musicbrainz(cache):
 
 
 # ------------------------------------------------------------------- principal
+LOCAL = re.compile(r"\b(filarmonica|banda (de musica|musical|sinfonica|filarmonica)|sociedade|tuna|rancho|coro|coral|orfeao|grupo|cantares|fado|fadistas?|escola|conservatorio|academia|orquestra|ensemble|camerata|associacao|juventude|municipal)\b")
+
+
+def nacionalidade(qids):
+    """Para cada QID: 'pt' se é português (nacionalidade, país de origem ou terra de formação), 'fora' se é de outro país, '' se não se sabe."""
+    out = {}
+    for i in range(0, len(qids), 150):
+        lote = " ".join("wd:" + q for q in qids[i:i + 150])
+        q = (f"SELECT ?a ?pt ?tem WHERE {{ VALUES ?a {{{lote}}} "
+             "BIND(EXISTS{?a wdt:P27|wdt:P495 wd:Q45} || EXISTS{?a wdt:P740/wdt:P17 wd:Q45} || EXISTS{?a wdt:P19/wdt:P17 wd:Q45} AS ?pt) "
+             "BIND(EXISTS{?a wdt:P27|wdt:P495 []} AS ?tem) }")
+        try:
+            for b in sparql(q):
+                qid = b["a"]["value"].rsplit("/", 1)[1]
+                out[qid] = "pt" if b["pt"]["value"] == "true" else "fora" if b["tem"]["value"] == "true" else ""
+        except Exception as e:
+            diz(f"  Wikidata (nacionalidades) falhou neste lote ({e})")
+        time.sleep(2)
+    return out
+
+
+def so_portugueses(artistas, wd_mus, cache, antigos, sem_wd):
+    """O repositório só guarda músicos portugueses. Os estrangeiros continuam nos concertos, mas sem ficha."""
+    por_saber = sorted({v["q"] for s, v in artistas.items() if not v.get("so_wd") and v.get("q") and v["q"] not in wd_mus
+                        and "pt" not in cache.get(s, {})})
+    nac = {} if sem_wd or not por_saber else nacionalidade(por_saber)
+    fora = []
+    for s, v in list(artistas.items()):
+        if v.get("so_wd"):
+            continue  # veio da Wikidata (portugueses) ou da MusicBrainz (área Portugal)
+        c = cache.setdefault(s, {})
+        if v.get("q") and v["q"] in nac:
+            c["pt"] = nac[v["q"]]
+        estado = "pt" if v.get("q") in wd_mus else c.get("pt", "")
+        if estado == "pt" or (estado == "" and (v.get("mb") or LOCAL.search(norm(v["n"])))):
+            continue
+        if estado == "" and not nac and s in antigos and sem_wd:
+            continue  # sem Wikidata hoje: mantém a decisão anterior
+        fora.append(v["n"])
+        del artistas[s]
+    diz(f"  Ficaram fora do repositório {len(fora)} músicos estrangeiros ou sem origem conhecida (ex.: {', '.join(fora[:8])})")
+
+
 def main():
     local = sys.argv[sys.argv.index("--local") + 1] if "--local" in sys.argv else None
     sem_wd = "--sem-wikidata" in sys.argv
@@ -340,6 +383,8 @@ def main():
         por_nome[slug(n)] = s_
         novos += 1
     diz(f"  MusicBrainz acrescentou {novos} músicos novos")
+    so_portugueses(artistas, wd_mus, cache, antigos, sem_wd)
+    gravar("_cache_lagenda.json", cache)
     # quem não tem datas nem nenhuma ligação não acrescenta nada ao site
     # entram todos, mesmo sem ligações: a ficha fica pronta para quando houver datas
 
