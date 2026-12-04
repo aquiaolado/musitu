@@ -223,11 +223,11 @@ function proximas(a) {
 function artistas() {
   const so = $("so-datas").checked;
   const l = Object.entries(A).map(([k, v]) => [k, v, proximas(k).length]).filter(x => !so || x[2])
-    .sort((x, y) => x[1].n.localeCompare(y[1].n, "pt", {sensitivity: "base"}));
+    .map(x => { const c = norm(x[1].n).replace(/[^a-z0-9 ]/g, "").trim(); x.push(/^[a-z]/.test(c) ? c : "~" + c); return x; }).sort((x, y) => x[3] < y[3] ? -1 : x[3] > y[3] ? 1 : 0);
   $("c-art").textContent = `${l.length.toLocaleString("pt-PT")} músicos e bandas, por ordem alfabética.`;
   let ult = "";
-  $("l-art").innerHTML = l.slice(0, limArt).map(([k, v, n]) => {
-    const le = norm(v.n).replace(/[^a-z0-9]/g, "")[0] || "#", L = /[a-z]/.test(le) ? le.toUpperCase() : "#";
+  $("l-art").innerHTML = l.slice(0, limArt).map(([k, v, n, ch]) => {
+    const le = (ch || "#")[0], L = /[a-z]/.test(le) ? le.toUpperCase() : "#";
     const cab = L !== ult ? `<h2 class="letra">${L}</h2>` : ""; ult = L;
     return cab + cartao(k, (segue(k) ? "A seguir · " : "") + (n ? `${n} ${n === 1 ? "concerto" : "concertos"}` : v.fim ? "Histórico" : "Sem datas marcadas"));
   }).join("");
