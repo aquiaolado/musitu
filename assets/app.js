@@ -223,9 +223,14 @@ function proximas(a) {
 function artistas() {
   const so = $("so-datas").checked;
   const l = Object.entries(A).map(([k, v]) => [k, v, proximas(k).length]).filter(x => !so || x[2])
-    .sort((x, y) => (y[2] > 0) - (x[2] > 0) || (!!x[1].fim) - (!!y[1].fim) || x[1].n.localeCompare(y[1].n, "pt"));
-  $("c-art").textContent = `${l.length.toLocaleString("pt-PT")} músicos e bandas. Primeiro os que têm concertos marcados.`;
-  $("l-art").innerHTML = l.slice(0, limArt).map(([k, v, n]) => cartao(k, (segue(k) ? "A seguir · " : "") + (n ? `${n} ${n === 1 ? "concerto" : "concertos"}` : v.fim ? "Histórico" : "Sem datas marcadas"))).join("");
+    .sort((x, y) => x[1].n.localeCompare(y[1].n, "pt", {sensitivity: "base"}));
+  $("c-art").textContent = `${l.length.toLocaleString("pt-PT")} músicos e bandas, por ordem alfabética.`;
+  let ult = "";
+  $("l-art").innerHTML = l.slice(0, limArt).map(([k, v, n]) => {
+    const le = norm(v.n).replace(/[^a-z0-9]/g, "")[0] || "#", L = /[a-z]/.test(le) ? le.toUpperCase() : "#";
+    const cab = L !== ult ? `<h2 class="letra">${L}</h2>` : ""; ult = L;
+    return cab + cartao(k, (segue(k) ? "A seguir · " : "") + (n ? `${n} ${n === 1 ? "concerto" : "concertos"}` : v.fim ? "Histórico" : "Sem datas marcadas"));
+  }).join("");
   $("mais-art").hidden = l.length <= limArt;
 }
 function ficha(a) {
