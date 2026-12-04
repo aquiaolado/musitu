@@ -14,7 +14,7 @@ import agendas_fontes as af  # noqa: E402
 from agendas_musicos import Ligacoes, diz, jsonld  # noqa: E402
 
 LIMITE = 90
-NAVV = 3  # sobe quando o leitor melhora: todas as fontes voltam a ser abertas
+NAVV = 4  # sobe quando o leitor melhora: todas as fontes voltam a ser abertas
 ORCAMENTO = 25 * 60
 
 
@@ -27,12 +27,12 @@ def candidatos_agenda(html, final):
     out = []
     for href, txt in p.links:
         u = af.junta(final, href)
-        if not u or u in out or not af.mesmo_dominio(u, final):
+        if not u or u in out or not af.mesmo_dominio(u, final) or af.NAO_AGENDA.search(u):
             continue
         cauda = " ".join(u.rstrip("/").rsplit("/", 2)[-2:])
         if af.AGENDA.search(urllib.parse.urlparse(u).netloc.split(".")[0] + " " + cauda + " " + (txt or "")):
             out.append(u)
-    out.sort(key=lambda u: (0 if re.search(r"agenda|eventos", u, re.I) else 1, len(u)))
+    out.sort(key=af.prioridade)
     return out
 
 
@@ -123,8 +123,8 @@ def main():
                 estado = "sem ligação para a agenda" if not cands else "agenda sem eventos de música"
                 for u in cands[:2]:
                     h2, u2 = ler_pagina(pg, u)
-                    achados = jsonld(h2)
-                    brutos += achados or af.agenda_texto(h2, u2, terra) or eventos_da_pagina(pg, terra)
+                    achados = jsonld(h2) or af.microdados(h2, u2)
+                    brutos += achados or af.agenda_texto(h2, u2, terra) or eventos_da_pagina(pg, terra) or af.eventos_por_ligacoes(h2, u2, terra)
                 estados[estado] = estados.get(estado, 0) + 1
             except Exception as e:
                 diz(f"  {f['n']}: não abriu ({type(e).__name__})")

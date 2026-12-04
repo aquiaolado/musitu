@@ -19,10 +19,11 @@ from datetime import date, timedelta
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from agendas_musicos import DADOS, Ligacoes, diz, evento, jsonld, norm, obter  # noqa: E402
 import agendas_musicos as am  # noqa: E402
-from recolher import MUSICA, NAO_MUSICA, sparql  # noqa: E402
+from recolher import MUSICA, NAO_INICIO, NAO_MUSICA, limpar_titulo, sparql  # noqa: E402
 
 AGENDA = re.compile(r"agenda|eventos?\b|programa(cao|ção)?|espetaculos|cultura", re.I)
-VERSAO = 5  # quando o leitor melhora, sobe-se este número e todas as fontes são relidas
+NAO_AGENDA = re.compile(r"formulario|rss|desporto|atendimento|marcacao|regulamento|candidatura|\.pdf|login|contacto|noticia-|/en/|/es/|/fr/|lang=en", re.I)
+VERSAO = 6  # quando o leitor melhora, sobe-se este número e todas as fontes são relidas
 ORCAMENTO = 30 * 60  # segundos; o que não couber fica para amanhã
 HOJE = date.today().isoformat()
 am.UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36 Musitu/1.0"
@@ -118,65 +119,259 @@ def mic_pt():
     return out
 
 
+def microdados(h, base):
+    """Eventos marcados com microdados schema.org (itemtype=…/Event), como na Ticketline."""
+    import html as H
+    out = []
+    pos = [m.start() for m in re.finditer(r'<[a-z]+\b[^>]*itemtype="https?://schema\.org/\w*Event"', h)]
+    for i, p0 in enumerate(pos):
+        b = h[p0:pos[i + 1] if i + 1 < len(pos) else p0 + 6000]
+        campo = lambda k: (re.search(rf'itemprop="{k}"[^>]*content="([^"]+)"', b) or re.search(rf'itemprop="{k}"[^>]*>(.*?)</', b, re.S) or [None, ""])[1]
+        limpa = lambda x: re.sub(r"\s+", " ", H.unescape(re.sub(r"<[^>]+>", " ", x or ""))).strip()
+        u = re.search(r'href="([^"]+)"[^>]*itemprop="url"|itemprop="url"[^>]*href="([^"]+)"', b)
+        cats = limpa((re.search(r'class="[^"]*categor[^"]*"[^>]*>(.*?)</', b, re.S) or [None, ""])[1])
+        img = re.search(r'(?:data-src-original|src)="(https?://[^"]+)"', b)
+        out.append({"name": limpa(campo("name")), "startDate": limpa(campo("startDate")), "url": junta(base, (u[1] or u[2]) if u else ""),
+                    "keywords": cats, "image": img[1] if img else "", "location": {"name": limpa(campo("location")), "address": {"addressCountry": "PT"}}})
+    return [e for e in out if e["name"] and e["startDate"]]
+
+
+def ticketline(fonte, cidades, salas, cache_f):
+    """Ticketline: a pesquisa por mês (/pesquisa/?month=&year=&page=) tem microdados de cada evento, com a categoria.
+    Ficam os de «Música». A terra vem do nome da sala; se não estiver lá, da lista de salas conhecidas ou da página do evento."""
+    base, hoje = "https://www.ticketline.pt", date.today()
+    por_sala = {norm(s["n"]): s.get("c", "") for s in salas.values() if s.get("c")}
+    memo = cache_f.setdefault("salas", {})
+    brutos, t0 = [], time.time()
+    for k in range(6):  # este mês e os cinco seguintes
+        mes, ano = (hoje.month - 1 + k) % 12 + 1, hoje.year + (hoje.month - 1 + k) // 12
+        for pag in range(30):
+            if time.time() - t0 > 600:
+                break
+            try:
+                h = obter(f"{base}/pesquisa/?month={mes}&year={ano}&page={pag}", timeout=30)[0]
+            except Exception:
+                break
+            evs = microdados(h, base)
+            if not evs:
+                break
+            brutos += [e for e in evs if re.search(r"musica|concerto|fado", norm(e["keywords"]))]
+    out, abertas = [], 0
+    for e in {e["url"] or e["name"] + e["startDate"]: e for e in brutos}.values():
+        sala = e["location"]["name"]
+        terra = memo.get(sala) or por_sala.get(norm(sala), "")
+        if not terra and not any(re.search(rf"(^|[^a-z]){re.escape(c)}([^a-z]|$)", norm(sala)) for c in cidades) and e["url"] and abertas < 60:
+            abertas += 1
+            try:
+                hp = obter(e["url"], timeout=20)[0]
+                loc = re.search(r'itemprop="addressLocality"[^>]*>([^<]+)<', hp)
+                txt = norm(re.sub(r"<[^>]+>", " ", hp))
+                terra = loc[1].strip() if loc else next((c for c in sorted(cidades, key=len, reverse=True) if len(c) >= 5 and re.search(rf"\b{re.escape(c)}\b", txt)), "")
+                memo[sala] = terra.title() if terra and terra.islower() else terra
+            except Exception:
+                pass
+        if terra:
+            e["location"]["address"]["addressLocality"] = terra
+        e["@type"] = "MusicEvent"
+        out.append(e)
+    diz(f"Ticketline: {len(brutos)} eventos de música lidos, {abertas} páginas de eventos abertas para saber a terra")
+    return out
+
+
 MES3 = {"jan": 1, "fev": 2, "mar": 3, "abr": 4, "mai": 5, "jun": 6, "jul": 7, "ago": 8, "set": 9, "out": 10, "nov": 11, "dez": 12}
-BLOCO = re.compile(r'<(article|li|div)\b[^>]*class="[^"]*(event|evento|agenda|card|item|post|entry|destaque)[^"]*"[^>]*>', re.I)
+
+
+RE_DATAS = [
+    re.compile(r"\b(\d{4})-(\d{2})-(\d{2})\b"),
+    re.compile(r"\b(\d{1,2})[/.](\d{1,2})[/.](\d{2,4})\b"),
+    re.compile(r"\b(\d{1,2})(?:\s*(?:a|e|-|·)\s*\d{1,2})?\s*(?:de\s+)?(jan|fev|mar|abr|mai|jun|jul|ago|set|out|nov|dez)[a-z]*\.?(?:,?\s*(?:de\s+)?(\d{4}))?"),
+]
 
 
 def data_texto(t):
-    """Primeira data num texto: 05/12/2026, 2026-12-05, 5 de dezembro (de 2026), 5 dez. Devolve (aaaa-mm-dd, hora)."""
+    """Data de um texto: 05/12/2026, 2026-12-05, 5 de dezembro (de 2026), 5 dez. Devolve aaaa-mm-dd(Thh:mm).
+    Prefere a primeira data com ano escrito (as datas soltas, «24 set», podem ser só o dia de início de uma exposição)."""
     hoje = date.today()
     n = norm(t)
-    m = re.search(r"\b(\d{4})-(\d{2})-(\d{2})\b", n)
-    if m:
-        y, mo, d = int(m[1]), int(m[2]), int(m[3])
-    else:
-        m = re.search(r"\b(\d{1,2})[/.](\d{1,2})[/.](\d{2,4})\b", n)
-        if m:
-            d, mo, y = int(m[1]), int(m[2]), int(m[3]) % 100 + 2000
-        else:
-            m = re.search(r"\b(\d{1,2})(?:\s*(?:a|e|-)\s*\d{1,2})?\s*(?:de\s+)?(jan|fev|mar|abr|mai|jun|jul|ago|set|out|nov|dez)[a-z]*\.?(?:\s*(?:de\s+)?(\d{4}))?", n)
-            if not m:
-                return None
-            d, mo = int(m[1]), MES3[m[2]]
-            y = int(m[3]) if m[3] else hoje.year + (1 if mo < hoje.month - 1 else 0)
-    try:
-        dt = date(y, mo, d)
-    except ValueError:
+    achadas = []
+    for i, r in enumerate(RE_DATAS):
+        for m in r.finditer(n):
+            if i == 0:
+                y, mo, d, tem = int(m[1]), int(m[2]), int(m[3]), True
+            elif i == 1:
+                d, mo, y, tem = int(m[1]), int(m[2]), int(m[3]) % 100 + 2000, True
+            else:
+                d, mo, tem = int(m[1]), MES3[m[2]], bool(m[3])
+                y = int(m[3]) if m[3] else hoje.year + (1 if mo < hoje.month - 1 else 0)
+            try:
+                achadas.append((m.start(), tem, date(y, mo, d), m))
+            except ValueError:
+                pass
+    if not achadas:
         return None
+    achadas.sort(key=lambda x: x[0])
+    pos, tem, dt, m = next((x for x in achadas if x[1]), achadas[0])
     h = re.search(r"\b(\d{1,2})\s*[h:]\s*(\d{2})?\b", n[m.end():m.end() + 80])
     hora = f"T{int(h[1]):02d}:{h[2] or '00'}" if h and int(h[1]) < 24 and (h[2] or "h" in h[0]) else ""
     return dt.isoformat() + hora
 
 
 LIXO = re.compile(r"^(adicionar|ler mais|saber mais|ver mais|ver todos?|mais info|\+ ?info|partilhar|partilha|agenda|em destaque|destaques?|proximos eventos|detalhes|inscri|bilhetes|comprar|reservar|imprimir|voltar|seguinte|anterior|todos os eventos|mais)", re.I)
+CLASSE = re.compile(r'<(article|li|div|a)\b[^>]*class="([^"]*\b[\w-]*(event|evento|agenda|card|item|post|entry|destaque|teaser)[\w-]*\b[^"]*)"[^>]*>', re.I)
+NAO_BLOCO = re.compile(r"menu|nav|field__item|breadcrumb|footer|header|social|cookie|lang|slick-slide|dropdown", re.I)
+ETIQUETA = re.compile(r'<(span|div|p|a|li)\b[^>]*class="[^"]*(tag|categ|tipo|label|badge|genre|genero|field--name-field-category)[^"]*"[^>]*>(.*?)</\1>', re.I | re.S)
 
 
 def agenda_texto(h, base, terra):
-    """Agendas sem dados estruturados: cada bloco «evento/card/item» com uma data e um título vira um evento."""
+    """Agendas sem dados estruturados: cada bloco que se repete (a mesma classe pelo menos 3 vezes: «event», «card»,
+    «item»…) e tem uma data e um título vira um evento. As etiquetas do bloco («Música», «Concerto») vão nas palavras-chave."""
     import html as H
-    out, pos = [], [m.start() for m in BLOCO.finditer(h)]
-    for i, p0 in enumerate(pos):
-        b = h[p0:pos[i + 1] if i + 1 < len(pos) else p0 + 4000][:4000]
-        txt = re.sub(r"\s+", " ", H.unescape(re.sub(r"<[^>]+>", " ", b))).strip()
-        if len(txt) < 12:
+    limpa = lambda x: re.sub(r"\s+", " ", H.unescape(re.sub(r"<[^>]+>", " ", x))).strip()
+    por_classe = {}
+    for m in CLASSE.finditer(h):
+        if not NAO_BLOCO.search(m[2]):
+            por_classe.setdefault(m[2], []).append(m.start())
+    out = []
+    for cl, pos in por_classe.items():
+        if len(pos) < 3:
             continue
-        d = data_texto(txt)
-        if not d or d[:10] < HOJE:
-            continue
-        limpa = lambda x: re.sub(r"\s+", " ", H.unescape(re.sub(r"<[^>]+>", " ", x))).strip()
-        cands_t = [limpa(x) for x in re.findall(r"<h[1-6][^>]*>(.*?)</h[1-6]>", b, re.S | re.I)]
-        cands_t += sorted((limpa(x) for x in re.findall(r"<a\b[^>]*>(.*?)</a>", b, re.S | re.I)), key=len, reverse=True)
-        tit = next((x for x in cands_t if len(x) >= 4 and not LIXO.match(norm(x)) and not data_texto(x)), "")
-        tit = re.sub(r"^(musica|concertos?|espetaculos?|cultura)\s*[|:–-]\s*", "", tit, flags=re.I).strip()
-        if len(tit) < 4:
-            continue
-        a = re.search(r'<a\b[^>]*href="([^"]+)"', b, re.I)
-        img = re.search(r'<img\b[^>]*(?:data-src|src)="([^"]+)"', b, re.I)
-        out.append({"name": tit[:160], "startDate": d, "url": junta(base, a[1]) if a else base, "description": "",
-                    "image": junta(base, img[1]) if img else "",
-                    "location": {"name": "", "address": {"addressLocality": terra, "addressCountry": "PT"}}})
+        for i, p0 in enumerate(pos):
+            b = h[p0:pos[i + 1] if i + 1 < len(pos) else p0 + 4000][:5000]
+            txt = limpa(b)
+            if len(txt) < 12:
+                continue
+            d = data_texto(txt)
+            if not d or d[:10] < HOJE:
+                continue
+            cands_t = [limpa(x) for x in re.findall(r"<h[1-6][^>]*>(.*?)</h[1-6]>", b, re.S | re.I)]
+            cands_t += [limpa(x) for x in re.findall(r'class="[^"]*(?:title|titulo|nome|name)[^"]*"[^>]*>(.*?)</', b, re.S | re.I)]
+            cands_t += sorted((limpa(x) for x in re.findall(r"<a\b[^>]*>(.*?)</a>", b, re.S | re.I)), key=len, reverse=True)
+            cands_t += [x for x in re.findall(r'title="(?:Ir para )?([^"]{4,160})"', b)]
+            tit = next((x for x in cands_t if len(x) >= 4 and not LIXO.match(norm(x)) and not data_texto(x)), "")
+            tit = re.sub(r"^(musica|concertos?|espetaculos?|cultura)\s*[|:–-]\s*", "", tit, flags=re.I).strip()
+            if len(tit) < 4:
+                continue
+            etiquetas = " ".join(limpa(x[2]) for x in ETIQUETA.findall(b) if len(limpa(x[2])) <= 40)
+            etiquetas += " " + " ".join(re.findall(r"#\s?(\w+)", txt))
+            a = re.search(r'<a\b[^>]*href="([^"#][^"]*)"', b, re.I) or (re.match(r'<a\b[^>]*href="([^"]+)"', b, re.I))
+            img = re.search(r'<img\b[^>]*(?:data-lazy|data-src|src)="([^"]+)"', b, re.I)
+            out.append({"name": tit[:160], "startDate": d, "url": junta(base, a[1]) if a else base, "description": "",
+                        "keywords": etiquetas.strip(), "image": junta(base, img[1]) if img else "",
+                        "location": {"name": "", "address": {"addressLocality": terra, "addressCountry": "PT"}}})
     vistos = set()
     return [e for e in out if not ((e["name"], e["startDate"]) in vistos or vistos.add((e["name"], e["startDate"])))]
+
+
+class _No:
+    __slots__ = ("tag", "at", "filhos", "pai")
+
+    def __init__(self, tag, at, pai):
+        self.tag, self.at, self.filhos, self.pai = tag, at, [], pai
+
+    def texto(self, partes=None):
+        partes = [] if partes is None else partes
+        for f in self.filhos:
+            if isinstance(f, str):
+                partes.append(f)
+            elif f.tag not in ("script", "style", "noscript"):
+                f.texto(partes)
+                if f.tag in ("p", "div", "li", "br", "h1", "h2", "h3", "h4", "h5", "span", "a", "time"):
+                    partes.append("\n")
+        return partes
+
+    def todos(self, tag=None):
+        for f in self.filhos:
+            if not isinstance(f, str):
+                if tag is None or f.tag == tag:
+                    yield f
+                yield from f.todos(tag)
+
+
+VAZIOS = {"br", "img", "hr", "input", "meta", "link", "source", "wbr", "col", "area", "base", "embed", "param", "track"}
+
+
+def arvore(h):
+    """Árvore simples do HTML (sem bibliotecas externas), tolerante a etiquetas por fechar."""
+    from html.parser import HTMLParser
+    raiz = _No("raiz", {}, None)
+
+    class P(HTMLParser):
+        def __init__(s):
+            super().__init__(convert_charrefs=True)
+            s.atual = raiz
+
+        def handle_starttag(s, tag, attrs):
+            n = _No(tag, dict(attrs), s.atual)
+            s.atual.filhos.append(n)
+            if tag not in VAZIOS:
+                s.atual = n
+
+        def handle_endtag(s, tag):
+            x = s.atual
+            while x is not raiz and x.tag != tag:
+                x = x.pai
+            if x is not raiz:
+                s.atual = x.pai
+
+        def handle_data(s, d):
+            s.atual.filhos.append(d)
+    try:
+        P().feed(h)
+    except Exception:
+        pass
+    return raiz
+
+
+def eventos_por_ligacoes(h, base, terra):
+    """Leitor genérico: cada ligação com texto, e a primeira data que aparece no bloco à volta dela (até 5 níveis acima).
+    O mesmo que o navegador faz no ecrã, mas no HTML. Serve para agendas feitas com listas simples (<li> sem classes)."""
+    out, vistos = [], set()
+    for a in arvore(h).todos("a"):
+        href = a.at.get("href") or ""
+        if not href or href.startswith(("#", "javascript", "mailto", "tel")):
+            continue
+        t = re.sub(r"\s+", " ", "".join(a.texto())).strip()
+        if len(t) < 4 or len(t) > 160 or LIXO.match(norm(t)):
+            t = re.sub(r"\s+", " ", a.at.get("title", "")).replace("Ir para ", "").strip()
+            if len(t) < 4:
+                continue
+        el, bloco = a, ""
+        for _ in range(5):
+            x = "".join(el.texto())
+            if len(re.sub(r"\s+", " ", x)) > 700:
+                break
+            if data_texto(x):
+                bloco = x
+                break
+            if el.pai is None:
+                break
+            el = el.pai
+        if not bloco:
+            continue
+        d = data_texto(bloco)
+        if not d or d[:10] < HOJE:
+            continue
+        tit = t
+        for c in el.todos():
+            cl = c.at.get("class") or ""
+            if c.tag in ("h1", "h2", "h3", "h4", "h5") or re.search(r"title|titulo|nome", cl, re.I):
+                x = re.sub(r"\s+", " ", "".join(c.texto())).strip()
+                if 4 <= len(x) <= 160 and not data_texto(x):
+                    tit = x
+                    break
+        if data_texto(tit) or LIXO.match(norm(tit)):
+            continue
+        u = junta(base, href)
+        if (tit, d) in vistos:
+            continue
+        vistos.add((tit, d))
+        linhas = [l.strip() for l in bloco.split("\n")]
+        etiquetas = " ".join(l for l in linhas if 0 < len(l) <= 25)
+        img = next((i.at.get("data-lazy") or i.at.get("data-src") or i.at.get("src") for i in el.todos("img")), "")
+        out.append({"name": tit[:160], "startDate": d, "url": u, "description": "", "keywords": etiquetas,
+                    "image": junta(base, img) if img else "",
+                    "location": {"name": "", "address": {"addressLocality": terra, "addressCountry": "PT"}}})
+    return out
 
 
 NAO_E = re.compile(r"\b(ioga|yoga|pilates|zumba|torneio|corta-mato|caminhada|percurso pedestre|workshop|exposicao|feira|mercado|filme|conferencia|palestra|seminario|apresentacao (do|de) livro|hora do conto|futebol|futsal|basquet|desporto|xadrez|visita guiada|rastreio|formacao|missa|eucaristia)\b")
@@ -220,6 +415,11 @@ def ler(chave, fonte, cidades, limite):
 
 def _ler(chave, fonte, cidades, limite):
     t0, evs = time.time(), []
+    if fonte.get("leitor") == "ticketline":
+        salas = json.load(open(os.path.join(DADOS, "concertos.json"), encoding="utf-8"))["salas"]
+        cf_ = _CACHE.setdefault(chave, {})
+        evs = filtrar(ticketline(fonte, cidades, salas, cf_), fonte, cidades, limite, "https://www.ticketline.pt")
+        return chave, evs, "ok" if evs else "eventos sem música"
     if fonte.get("leitor") == "mic":
         evs = [x for e in mic_pt() if (x := evento(preparar(e, fonte), cidades, HOJE, limite))]
         for x in evs:
@@ -252,10 +452,10 @@ def _ler(chave, fonte, cidades, limite):
                 pass
             vistos.add(u)
             continue
-        if mesmo_dominio(u, final) and AGENDA.search(urllib.parse.urlparse(u).netloc.split(".")[0] + " " + u.rsplit("/", 2)[-2] + " " + u.rsplit("/", 1)[-1] + " " + txt):
+        if mesmo_dominio(u, final) and not NAO_AGENDA.search(u) and AGENDA.search(urllib.parse.urlparse(u).netloc.split(".")[0] + " " + u.rsplit("/", 2)[-2] + " " + u.rsplit("/", 1)[-1] + " " + txt):
             cands.append(u)
             vistos.add(u)
-    cands.sort(key=lambda u: (0 if re.search(r"agenda|eventos", u, re.I) else 1, len(u)))
+    cands.sort(key=prioridade)
     if "wp-content" in html or "tribe-events" in html:
         brutos += tribe(raiz, terra) or []
     for u in cands[:3]:
@@ -263,10 +463,20 @@ def _ler(chave, fonte, cidades, limite):
             h = obter(u)[0]
         except Exception:
             continue
-        ach = jsonld(h)
+        ach = jsonld(h) or microdados(h, u)
         brutos += ach
         if not ach:
-            brutos += agenda_texto(h, u, terra)
+            lidos = agenda_texto(h, u, terra) or eventos_por_ligacoes(h, u, terra)
+            # agendas com várias páginas: lê também a 2.ª e a 3.ª
+            for v in seguintes(h, u)[:2]:
+                if time.time() - t0 > 90:
+                    break
+                try:
+                    h2 = obter(v)[0]
+                    lidos += agenda_texto(h2, v, terra) or eventos_por_ligacoes(h2, v, terra)
+                except Exception:
+                    pass
+            brutos += lidos
             # agenda sem dados estruturados: abrir as páginas de eventos que parecem concertos
             q = Ligacoes()
             try:
@@ -296,6 +506,23 @@ def _ler(chave, fonte, cidades, limite):
     return chave, evs, "ok" if evs else f"{len(brutos)} eventos, nenhum de música futuro"
 
 
+def seguintes(h, u):
+    """Ligações para as páginas seguintes da mesma agenda (?page=2, /page/2/, «Seguinte»)."""
+    out = []
+    for m in re.finditer(r'<a\b[^>]*href="([^"]+)"[^>]*>(.*?)</a>', h, re.S | re.I):
+        v = junta(u, m[1].replace("&amp;", "&"))
+        t = norm(re.sub(r"<[^>]+>", " ", m[2])).strip()
+        if v and v != u and mesmo_dominio(v, u) and v not in out and (
+                re.search(r"[?&](page|pagina|pag|p)=[23]\b|/page/[23]/?$", v) or t in ("seguinte", "proxima", "proximo", "mais eventos", ">", "»")):
+            out.append(v)
+    return out
+
+
+def prioridade(u):
+    """As ligações mais prováveis para a agenda primeiro: «agenda» no endereço, depois «eventos», depois o resto."""
+    return (0 if re.search(r"agenda", u, re.I) else 1 if re.search(r"evento|espetaculo|programa", u, re.I) else 2, len(u))
+
+
 def filtrar(brutos, fonte, cidades, limite, final):
     """Dos eventos lidos, ficam os de música, com data futura e terra conhecida (sem repetidos)."""
     evs = []
@@ -312,6 +539,10 @@ def filtrar(brutos, fonte, cidades, limite, final):
         img = img.get("url", "") if isinstance(img, dict) else str(img or "")
         x["i"] = img if img.startswith("http") else ""
         x["u"] = x["u"] or final
+        import html as H
+        x["n"] = limpar_titulo(H.unescape(x["n"]))
+        if NAO_INICIO.search(norm(x["n"])) or (not fonte.get("musica") and NAO_MUSICA.search(norm(x["n"])) and not MUSICA.search(norm(x["n"]))):
+            continue
         evs.append(x)
     return list({(x["d"], norm(x["n"])[:40]): x for x in evs}.values())
 
@@ -362,7 +593,12 @@ def carregar():
         cache = json.load(open(os.path.join(DADOS, "_cache_fontes.json"), encoding="utf-8"))
     except Exception:
         cache = {}
+    _CACHE.clear()
+    _CACHE.update({k: v for k, v in cache.items()})
     return salas, cidades, fontes, cache
+
+
+_CACHE = {}  # o que já se sabe de cada fonte (ex.: a terra de cada sala da Ticketline), partilhado com os leitores próprios
 
 
 def gravar_saida(salas, fontes, cache):

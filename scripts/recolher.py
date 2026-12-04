@@ -25,8 +25,18 @@ CATS_MUSICA = {"musica", "classica", "coros", "jazz", "rock", "hiphop", "fado-mu
 SUBCATS = {"classica", "coros", "jazz", "rock", "hiphop", "fado-mundo", "noite", "experimental", "opera"}
 OUTRAS = {"cinema", "literatura", "exposicoes", "oficinas", "conversas", "ciencia", "academia", "visitas-guiadas", "masterclasses",
           "ilustracao", "pensamento", "patrimonio", "teatro", "circo", "marionetas", "humor", "magia", "roteiros", "natureza", "jogos", "moda", "feiras-culturais"}
-NAO_MUSICA = re.compile(r"\b(conferencia|palestra|coloquio|seminario|exposicao|workshop|oficina|apresentacao do livro|lancamento do livro|visita guiada|regime juridico|tertulia literaria|feira|mercado|cinema|filme|teatro infantil|hora do conto|formacao|curso de|aulas?|escola de|leitura|banda desenhada|bienal|vestuario)\b")
+NAO_MUSICA = re.compile(r"\b(conferencia|palestra|coloquio|seminario|exposicao|workshop|oficina|apresentacao do livro|lancamento do livro|visita guiada|regime juridico|tertulia literaria|feira|mercado|cinema|filme|teatro infantil|hora do conto|formacao|curso de|aulas?|escola de|leitura|banda desenhada|bienal|vestuario|o musical|teatro musical|teatro musicado|revista|circo|visita|stand ?up|humor|comedia|magia|ilusionismo|ilusionista|danca contemporanea)\b")
+NAO_INICIO = re.compile(r"^\W*(visitas?|oficinas?|workshop|exposicao|festival (de )?circo|circo|cinema|filme|feira|mercado)\b")  # o título começa por outra coisa
 MUSICA = re.compile(r"\b(concertos?|recital|orquestra|banda|coro|coral|fado|fadistas?|jazz|dj|tributo|quarteto|quinteto|trio|ensemble|filarmonica|tuna|cante|cantares|musica|musicas|em concerto|gospel|piano|guitarra)\b")
+
+
+def limpar_titulo(t):
+    """Tira do título as datas e etiquetas que algumas agendas lá põem («04.12.2026 [Concerto]», «Temporada 26/27 sex 26 fev. 21:00»)."""
+    t = re.sub(r"^\s*(temporada|ensaio geral)\s+\d\d/\d\d\s+(entrada livre\s+)?\w{3}\.?\s+\d{1,2}\s+\w{3}\.?\s+\d{1,2}:\d\d\s+", "", t or "", flags=re.I)
+    t = re.sub(r"^\s*(\d{1,2}[./-]\d{1,2}[./-]\d{2,4}|20[23]\d|'\d\d)\s+", "", t)
+    t = re.sub(r"^\s*\[(concerto|música|musica|espetáculo)\]\s*", "", t, flags=re.I)
+    t = re.sub(r"\s*[|·–-]?\s*\d{1,2}[ -](jan|fev|mar|abr|mai|jun|jul|ago|set|out|nov|dez)[a-z]*\.?([ -]\d{4})?\s*$", "", t, flags=re.I)
+    return t.strip(" |·–-") or (t or "").strip()
 
 
 def norm(t):
@@ -96,6 +106,8 @@ def recolher_lagenda(local):
         if not CATS_MUSICA.intersection(e["c"]):
             continue
         txt = norm(e["n"] + " " + e["s"])
+        if NAO_INICIO.search(norm(e["n"])):
+            continue
         sub = SUBCATS.intersection(e["c"])
         if not sub:
             # só «música» genérica: tem de parecer mesmo um concerto e não ter categorias de outra coisa
@@ -108,7 +120,7 @@ def recolher_lagenda(local):
         if not datas or e["l"] not in d["lugares"]:
             continue
         conc.append({
-            "n": e["n"], "s": e["s"], "c": [c for c in e["c"] if c in CATS_MUSICA and c != "musica"],
+            "n": limpar_titulo(e["n"]), "s": e["s"], "c": [c for c in e["c"] if c in CATS_MUSICA and c != "musica"],
             "l": e["l"], "d": datas, "h": e["h"], "p": e["p"], "g": e["g"],
             "a": e.get("ar", []), "i": e["i"], "pg": e["pg"],
         })
@@ -236,7 +248,9 @@ def mb_lista():
             l = ligacoes_mb(a.get("relations", []))
             if (a.get("life-span") or {}).get("ended"):
                 l["fim"] = 1  # já faleceu ou a banda acabou: entra como histórico
-            res[a["id"]] = (a["name"], l)
+            # onde nasceu ou onde a banda começou (begin-area) e a área do artista: servem para a terra
+            areas = [[x["id"], x.get("name", "")] for x in (a.get("begin-area") or a.get("begin_area"), a.get("area")) if isinstance(x, dict) and x.get("id")]
+            res[a["id"]] = (a["name"], l, areas)
         off += 100
         if off % 500 == 0 or off >= total:
             diz(f"  {min(off, total)}/{total} lidos, {len(res)} guardados")
@@ -268,8 +282,50 @@ def ligacoes_mb(relacoes):
 def musicbrainz(cache):
     lista = mb_lista()
     if lista:
-        cache = {"nomes": {m: v[0] for m, v in lista.items()}, "lig": {m: v[1] for m, v in lista.items()}}
+        cache = {"nomes": {m: v[0] for m, v in lista.items()}, "lig": {m: v[1] for m, v in lista.items()},
+                 "areas": {m: v[2] for m, v in lista.items() if v[2]}, "mun": cache.get("mun", {})}
     return cache
+
+
+EN_PT = {"lisbon": "lisboa", "oporto": "porto", "setubal": "setubal", "evora": "evora"}
+
+
+def terra_mb(areas, mbc, mun, inicio, limite_s=15 * 60):
+    """Concelho de uma lista de áreas da MusicBrainz. Se a área for uma freguesia ou cidade, sobe na hierarquia
+    («part of») até encontrar um concelho. Guarda o resultado de cada área em mbc["mun"]."""
+    nomes = {norm(k): k for k in mun}
+    memo = mbc.setdefault("mun", {})
+    for aid, nome in areas:
+        n = EN_PT.get(norm(nome), norm(nome))
+        if n in nomes:
+            return nomes[n]
+        if aid not in memo:
+            if time.time() - inicio > limite_s:
+                continue  # sem tempo hoje: fica para a próxima recolha
+            memo[aid] = ""
+            atual, vistos = aid, set()
+            for _ in range(4):
+                if atual in vistos:
+                    break
+                vistos.add(atual)
+                try:
+                    d = mb_get(f"area/{atual}?inc=area-rels&fmt=json")
+                except Exception:
+                    memo.pop(aid, None)
+                    break
+                n2 = EN_PT.get(norm(d.get("name", "")), norm(d.get("name", "")))
+                if n2 in nomes:
+                    memo[aid] = nomes[n2]
+                    break
+                if d.get("type") in ("Country", "District", "Subdivision"):
+                    break
+                pai = next((r["area"]["id"] for r in d.get("relations", []) if r.get("type") == "part of" and r.get("direction") == "backward" and r.get("area")), None)
+                if not pai:
+                    break
+                atual = pai
+        if memo.get(aid):
+            return memo[aid]
+    return ""
 
 
 # ------------------------------------------------------------------- principal
@@ -294,12 +350,59 @@ def nacionalidade(qids):
     return out
 
 
+# nomes próprios portugueses comuns: ajudam a decidir quando nem a Wikidata nem a MusicBrainz sabem a origem
+NOMES_PT = set("""afonso alexandre ana andre antonio armando artur beatriz bernardo bruno carla carlos carolina catarina claudia
+cristina daniel david diana diogo duarte eduardo emanuel fernando filipa filipe francisca francisco gabriel goncalo guilherme
+helena henrique hugo ines isabel joana joao joaquim jorge jose leonor luis luisa lucia madalena manuel manuela margarida maria
+mariana marta matilde miguel nuno patricia paula paulo pedro raquel ricardo rita rodrigo rui salvador sandra sara silvana sofia
+susana teresa tiago tomas vasco vitor""".split())
+PT_PALAVRAS = re.compile(r"\b(quarteto|quinteto|sexteto|orquestra|banda|grupo|coro|tuna|fado|cantares|de|do|da|dos|das|e o|e a)\b")
+
+
+def parece_portugues(nome):
+    """Pistas no próprio nome: acentos portugueses, um nome próprio português ou palavras portuguesas."""
+    b = (nome or "").lower()
+    if re.search(r"[ãõçâêô]", b) or (re.search(r"[áéíóú]", b) and not re.search(r"ñ|ez\b", b)):  # «López» é espanhol
+        return True
+    n = norm(nome)
+    if n.split(" ")[0] in NOMES_PT or PT_PALAVRAS.search(n) or LOCAL.search(n):
+        return True
+    return any(re.search(rf"\b{re.escape(t)}\b", n) for t in terras_pt())  # «Coimbra Gospel Choir», «Cistermúsica»…
+
+
+_TERRAS = []
+
+
+def terras_pt():
+    if not _TERRAS:
+        _TERRAS.extend(t for t in (norm(k) for k in ler_json("_municipios.json", {})) if len(t) >= 5)
+    return _TERRAS
+
+
+def pais_mb(nome):
+    """País do artista na MusicBrainz, pelo nome exato (PT, outro código, ou '' se não se encontra)."""
+    try:
+        d = mb_get("artist?query=" + urllib.parse.quote(f'artist:"{nome}"') + "&fmt=json&limit=5")
+    except Exception:
+        return None
+    for a in d.get("artists", []):
+        if a.get("score", 0) >= 95 and norm(a.get("name", "")) == norm(nome):
+            area = a.get("area") or {}
+            pais = a.get("country") or ((area.get("iso-3166-1-codes") or [""])[0])
+            if pais:
+                return pais
+    return ""
+
+
 def so_portugueses(artistas, wd_mus, cache, antigos, sem_wd):
-    """O repositório só guarda músicos portugueses. Os estrangeiros continuam nos concertos, mas sem ficha."""
+    """O repositório só guarda músicos portugueses. Os estrangeiros continuam nos concertos, mas sem ficha.
+    Português: a Wikidata diz que é (nacionalidade, origem, nascimento ou formação). Estrangeiro: a Wikidata diz outro país.
+    Quando a Wikidata não sabe: pergunta-se à MusicBrainz pelo nome; se também não sabe, ficam os que têm nome português
+    (o Lagenda é uma agenda portuguesa, por isso na dúvida um nome português é de cá)."""
     por_saber = sorted({v["q"] for s, v in artistas.items() if not v.get("so_wd") and v.get("q") and v["q"] not in wd_mus
                         and "pt" not in cache.get(s, {})})
     nac = {} if sem_wd or not por_saber else nacionalidade(por_saber)
-    fora = []
+    fora, salvos = [], []
     for s, v in list(artistas.items()):
         if v.get("so_wd"):
             continue  # veio da Wikidata (portugueses) ou da MusicBrainz (área Portugal)
@@ -307,13 +410,21 @@ def so_portugueses(artistas, wd_mus, cache, antigos, sem_wd):
         if v.get("q") and v["q"] in nac:
             c["pt"] = nac[v["q"]]
         estado = "pt" if v.get("q") in wd_mus else c.get("pt", "")
-        if estado == "pt" or (estado == "" and (v.get("mb") or LOCAL.search(norm(v["n"])))):
+        if estado == "pt" or (estado == "" and v.get("mb")):
             continue
-        if estado == "" and not nac and s in antigos and sem_wd:
-            continue  # sem Wikidata hoje: mantém a decisão anterior
+        if estado == "":
+            if "mbp" not in c and not sem_wd:
+                r = pais_mb(v["n"])
+                if r is not None:
+                    c["mbp"] = r
+            mbp = c.get("mbp", "")
+            if mbp == "PT" or (not mbp and parece_portugues(v["n"])):
+                salvos.append(v["n"])
+                continue
         fora.append(v["n"])
         del artistas[s]
-    diz(f"  Ficaram fora do repositório {len(fora)} músicos estrangeiros ou sem origem conhecida (ex.: {', '.join(fora[:8])})")
+    diz(f"  Sem origem na Wikidata mas portugueses (MusicBrainz ou nome): {len(salvos)} (ex.: {', '.join(salvos[:8])})")
+    diz(f"  Ficaram fora do repositório {len(fora)} músicos estrangeiros ou sem origem conhecida: {', '.join(fora)}")
 
 
 def main():
@@ -387,6 +498,18 @@ def main():
         por_nome[slug(n)] = s_
         novos += 1
     diz(f"  MusicBrainz acrescentou {novos} músicos novos")
+    # terra (concelho) pela MusicBrainz para quem a Wikidata não a tem: onde nasceu ou onde a banda começou
+    mun = ler_json("_municipios.json", {})
+    t0, ganhos = time.time(), 0
+    for s_, v in artistas.items():
+        if v.get("terra") or not v.get("mb") or not mbc.get("areas", {}).get(v["mb"]):
+            continue
+        t = terra_mb(mbc["areas"][v["mb"]], mbc, mun, t0, 0 if sem_wd else 15 * 60)
+        if t:
+            v["terra"] = t
+            ganhos += 1
+    gravar("_cache_mb.json", mbc)
+    diz(f"  MusicBrainz: mais {ganhos} músicos com terra ({sum(1 for v in artistas.values() if v.get('terra'))} no total)")
     so_portugueses(artistas, wd_mus, cache, antigos, sem_wd)
     gravar("_cache_lagenda.json", cache)
     # quem não tem datas nem nenhuma ligação não acrescenta nada ao site

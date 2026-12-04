@@ -608,6 +608,28 @@ Promise.all([json("data/concertos.json"), json("data/artistas.json"), json("data
   { const visto = new Map(), chave = c => { const s = S[c.l] || {}; return [c.d.join(","), norm(s.n || "").replace(/[^a-z0-9]/g, "").slice(0, 10) || norm(s.c || ""), c.ar.length ? [...c.ar].sort().join("+") : norm(c.n).replace(/[^a-z0-9]/g, "").slice(0, 18)].join("|"); };
     const melhor = (x, y) => (!!y.i - !!x.i) || (!!y.p - !!x.p) || (!!y.pg - !!x.pg);
     C = C.filter(c => { const k = chave(c), o = visto.get(k); if (!o) { visto.set(k, c); return true; } if (melhor(o, c) > 0) { Object.assign(o, c); } return false; });
+    // segunda passagem: o mesmo dia e a mesma terra, com títulos que partilham as palavras que contam
+    // («Macy Gray» e «Macy Gray - Braga»; «Gala Fado Solidário» e «Gala Solidária de Fado»).
+    // Um título genérico («Concerto de Natal») só se junta a outro da mesma sala.
+    const VAZIAS = new Set("concerto concertos natal de do da dos das the and e o a os as em no na com para pelo pela um uma ano novo fim gala noite tarde especial ao vivo live tour anos musica musicas espetaculo".split(" "));
+    const pal = t => [...new Set(norm(t).replace(/^(temporada|ensaio geral)[^a-z]*\d\d\/\d\d.*?\d{1,2}:\d\d/, " ").replace(/\d{1,2}[-./ ]\w{3,}[-./ ]\d{2,4}/g, " ").split(/[^a-z0-9]+/).filter(w => w.length >= 3 && !VAZIAS.has(w) && !/^\d+$/.test(w)))];
+    const igual = (a, b) => a === b || (a.length >= 4 && b.length >= 4 && (a.startsWith(b) || b.startsWith(a))) || (a.length >= 6 && b.length >= 6 && a.slice(0, 5) === b.slice(0, 5));
+    const comuns = (x, y) => x.filter(a => y.some(b => igual(a, b))).length;
+    const terra = c => { const s = S[c.l] || {}; return norm(s.c || s.n || ""); };
+    const grupos = new Map(); for (const c of C) { const k = c.d[0] + "|" + terra(c); (grupos.get(k) || grupos.set(k, []).get(k)).push(c); }
+    const fora = new Set();
+    for (const xs of grupos.values()) for (let i = 0; i < xs.length; i++) for (let j = i + 1; j < xs.length; j++) {
+      const x = xs[i], y = xs[j]; if (fora.has(x) || fora.has(y) || x.d.length !== y.d.length || (x.h && y.h && x.h !== y.h)) continue;
+      const px = pal(x.n), py = pal(y.n), sx = pal((S[x.l] || {}).n), sy = pal((S[y.l] || {}).n);
+      const soTerra = c => norm((S[c.l] || {}).n) === norm((S[c.l] || {}).c);  // agendas que só dizem a terra, sem sala
+      const mesmaSala = !soTerra(x) && !soTerra(y) && (x.l === y.l || sx.length && sy.length && comuns(sx, sy) / Math.min(sx.length, sy.length) >= 0.5);
+      const mesmos = (x.ar.length && y.ar.length && x.ar.some(a => y.ar.includes(a))) ||
+        (px.length && py.length ? comuns(px, py) / Math.min(px.length, py.length) >= 0.6 : mesmaSala);
+      if (!mesmos) continue;
+      const [fica, sai] = !px.length !== !py.length ? (px.length ? [x, y] : [y, x]) : melhor(x, y) > 0 ? [y, x] : [x, y];  // fica o título com conteúdo
+      fica.ar = [...new Set([...fica.ar, ...sai.ar])]; for (const k of ["i", "p", "h", "pg"]) if (!fica[k] && sai[k]) fica[k] = sai[k]; fora.add(sai);
+    }
+    C = C.filter(c => !fora.has(c));
     porArt = {}; for (const c of C) for (const a of c.ar || []) (porArt[a] ||= []).push(c); }
   ED = de || {};
   for (const [k, v] of Object.entries(A)) if (v.mb) PORMB[v.mb] = k;

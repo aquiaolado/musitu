@@ -1,8 +1,7 @@
 [
  {"n": "MIC.PT", "web": "https://www.mic.pt", "tipo": "agenda", "leitor": "mic", "nacional": true, "musica": true},
  {"n": "BOL", "web": "https://www.bol.pt", "tipo": "bilheteira", "nacional": true},
- {"n": "Ticketline", "web": "https://ticketline.sapo.pt", "tipo": "bilheteira", "nacional": true},
- {"n": "Blueticket", "web": "https://blueticket.meo.pt", "tipo": "bilheteira", "nacional": true},
+ {"n": "Ticketline", "web": "https://www.ticketline.pt", "tipo": "bilheteira", "nacional": true, "leitor": "ticketline"},
  {"n": "Museu do Fado", "web": "https://www.museudofado.pt", "tipo": "fado", "cidade": "Lisboa"},
  {"n": "Casa da Música", "web": "https://www.casadamusica.com", "tipo": "sala", "cidade": "Porto", "musica": true},
  {"n": "Centro Cultural de Belém", "web": "https://www.ccb.pt", "tipo": "sala", "cidade": "Lisboa"},
