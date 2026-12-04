@@ -22,7 +22,7 @@ const FOTO = a => A[a]?.img ? `https://commons.wikimedia.org/wiki/Special:FilePa
 const retrato = (a, n) => { const u = FOTO(a), sub = av(n || A[a]?.n || "?"); return u ? `<img src="${esc(u)}" alt="" loading="lazy" data-av="${esc(sub)}" onerror="this.outerHTML=this.dataset.av">` : sub; };
 /* imagem de um concerto: a do cartaz original, senão a fotografia do primeiro músico */
 const imgC = c => c.i || (c.ar || []).map(FOTO).find(Boolean) || "";
-const semImg = (c, t) => `<div class="sem" style="background:${CARTAZ[hash(c.n) % CARTAZ.length]}"${t ? " hidden" : ""}>${esc(c.n.length > 42 ? c.n.slice(0, 40) + "…" : c.n)}</div>`;
+const semImg = (c, t) => `<div class="sem" style="background:${CARTAZ[hash(c.n) % CARTAZ.length]}"${t ? " hidden" : ""}></div>`;
 const capaC = c => { const u = imgC(c); return (u ? `<img src="${esc(u)}" alt="" loading="lazy" onerror="this.nextElementSibling.hidden=false;this.remove()">` : "") + semImg(c, u); };
 const unicos = r => { const v = new Set(); return r.filter(x => !v.has(x.c) && v.add(x.c)); };
 const guarda = (k, v) => { try { localStorage.setItem("musitu-" + k, JSON.stringify(v)); } catch (e) {} };
