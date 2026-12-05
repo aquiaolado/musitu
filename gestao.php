@@ -2,7 +2,7 @@
 // Página de gestão: aprovar ou rejeitar as propostas dos músicos. Só com a palavra-passe.
 require __DIR__ . '/comum.php';
 session_start();
-const HASH = '$2y$10$1OyFy1NZomh1jj.HxyeuCexKU.LKgtlBDxLDYEfptQ6a3t73dfO7y';
+const HASH = '$2y$12$9RPf8nGxu.8he2xttnKxped2ZPHw0fD/1Z.rTscZRk1QXKNxuZeKi'; // só o hash (bcrypt); a palavra-passe não está no código
 if (isset($_POST['chave']) && password_verify($_POST['chave'], HASH)) { $_SESSION['ok'] = 1; header('Location: gestao.php'); exit; }
 if (isset($_GET['sair'])) { session_destroy(); header('Location: gestao.php'); exit; }
 $p = pasta_privada();
