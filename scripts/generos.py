@@ -28,10 +28,12 @@ FAMILIAS = [
     ("africana", "Kizomba, afro e lusófona", r"kizomba|kuduro|semba|afro|morna|funana|zouk|batida|tarraxinha|coladeira|kompa|ghetto|amapiano|lusofon|cabo.verd|angol|mozambi|mocambi"),
     ("popular", "Música popular e pimba", r"pimba|schlager|musica popular$|popular music$|baile|musica ligeira|^popular$|^variet|pop folk|folk pop portug|romaria|cancao ligeira"),
     ("jazz", "Jazz", r"jazz|swing|bebop|big band|bossa nova"),
-    ("classica", "Clássica e ópera", r"classic|classica|opera|barroc|baroque|orchestr|orquestr|choir|coro|coral|chamber|camara|erudit|sinfon|symphon|maestr|conductor|soprano|tenor|baritono|baritone|mezzo|contralto|cravista|harpsichord|organist|organista|polyphon|polifon|renaissance|renascen|medieval|liturg|sacred|sacra|filarmon|wind band|banda de musica"),
+    ("filarmonica", "Bandas filarmónicas", r"filarmonic|banda de musica|banda musical|sociedade musical|uniao musical|banda marcial|fanfarra|banda municipal|wind band|marching band|brass band"),
+    ("coros", "Coros", r"\bcoro\b|\bcoral\b|orfeao|\bchoir|chorus|polifonic|vocal ensemble|ensemble vocal|grupo vocal|choral"),
+    ("classica", "Clássica e ópera", r"classic|classica|opera|barroc|baroque|orchestr|orquestr|chamber|camara|erudit|sinfon|symphon|maestr|conductor|soprano|tenor|baritono|baritone|mezzo|contralto|cravista|harpsichord|organist|organista|polyphon|polifon|renaissance|renascen|medieval|liturg|sacred|sacra|quarteto|quartet|quinteto|camerata|sinfonietta"),
     ("experimental", "Experimental", r"experimental|noise|improvis|avant|drone|musique concrete|free music|sound art|arte sonora|electroacoust|eletroacust"),
     ("eletronica", "Eletrónica", r"electr|eletr|techno|house|trance|\bedm\b|ambient|drum and bass|drum n bass|dubstep|synth|\bidm\b|\bdj\b|disc jockey|downtempo|chillout|breakbeat|club|dance$|electronica"),
-    ("folk", "Tradicional e folk", r"folk|tradicion|traditional|celtic|celta|cante|world|etnic|ethnic|gaita|bagpipe|cavaquinho|adufe|musica do mundo|regional|rancho"),
+    ("folk", "Tradicional e folk", r"folk|tradicion|traditional|celtic|celta|\bcante\b|world|etnic|ethnic|gaita|bagpipe|cavaquinho|adufe|musica do mundo|regional|rancho|cantares|\btuna\b|estudantina|pauliteiros|concertinas|zes pereiras|bombos"),
     ("autor", "Cantautores e canção", r"singer.songwriter|cantautor|cancao|canto de intervenc|intervenc|protest|chanson|mpb|musica popular portuguesa|musica popular brasileira|ballad|balada|nova cancao"),
     ("soul", "Soul, funk e R&B", r"soul|funk|r&b|r'n'b|rhythm and blues|gospel|disco|motown|neo soul"),
     ("reggae", "Reggae", r"reggae|dub\b|dancehall|roots"),
@@ -42,6 +44,10 @@ FAMILIAS = [
 ]
 PADROES = [(k, re.compile(p)) for k, _, p in FAMILIAS]
 ORDEM = {k: i for i, (k, _, _) in enumerate(FAMILIAS)}
+# o nome diz o género («Banda Filarmónica de…», «Coro de…», «Orquestra…», «DJ …»)
+NOME = re.compile(r"filarmonic|banda de musica|sociedade musical|uniao musical|fanfarra|\bcoro\b|\bcoral\b|orfeao|\btuna\b|estudantina|rancho|folclor|cantares|gaiteiros|pauliteiros|orquestra|orchestra|quarteto|quinteto|camerata|sinfon|fado|jazz|big band|^dj ")
+# estilos dos concertos no Lagenda
+CAT_CONCERTO = {"classica": "classica", "opera": "opera", "coros": "coral", "jazz": "jazz", "hiphop": "hip hop", "noite": "electronic", "experimental": "experimental"}
 # ocupações demasiado genéricas para dizer o género
 GENERICAS = re.compile(r"^(cantor|cantora|singer|musico|musica|musician|compositor|compositora|composer|guitarrista|guitarist|pianista|pianist|baterista|drummer|baixista|bassist|letrista|lyricist|produtor|record producer|ator|atriz|actor|apresentador|vocalist|vocalista|instrumentista|instrumentalist|banda|band|musical group|artista|artist)$")
 
@@ -85,57 +91,66 @@ def gravar(nome, obj):
 
 
 def wikidata(qids, cache):
-    """Géneros (g) e ocupações (o) de cada Q-id, com nome em português ou inglês."""
+    """Géneros (g) e ocupações (o) de cada Q-id, com nome em português ou inglês. Blocos pequenos, para a Wikidata não se cansar."""
     qids = sorted(qids)
-    novo = {}
-    for i in range(0, len(qids), 300):
-        bloco = qids[i:i + 300]
-        q = ("SELECT ?a ?p ?l WHERE { VALUES ?a {" + " ".join("wd:" + x for x in bloco) + "} "
-             "{ ?a wdt:P136 ?v . BIND('g' AS ?p) } UNION { ?a wdt:P106 ?v . BIND('o' AS ?p) } "
-             "?v rdfs:label ?l . FILTER(LANG(?l) IN ('pt','en')) }")
-        try:
-            r = obter(WD, dados=urllib.parse.urlencode({"query": q, "format": "json"}).encode())["results"]["bindings"]
-        except Exception as e:
-            diz(f"  Wikidata falhou no bloco {i} ({e}); fica o que havia")
-            continue
-        for x in bloco:
-            novo[x] = {"g": [], "o": []}
-        for b in r:
-            a = b["a"]["value"].rsplit("/", 1)[1]
-            l = norm(b["l"]["value"])
-            lst = novo[a][b["p"]["value"]]
-            if l not in lst:
-                lst.append(l)
-        time.sleep(2)
-        if i % 1500 == 0:
-            diz(f"  Wikidata: {min(i + 300, len(qids))}/{len(qids)}")
-    cache.update(novo)
+    falhas = 0
+    for i in range(0, len(qids), 120):
+        bloco = qids[i:i + 120]
+        novo = {x: {"g": [], "o": []} for x in bloco}
+        ok = True
+        for prop, k in (("P136", "g"), ("P106", "o")):
+            q = ("SELECT ?a ?l WHERE { VALUES ?a {" + " ".join("wd:" + x for x in bloco) + "} "
+                 f"?a wdt:{prop} ?v . ?v rdfs:label ?l . FILTER(LANG(?l) = 'pt' || LANG(?l) = 'en') }}")
+            try:
+                r = obter(WD + "?format=json&query=" + urllib.parse.quote(q), tentativas=3, timeout=60)["results"]["bindings"]
+            except Exception as e:
+                ok = False
+                break
+            for b in r:
+                a = b["a"]["value"].rsplit("/", 1)[1]
+                l = norm(b["l"]["value"])
+                if l not in novo[a][k]:
+                    novo[a][k].append(l)
+            time.sleep(1)
+        if ok:
+            cache.update(novo)
+        else:
+            falhas += 1
+            diz(f"  Wikidata falhou no bloco {i}; fica o que havia")
+            if falhas >= 4:
+                diz("  Wikidata indisponível; fica para a próxima recolha")
+                break
+        if i % 600 == 0:
+            diz(f"  Wikidata: {min(i + 120, len(qids))}/{len(qids)}")
     return cache
 
 
 def musicbrainz(mbids, cache, limite_s):
-    """Etiquetas da MusicBrainz (com o número de votos), 40 músicos por pedido."""
+    """Etiquetas da MusicBrainz (com o número de votos), 25 músicos por pedido."""
     inicio = time.time()
-    falta = sorted(m for m in mbids if m not in cache) + sorted(m for m in mbids if m in cache)  # primeiro os que nunca foram vistos
-    for i in range(0, len(falta), 40):
+    import random
+    vistos = sorted(m for m in mbids if m in cache)
+    falta = sorted(m for m in mbids if m not in cache) + random.sample(vistos, min(len(vistos), 400))  # os novos, e 400 já vistos para atualizar
+    for i in range(0, len(falta), 25):
         if time.time() - inicio > limite_s:
             diz(f"  MusicBrainz: tempo esgotado; ficam {len(falta) - i} para a próxima")
             break
-        bloco = falta[i:i + 40]
+        bloco = falta[i:i + 25]
         q = "arid:(" + " OR ".join(bloco) + ")"
         time.sleep(1.2)
         try:
             d = obter(f"{MB}/artist?fmt=json&limit=100&query=" + urllib.parse.quote(q), tentativas=2, timeout=60)
         except Exception as e:
-            diz(f"  MusicBrainz falhou ({e})")
+            diz(f"  MusicBrainz falhou ({e}); pausa de 30 s")
+            time.sleep(30)
             continue
         for m in bloco:
             cache.setdefault(m, {})
         for a in d.get("artists", []):
             if a.get("id") in cache:
                 cache[a["id"]] = {norm(t["name"]): t.get("count", 1) for t in a.get("tags", [])}
-        if i % 800 == 0:
-            diz(f"  MusicBrainz: {min(i + 40, len(falta))}/{len(falta)}")
+        if i % 1000 == 0:
+            diz(f"  MusicBrainz: {min(i + 25, len(falta))}/{len(falta)}")
     return cache
 
 
@@ -167,12 +182,19 @@ def main():
     cache["mb"] = musicbrainz(mbids, cache.get("mb", {}), limite)
     gravar("_cache_generos.json", cache)
 
+    # estilos dos concertos de cada músico (Lagenda)
+    cats = {}
+    for c in ler("concertos.json", {}).get("concertos", []):
+        for a in c.get("a", []):
+            cats.setdefault(a, set()).update(CAT_CONCERTO[x] for x in c.get("c", []) if x in CAT_CONCERTO)
     res, sem = {}, 0
     for s, v in art.items():
         w = cache["wd"].get(v.get("q"), {})
         rot = [(g, 3) for g in w.get("g", [])]
         rot += [(o, 2) for o in w.get("o", []) if not GENERICAS.match(o)]
         rot += [(t, 1 + min(c, 5)) for t, c in cache["mb"].get(v.get("mb"), {}).items()]
+        rot += [(norm(v["n"]), 4)] if NOME.search(norm(v["n"])) else []
+        rot += [(c, 2) for c in cats.get(s, ())]
         f = familia(rot)
         if f:
             res[s] = f
