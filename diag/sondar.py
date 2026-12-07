@@ -1,38 +1,31 @@
-"""Diagnóstico (temporário): abre páginas com Chromium e grava HTML, texto e respostas JSON."""
-import json, os, re, sys
-sys.path.insert(0, "scripts")
-import agendas_fontes as af
-import agendas_navegador as an
-from playwright.sync_api import sync_playwright
-alvos = json.load(open("diag/alvos.json"))
+import json, os, re, urllib.request, urllib.parse
 os.makedirs("out", exist_ok=True)
-with sync_playwright() as p:
-    b = p.chromium.launch()
-    ctx = b.new_context(user_agent=af.am.UA, locale="pt-PT", viewport={"width": 1280, "height": 900})
-    for nome, url in alvos:
-        slug = re.sub(r"\W+", "_", nome)
-        reg = {"nome": nome, "url": url}
-        pg = ctx.new_page()
-        js = []
-        def resp(r, js=js):
-            try:
-                ct = r.headers.get("content-type", "")
-                if r.request.resource_type in ("xhr", "fetch") or "json" in ct:
-                    js.append({"u": r.url, "ct": ct, "m": r.request.method, "post": (r.request.post_data or "")[:500], "t": r.text()[:60000]})
-            except Exception:
-                pass
-        pg.on("response", resp)
-        try:
-            html, final = an.ler_pagina(pg, url, 3000)
-            reg["final"] = final
-            open(f"out/{slug}.html", "w").write(html)
-            open(f"out/{slug}.txt", "w").write(pg.evaluate("document.body.innerText"))
-            reg["jsonld"] = len(af.am.jsonld(html)); reg["texto"] = len(af.agenda_texto(html, final, nome)); reg["ecra"] = len(an.eventos_da_pagina(pg, nome))
-            reg["cands"] = an.candidatos_agenda(html, final)[:20]
-        except Exception as e:
-            reg["erro"] = repr(e)[:300]
-        reg["json"] = js[:60]
-        pg.close()
-        json.dump(reg, open(f"out/{slug}.json", "w"), ensure_ascii=False, indent=1)
-        print(nome, reg.get("erro", ""), reg.get("final"), reg.get("jsonld"), reg.get("texto"), reg.get("ecra"), len(js), flush=True)
-    b.close()
+UA = "Musitu/1.0 (https://musitu.pt)"
+def get(url, data=None, ct="application/json"):
+    try:
+        req = urllib.request.Request(url, data=data, headers={"User-Agent": UA, "Content-Type": ct})
+        with urllib.request.urlopen(req, timeout=40) as r:
+            return r.status, r.read().decode("utf-8", "replace")
+    except Exception as e:
+        return "ERR", str(e)
+rel = {}
+def guarda(nome, url, data=None, n=4000):
+    s, t = get(url, data)
+    rel[nome] = s
+    open(f"out/{nome}.txt", "w").write(f"{s} {url}\n\n{t[:n] if n else t}")
+    return t
+guarda("bc_robots", "https://bandcamp.com/robots.txt")
+guarda("bc_geo", "https://bandcamp.com/api/location/1/geoname_search", json.dumps({"q": "Portugal", "n": 5, "geocoder_fallback": True}).encode())
+for g in ("2264397", "2267057", "2735943"):
+    guarda(f"bc_disc_{g}", "https://bandcamp.com/api/discover/1/discover_web", json.dumps({"category_id": 0, "cursor": "*", "geoname_id": int(g), "include_result_types": ["a", "s"], "size": 60, "slice": "new", "tag_norm_names": [], "time_facet_id": None}).encode(), 6000)
+guarda("dg_list", "https://discogs-data-dumps.s3.us-west-2.amazonaws.com/?list-type=2&prefix=data/2026/", n=0)
+guarda("dg_page", "https://data.discogs.com/")
+guarda("wp_cat", "https://pt.wikipedia.org/w/api.php?action=query&list=categorymembers&cmtitle=" + urllib.parse.quote("Categoria:Músicos de Portugal") + "&cmlimit=500&format=json")
+guarda("wp_cat2", "https://pt.wikipedia.org/w/api.php?action=query&list=categorymembers&cmtitle=" + urllib.parse.quote("Categoria:Bandas de Portugal") + "&cmlimit=500&format=json")
+for i, u in enumerate(["https://www.rtp.pt/antena3/", "https://www.rtp.pt/antena3/playlist", "https://media.rtp.pt/antena3/playlist/", "https://www.rtp.pt/play/direto/antena3"]):
+    t = guarda(f"a3_{i}", u, n=1500)
+    open(f"out/a3_{i}_links.txt", "w").write("\n".join(sorted(set(re.findall(r'href="([^"]*(?:playlist|lista|top)[^"]*)"', t, re.I)))))
+for i, u in enumerate(["https://portuguesecharts.com/", "https://portuguesecharts.com/weekchart.asp?cat=a", "https://www.audiogest.pt/", "https://www.afp.org.pt/"]):
+    t = guarda(f"top_{i}", u, n=3000)
+    open(f"out/top_{i}_links.txt", "w").write("\n".join(sorted(set(re.findall(r'href="([^"]*)"', t)))[:400]))
+json.dump(rel, open("out/estado.json", "w"), indent=1)
