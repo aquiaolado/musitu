@@ -1,0 +1,3 @@
+ERR Page.goto: net::ERR_NAME_NOT_RESOLVED at https://festivaliminente.pt/
+Call log:
+  - navigating to "https://festivaliminente.pt/", waiting until "networkidle"

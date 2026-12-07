@@ -1,0 +1,40 @@
+{
+ "mb_country_PT": [
+  "ERR",
+  47
+ ],
+ "mb_area_Portugal": [
+  "ERR",
+  47
+ ],
+ "mb_area_Lisboa": [
+  "ERR",
+  47
+ ],
+ "mb_area_Lisbon": [
+  200,
+  4410
+ ],
+ "mb_area:Lisbon": 567,
+ "mb_area_Porto": [
+  200,
+  7324
+ ],
+ "mb_area:Porto": 2057,
+ "afp_sem": [
+  200,
+  68775
+ ],
+ "afp_tops": [
+  200,
+  68761
+ ],
+ "a3_lista": [
+  200,
+  70587
+ ],
+ "sp_embed": [
+  200,
+  106312
+ ]
+}

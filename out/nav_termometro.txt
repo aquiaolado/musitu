@@ -1,0 +1,3 @@
+ERR Page.goto: net::ERR_NAME_NOT_RESOLVED at https://festivaltermometro.pt/
+Call log:
+  - navigating to "https://festivaltermometro.pt/", waiting until "networkidle"

@@ -1,0 +1,1186 @@
+200 https://antena3.rtp.pt/playlists
+
+
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, shrink-to-fit=no">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+
+    
+
+    <link rel="profile" href="http://gmpg.org/xfn/11">
+    <link rel="icon" href="https://antena3.rtp.pt/wp-content/themes/antena3/includes/img/favicon_A3.ico" type="image/x-icon" />
+    <link rel="shortcut icon" href="https://antena3.rtp.pt/wp-content/themes/antena3/includes/img/favicon_A3.ico" type="image/x-icon" />
+
+    <meta property="og:image" content="https://antena3.rtp.pt/wp-content/themes/antena3/includes/img/partilha_RTP-A3.jpg">
+<meta property="twitter:image" content="https://antena3.rtp.pt/wp-content/themes/antena3/includes/img/partilha_RTP-A3.jpg">
+<meta itemprop="image" content="https://antena3.rtp.pt/wp-content/themes/antena3/includes/img/partilha_RTP-A3.jpg">
+    <meta name='robots' content='noindex, follow' />
+<script> var GEMIUS_rtp_area = "radio/canais-radio/antena-3/playlists"; </script>
+	<!-- This site is optimized with the Yoast SEO plugin v24.9 - https://yoast.com/wordpress/plugins/seo/ -->
+	<title>Playlists | RTP Antena 3</title>
+	<meta property="og:locale" content="pt_PT" />
+	<meta property="og:type" content="article" />
+	<meta property="og:title" content="Playlists | RTP Antena 3" />
+	<meta property="og:url" content="https://antena3.rtp.pt/playlists/" />
+	<meta property="og:site_name" content="RTP Antena 3" />
+	<meta property="og:image" content="https://antena3.rtp.pt/wp-content/uploads/2017/03/Antena3_negativo_horiz_RGB.jpg" />
+	<meta property="og:image:width" content="1200" />
+	<meta property="og:image:height" content="630" />
+	<meta property="og:image:type" content="image/jpeg" />
+	<meta name="twitter:card" content="summary_large_image" />
+	<!-- / Yoast SEO plugin. -->
+
+
+<link rel='dns-prefetch' href='//www.rtp.pt' />
+<link rel='dns-prefetch' href='//fonts.googleapis.com' />
+<style id="wp-img-auto-sizes-contain-inline-css">
+img:is([sizes=auto i],[sizes^="auto," i]){contain-intrinsic-size:3000px 1500px}
+/*# sourceURL=wp-img-auto-sizes-contain-inline-css */
+</style>
+<style id="wp-block-library-inline-css">
+:root{--wp-block-synced-color:#7a00df;--wp-block-synced-color--rgb:122,0,223;--wp-bound-block-color:var(--wp-block-synced-color);--wp-editor-canvas-background:#ddd;--wp-admin-theme-color:#007cba;--wp-admin-theme-color--rgb:0,124,186;--wp-admin-theme-color-darker-10:#006ba1;--wp-admin-theme-color-darker-10--rgb:0,107,160.5;--wp-admin-theme-color-darker-20:#005a87;--wp-admin-theme-color-darker-20--rgb:0,90,135;--wp-admin-border-width-focus:2px}@media (min-resolution:192dpi){:root{--wp-admin-border-width-focus:1.5px}}.wp-element-button{cursor:pointer}:root .has-very-light-gray-background-color{background-color:#eee}:root .has-very-dark-gray-background-color{background-color:#313131}:root .has-very-light-gray-color{color:#eee}:root .has-very-dark-gray-color{color:#313131}:root .has-vivid-green-cyan-to-vivid-cyan-blue-gradient-background{background:linear-gradient(135deg,#00d084,#0693e3)}:root .has-purple-crush-gradient-background{background:linear-gradient(135deg,#34e2e4,#4721fb 50%,#ab1dfe)}:root .has-hazy-dawn-gradient-background{background:linear-gradient(135deg,#faaca8,#dad0ec)}:root .has-subdued-olive-gradient-background{background:linear-gradient(135deg,#fafae1,#67a671)}:root .has-atomic-cream-gradient-background{background:linear-gradient(135deg,#fdd79a,#004a59)}:root .has-nightshade-gradient-background{background:linear-gradient(135deg,#330968,#31cdcf)}:root .has-midnight-gradient-background{background:linear-gradient(135deg,#020381,#2874fc)}:root{--wp--preset--font-size--normal:16px;--wp--preset--font-size--huge:42px}.has-regular-font-size{font-size:1em}.has-larger-font-size{font-size:2.625em}.has-normal-font-size{font-size:var(--wp--preset--font-size--normal)}.has-huge-font-size{font-size:var(--wp--preset--font-size--huge)}:root .has-text-align-center{text-align:center}:root .has-text-align-left{text-align:left}:root .has-text-align-right{text-align:right}.has-fit-text{white-space:nowrap!important}#end-resizable-editor-section{display:none}.aligncenter{clear:both}.items-justified-left{justify-content:flex-start}.items-justified-center{justify-content:center}.items-justified-right{justify-content:flex-end}.items-justified-space-between{justify-content:space-between}.screen-reader-text{word-wrap:normal!important;border:0;clip-path:inset(50%);height:1px;margin:-1px;overflow:hidden;padding:0;position:absolute;width:1px;word-break:normal!important}.screen-reader-text:focus{background-color:#ddd;clip-path:none;color:#444;display:block;font-size:1em;height:auto;left:5px;line-height:normal;padding:15px 23px 14px;text-decoration:none;top:5px;width:auto;z-index:100000}html :where(.has-border-color){border-style:solid}html :where([style^=border-color],[style*=";border-color"],[style*="; border-color"]){border-style:solid}html :where([style^=border-top-color],[style*=";border-top-color"],[style*="; border-top-color"]){border-top-style:solid}html :where([style^=border-right-color],[style*=";border-right-color"],[style*="; border-right-color"]){border-right-style:solid}html :where([style^=border-bottom-color],[style*=";border-bottom-color"],[style*="; border-bottom-color"]){border-bottom-style:solid}html :where([style^=border-left-color],[style*=";border-left-color"],[style*="; border-left-color"]){border-left-style:solid}html :where([style^=border-width],[style*=";border-width"],[style*="; border-width"]){border-style:solid}html :where([style^=border-top-width],[style*=";border-top-width"],[style*="; border-top-width"]){border-top-style:solid}html :where([style^=border-right-width],[style*=";border-right-width"],[style*="; border-right-width"]){border-right-style:solid}html :where([style^=border-bottom-width],[style*=";border-bottom-width"],[style*="; border-bottom-width"]){border-bottom-style:solid}html :where([style^=border-left-width],[style*=";border-left-width"],[style*="; border-left-width"]){border-left-style:solid}html :where(img[class*=wp-image-]){height:auto;max-width:100%}:where(figure){margin:0 0 1em}html :where(.is-position-sticky){--wp-admin--admin-bar--position-offset:var(--wp-admin--admin-bar--height,0px)}@media screen and (max-width:600px){html :where(.is-position-sticky){--wp-admin--admin-bar--position-offset:0px}}
+/*wp_block_styles_on_demand_placeholder:6b173b5f321a1*/
+/*# sourceURL=wp-block-library-inline-css */
+</style>
+<style id="classic-theme-styles-inline-css">
+/*! This file is auto-generated */
+.wp-block-button__link{color:#fff;background-color:#32373c;border-radius:9999px;box-shadow:none;text-decoration:none;padding:calc(.667em + 2px) calc(1.333em + 2px);font-size:1.125em}.wp-block-file__button{background:#32373c;color:#fff;text-decoration:none}
+/*# sourceURL=/wp-includes/css/classic-themes.min.css */
+</style>
+<style id="wp-block-styles-placeholder-inline-css">
+:root { --wp-internal-comment: "Placeholder for wp_hoist_late_printed_styles() to replace with the block styles printed at wp_footer." }
+/*# sourceURL=wp-block-styles-placeholder-inline-css */
+</style>
+<style id="wp-global-styles-placeholder-inline-css">
+:root { --wp-internal-comment: "Placeholder for wp_hoist_late_printed_styles() to replace with the global-styles printed at wp_footer." }
+/*# sourceURL=wp-global-styles-placeholder-inline-css */
+</style>
+<link rel='stylesheet' id='yith-infs-style-css' href='https://antena3.rtp.pt/wp-content/plugins/yith-infinite-scrolling/assets/css/frontend.css?ver=2.8.0' media='all' />
+<link rel='stylesheet' id='antena3-bootstrap-css-css' href='https://antena3.rtp.pt/wp-content/themes/antena3/includes/css/bootstrap.min.css?ver=30072026' media='all' />
+<link rel='stylesheet' id='antena3-owlCarousel-css-css' href='https://antena3.rtp.pt/wp-content/themes/antena3/includes/css/owl.carousel.min.css?ver=30072026' media='all' />
+<link rel='stylesheet' id='antena3-owlCarousel-theme-css-css' href='https://antena3.rtp.pt/wp-content/themes/antena3/includes/css/owl.theme.default.min.css?ver=30072026' media='all' />
+<link rel='stylesheet' id='fontawesome-font-css' href='https://antena3.rtp.pt/wp-content/themes/antena3/includes/fonts/fontawesome/css/all.min.css?ver=30072026' media='all' />
+<link rel='stylesheet' id='roboto-font-css' href='https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,100;0,300;0,400;0,500;0,700;0,900;1,100;1,300;1,400;1,500;1,700;1,900&#038;display=swap&#038;ver=30072026' media='all' />
+<link rel='stylesheet' id='manrope-font-css' href='https://fonts.googleapis.com/css2?family=Manrope:wght@200;300;400;500;600;700;800&#038;display=swap&#038;ver=30072026' media='all' />
+<link rel='stylesheet' id='inter-font-css' href='https://fonts.googleapis.com/css2?family=Inter:wght@100;200;300;400;500;600;700;800;900&#038;display=swap&#038;ver=30072026' media='all' />
+<link rel='stylesheet' id='antena3-style-css' href='https://antena3.rtp.pt/wp-content/themes/antena3/style.css?ver=30072026' media='all' />
+<link rel='stylesheet' id='mediaelement-css' href='https://antena3.rtp.pt/wp-includes/js/mediaelement/mediaelementplayer-legacy.min.css?ver=4.2.17' media='all' />
+<link rel='stylesheet' id='wp-mediaelement-css' href='https://antena3.rtp.pt/wp-includes/js/mediaelement/wp-mediaelement.min.css?ver=7.1.2' media='all' />
+<link rel='stylesheet' id='msl-main-css' href='https://antena3.rtp.pt/wp-content/plugins/master-slider/public/assets/css/masterslider.main.css?ver=3.11.2' media='all' />
+<link rel='stylesheet' id='msl-custom-css' href='https://antena3.rtp.pt/wp-content/uploads/master-slider/custom.css?ver=7.7' media='all' />
+<script id="jquery-js" src="https://antena3.rtp.pt/wp-content/themes/antena3/includes/js/jquery-3-6-0.min.js"></script>
+<script id="antena3-lazysizes-js-js" src="https://antena3.rtp.pt/wp-content/themes/antena3/includes/js/lazysizes.min.js?ver=30072026"></script>
+<link rel='shortlink' href='https://antena3.rtp.pt/?p=32994' />
+<script>var ms_grabbing_curosr = 'https://antena3.rtp.pt/wp-content/plugins/master-slider/public/assets/css/common/grabbing.cur', ms_grab_curosr = 'https://antena3.rtp.pt/wp-content/plugins/master-slider/public/assets/css/common/grab.cur';</script>
+<meta name="generator" content="MasterSlider 3.11.2 - Responsive Touch Image Slider | avt.li/msf" />
+
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-CBZDN7F1HX"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+        gtag('config', 'G-CBZDN7F1HX');
+    </script>
+
+</head>
+
+    <body class="wp-singular page-template page-template-page-playlists page-template-page-playlists-php page page-id-32994 wp-theme-antena3 theme _masterslider _ms_version_3.11.2">
+        <div id="overlay" style="display:none;"></div>
+
+        <a href="#main" class="skip">Saltar para o conteúdo</a>
+
+        
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@100;200;300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<script src="https://www.rtp.pt/common/js/keycloak.js"></script>
+<script src="https://www.rtp.pt/common/js/sso-v2.js?ver=2024-11-05-19"></script>
+<script src="https://www.rtp.pt/common/js/rtp-require.js?ver=25102024"></script>
+<div class="navbar-rtp">
+  <nav aria-label="RTP">
+  <ul class="main-nav">
+    <li>
+      <button class="logo-rtp show-mobile-inline" onclick="slideToggle()" aria-label="Abrir menu RTP" aria-expanded="false">
+        <svg xmlns="http://www.w3.org/2000/svg" width="44" height="13" viewBox="0 0 44 13" fill="none">
+          <g opacity="0.7">
+          <path d="M38.7555 0H30.8168C30.0876 0 29.4961 0.591586 29.4961 1.32077V12.6801H32.7564V9.0745C32.7564 8.95267 32.8554 8.85364 32.9772 8.85364H38.7564C41.2016 8.85364 43.1832 6.87117 43.1832 4.42682C43.1832 1.98247 41.1998 0 38.7555 0ZM39.9202 5.63278C39.9202 5.7546 39.8212 5.85364 39.6994 5.85364H32.9422C32.8203 5.85364 32.7213 5.7546 32.7213 5.63278V3.21122C32.7213 3.0894 32.8203 2.99036 32.9422 2.99036H39.6994C39.8212 2.99036 39.9202 3.0894 39.9202 3.21122V5.63278ZM11.709 8.08414C11.6827 8.03593 11.6959 7.97634 11.7397 7.94303C12.7949 7.13409 13.4759 5.86065 13.4759 4.42769C13.4759 1.98247 11.4934 0 9.04908 0H0V11.3699C0 12.2699 0.730061 13 1.63015 13C2.53024 13 3.2603 12.2699 3.2603 11.3699V9.07537C3.2603 8.95355 3.35933 8.85451 3.48116 8.85451H8.23225C8.31288 8.85451 8.3865 8.89833 8.42507 8.96932L10.4619 12.681H14.2287L11.709 8.08501V8.08414ZM10.2138 4.42156C10.2138 5.21209 9.57318 5.85364 8.78177 5.85364H3.4461C3.32515 5.85364 3.22612 5.75548 3.22612 5.63365V3.21034C3.22612 3.08852 3.32515 2.98948 3.44698 2.98948H8.78177C9.57231 2.98948 10.2138 3.63015 10.2138 4.42068M26.8615 2.98948H23.22C23.099 2.98948 23.0009 3.08852 23.0009 3.20947V12.6801H19.7003V3.21122C19.7003 3.0894 19.6012 2.99036 19.4794 2.99036H14.3795V0H26.8615C27.6871 0 28.3567 0.669588 28.3567 1.49518C28.3567 2.32077 27.6871 2.99036 26.8615 2.99036V2.98948Z" fill="white"/>
+          </g>
+        </svg>
+        <i class="chevron-down-rtp"></i>
+      </button>
+      <a class="logo-rtp show-desktop-inline" href="https://www.rtp.pt" target="_blank" aria-label="Visitar o site da RTP">
+        <svg xmlns="http://www.w3.org/2000/svg" width="44" height="13" viewBox="0 0 44 13" fill="none">
+<path d="M38.7555 0H30.8168C30.0876 0 29.4961 0.591586 29.4961 1.32077V12.6801H32.7564V9.0745C32.7564 8.95267 32.8554 8.85364 32.9772 8.85364H38.7564C41.2016 8.85364 43.1832 6.87117 43.1832 4.42682C43.1832 1.98247 41.1998 0 38.7555 0ZM39.9202 5.63278C39.9202 5.7546 39.8212 5.85364 39.6994 5.85364H32.9422C32.8203 5.85364 32.7213 5.7546 32.7213 5.63278V3.21122C32.7213 3.0894 32.8203 2.99036 32.9422 2.99036H39.6994C39.8212 2.99036 39.9202 3.0894 39.9202 3.21122V5.63278ZM11.709 8.08414C11.6827 8.03593 11.6959 7.97634 11.7397 7.94303C12.7949 7.13409 13.4759 5.86065 13.4759 4.42769C13.4759 1.98247 11.4934 0 9.04908 0H0V11.3699C0 12.2699 0.730061 13 1.63015 13C2.53024 13 3.2603 12.2699 3.2603 11.3699V9.07537C3.2603 8.95355 3.35933 8.85451 3.48116 8.85451H8.23225C8.31288 8.85451 8.3865 8.89833 8.42507 8.96932L10.4619 12.681H14.2287L11.709 8.08501V8.08414ZM10.2138 4.42156C10.2138 5.21209 9.57318 5.85364 8.78177 5.85364H3.4461C3.32515 5.85364 3.22612 5.75548 3.22612 5.63365V3.21034C3.22612 3.08852 3.32515 2.98948 3.44698 2.98948H8.78177C9.57231 2.98948 10.2138 3.63015 10.2138 4.42068M26.8615 2.98948H23.22C23.099 2.98948 23.0009 3.08852 23.0009 3.20947V12.6801H19.7003V3.21122C19.7003 3.0894 19.6012 2.99036 19.4794 2.99036H14.3795V0H26.8615C27.6871 0 28.3567 0.669588 28.3567 1.49518C28.3567 2.32077 27.6871 2.99036 26.8615 2.99036V2.98948Z" fill="white"/>
+</svg>
+        <i class="chevron-down-rtp"></i>
+      </a>
+    </li>
+    <li>
+      <ul class="dropdown-rtp" id="dropdown-rtp">
+        <li><a href="https://www.rtp.pt/noticias/" target="_blank" aria-label="Aceder às Notícias da RTP">Notícias</a></li>
+        <li><a href="https://www.rtp.pt/noticias/desporto" target="_blank" aria-label="Aceder ao Desporto da RTP">Desporto</a></li>
+        <li><a href="https://www.rtp.pt/tv/" target="_blank" aria-label="Aceder à secção de Televisão da RTP">Televisão</a></li>
+        <li><a href="https://www.rtp.pt/radio/" target="_blank" aria-label="Aceder à secção de Rádio da RTP">Rádio</a></li>
+        <li><a href="https://www.rtp.pt/play/" target="_blank" aria-label="Aceder à RTP Play">RTP Play</a></li>
+        <li><a href="https://www.rtp.pt/play/palco/" target="_blank" aria-label="Aceder à RTP Palco">RTP Palco</a></li>
+        <li><a href="https://www.rtp.pt/play/zigzag/" target="_blank" aria-label="Aceder ao RTP Zig Zag">RTP Zig Zag</a></li>
+        <li><a href="https://ensina.rtp.pt/" target="_blank" aria-label="Aceder ao RTP Ensina">RTP Ensina</a></li>
+        <li><a href="https://arquivos.rtp.pt/" target="_blank" aria-label="Aceder ao RTP Arquivos">RTP Arquivos</a></li>
+      </ul>
+    </li>
+  </ul>
+  </nav>
+
+  <div id="sso-placeholder">
+  </div>
+
+</div>
+
+<div class="bg-takeover">
+  <div class="container takeover">
+    <div class="row">
+      <div id='leaderboard'></div>
+    </div>
+  </div>
+  <div class="layer popover" id='multiusos'></div>
+  <div class="layer popover" id="Intro_Web"></div>
+  <div class="layer popover" id='multiusos-oop'></div>
+</div>
+
+
+<style>
+body{
+  -webkit-font-smoothing: antialiased;
+}
+
+.bg-takeover>.container {
+  position: relative;
+  max-width: none !important;
+}
+
+#leaderboard{
+  line-height: 0 !important;
+  margin: 0 auto;
+  text-align: center;
+}
+
+.layer.popover {
+  position: fixed;
+  z-index: 100;
+  top: 0;
+  left: 0;
+  width: 1px !important;
+  height: 1px !important;
+  margin: 0 !important;
+  max-width: none !important;
+  border: 0 !important;
+  background-color: transparent !important;
+}
+
+.navbar-rtp{
+  width: 100%;
+  height:40px;
+  background-color: #404040;
+  font-family: 'Inter';
+  text-align: center;
+  position: relative;
+}
+
+.navbar-rtp nav{
+  display: inline-flex;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+.navbar-rtp .main-nav{
+  display: inline-flex;
+  height: 100%; 
+}
+
+.navbar-rtp ul{
+  list-style: none;
+  margin:0;
+  padding: 0;
+  align-self: center;
+}
+
+.navbar-rtp ul li{
+  display: inline-flex;
+}
+
+.navbar-rtp .logo-rtp{
+  opacity: 0.78;
+  margin-right: 10px;
+  text-decoration:none;
+  display: inline-flex;
+  align-items: center;
+}
+
+.logo-rtp.show-mobile-inline{
+  padding:12.5px;
+  top:0;
+  margin:0;
+  background: none;
+	color: inherit;
+	border: none;
+	font: inherit;
+	cursor: pointer;
+	outline: inherit;
+}
+
+.navbar-rtp .dropdown-rtp li a{
+  font-size: 14px;
+  line-height:20px;
+  font-weight: 500;
+  padding: 0 10px;
+  text-transform: uppercase;
+  text-decoration: none;
+  display: inline-block;
+  color: #C4C4C4;
+}
+
+.navbar-rtp .dropdown-rtp li a:hover{
+  color: #fff;
+}
+
+.navbar-rtp .logo-rtp{
+  opacity: 0.70;
+}
+
+.navbar-rtp .logo-rtp:hover{
+  opacity: 1;
+}
+
+.chevron-down-rtp {
+  box-sizing: border-box;
+  position: relative;
+  display: none;
+  width: 8px;
+  height: 8px;
+  border: 2px solid transparent;
+  border-radius: 100px;
+  color: #fff;
+  top: 0px;
+  right: -8px;
+}
+
+.chevron-down-rtp::after {
+  content: "";
+  display: block;
+  box-sizing: border-box;
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  border-bottom: 2px solid;
+  border-right: 2px solid;
+  transform: rotate(45deg);
+  top: -4px;
+  transform-origin: 5px 6px;
+  transition: transform 0.3s ease-in-out;
+}
+
+.chevron-down-rtp.rotate-chevron::after{
+  transform: rotate(-135deg);
+}
+
+.sso-wraper{
+  position: absolute;
+  top: 0;
+  right: 0;
+  background-color: #232323;
+  color: #A0ACB3;
+  height: 100%;
+  padding: 0 11px;
+  font-size: 12px;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  text-decoration: none;
+}
+
+.sso-wraper:hover{
+  color: #A0ACB3;
+}
+
+.sso-wraper span {
+  margin-left: 9px;
+}
+
+.sso-user{
+  font-size: 8px;
+  font-weight: 600;
+  line-height: 20px;
+  width: 20px;
+  height: 20px;
+  text-align: center;
+  color: #fff;
+  background-color: #0074FF;
+  border-radius: 50%;
+}
+
+@media (min-width: 992px){
+
+  .dropdown-rtp{
+    display: block !important;
+  }
+
+  .show-mobile-inline,
+  .show-mobile-block{
+    display: none !important;
+  }
+
+  .show-desktop-inline{
+    display: inline-flex !important;
+  }
+
+  .show-desktop-block{
+    display: block !important;
+  }
+
+}
+
+@media (max-width: 991px){
+
+  .dropdown-rtp{
+    display: none;
+  }
+
+  .navbar-rtp .dropdown-rtp{
+    position: absolute;
+    top: 40px;
+    border-top: 1px solid #8D8D8D;
+    width: 100%;
+    z-index: 99999999999;
+    background-color: #404040;
+    padding: 10px 0;
+    left: 0;
+  }
+
+  .navbar-rtp ul li{
+    display: block;
+  }
+
+  .navbar-rtp .dropdown-rtp li a{
+    font-size: 22px;
+    font-weight: 600;
+    padding: 10px;
+    text-transform: uppercase;
+    display: block;
+    opacity: 0.8;
+  }
+
+  .chevron-down-rtp{
+    display: inline-block;
+  }
+
+  .show-mobile-inline{
+    display: inline-flex !important;
+  }
+
+  .show-desktop-block{
+    display: block !important;
+  }
+
+  .show-desktop-inline,
+  .show-desktop-block{
+    display: none !important;
+  }
+
+}
+</style>
+
+<style>
+#sso-menu{
+  border-top-left-radius: 0 !important;
+  border-top-right-radius: 0 !important;
+  top: 40px !important;
+  right: 0 !important;
+  z-index: 99999 !important!
+}
+
+#sso-menu p{
+  font-size: 12px !important;
+  line-height: 16px !important;
+  color: #fff;
+  text-align:left;
+}
+
+#sso-menu button{
+  display:block;
+  border:0;
+  background-color: transparent;
+  color: #fff !important;
+  font-size:12px;
+  font-weight:400;
+  padding: 10px 0 10px 28px;
+  font-family: 'Inter', sans-serif;
+  position:relative;
+  cursor:pointer;
+  width: 100%;
+  text-align: left;
+  border-bottom: 1px dotted rgba(160,178,200,0.3);
+}
+
+#sso-menu button:last-child{
+  border-bottom:0;
+}
+
+#sso-menu button:hover{
+  color: #0074FF;
+}
+
+#sso-menu button::before{
+  content: ' ';
+  background-repeat: no-repeat;
+  position:absolute;
+  left: 0;
+  top:7px;
+  display:block;
+  width: 20px;
+  height: 20px;
+}
+
+#sso-menu button.sso-menu-logout::before{
+  background-image: url("data:image/svg+xml,%3Csvg width='21' height='21' viewBox='0 0 21 21' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M8.09082 3.22064H4.75749C4.31546 3.22064 3.89154 3.39624 3.57898 3.7088C3.26642 4.02136 3.09082 4.44528 3.09082 4.88731V16.554C3.09082 16.996 3.26642 17.4199 3.57898 17.7325C3.89154 18.045 4.31546 18.2206 4.75749 18.2206H8.09082' stroke='%23fff' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M12.2578 14.8873L8.09115 10.7206L12.2578 6.55396' stroke='%23fff' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M8.09082 10.7206H18.0908' stroke='%23fff' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+
+#sso-menu button.sso-menu-favorites::before{
+  background-image: url("data:image/svg+xml,%3Csvg width='21' height='21' viewBox='0 0 21 21' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M9.4688 3.83486C9.92672 2.9037 11.2543 2.9037 11.7122 3.83487L13.133 6.72394C13.3145 7.09314 13.6662 7.34935 14.0732 7.40908L17.2602 7.87663C18.2836 8.02678 18.6922 9.2841 17.9525 10.0072L15.6425 12.2655C15.349 12.5525 15.2151 12.9653 15.2842 13.3699L15.8283 16.5541C16.0029 17.5759 14.9294 18.354 14.0127 17.8701L11.174 16.3717C10.8089 16.1789 10.3721 16.1789 10.007 16.3717L7.16831 17.8701C6.25154 18.354 5.17805 17.5759 5.35266 16.5541L5.89675 13.3699C5.96589 12.9653 5.83197 12.5525 5.53844 12.2655L3.22844 10.0072C2.48879 9.2841 2.89738 8.02678 3.92083 7.87663L7.10776 7.40908C7.51483 7.34935 7.86645 7.09314 8.04801 6.72394L9.4688 3.83486Z' stroke='white' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E%0A");
+}
+
+#sso-menu button.sso-menu-manage::before{
+  background-image: url("data:image/svg+xml,%3Csvg width='20' height='20' viewBox='0 0 22 20' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M16.3191 5.4273C16.3191 5.25729 16.3864 5.09424 16.5061 4.97402C16.6258 4.85381 16.7882 4.78627 16.9574 4.78627H20.3617C20.531 4.78627 20.6933 4.85381 20.813 4.97402C20.9328 5.09424 21 5.25729 21 5.4273C21 5.59731 20.9328 5.76035 20.813 5.88057C20.6933 6.00079 20.531 6.06832 20.3617 6.06832H16.9574C16.7882 6.06832 16.6258 6.00079 16.5061 5.88057C16.3864 5.76035 16.3191 5.59731 16.3191 5.4273ZM1.6383 6.06832H12.9149V7.9914C12.9149 8.16141 12.9821 8.32446 13.1018 8.44467C13.2216 8.56489 13.3839 8.63242 13.5532 8.63242C13.7225 8.63242 13.8848 8.56489 14.0045 8.44467C14.1242 8.32446 14.1915 8.16141 14.1915 7.9914V2.86319C14.1915 2.69318 14.1242 2.53014 14.0045 2.40992C13.8848 2.2897 13.7225 2.22217 13.5532 2.22217C13.3839 2.22217 13.2216 2.2897 13.1018 2.40992C12.9821 2.53014 12.9149 2.69318 12.9149 2.86319V4.78627H1.6383C1.46901 4.78627 1.30666 4.85381 1.18695 4.97402C1.06725 5.09424 1 5.25729 1 5.4273C1 5.59731 1.06725 5.76035 1.18695 5.88057C1.30666 6.00079 1.46901 6.06832 1.6383 6.06832ZM20.3617 13.9316H10.1489C9.97965 13.9316 9.8173 13.9991 9.69759 14.1193C9.57789 14.2395 9.51064 14.4026 9.51064 14.5726C9.51064 14.7426 9.57789 14.9057 9.69759 15.0259C9.8173 15.1461 9.97965 15.2136 10.1489 15.2136H20.3617C20.531 15.2136 20.6933 15.1461 20.813 15.0259C20.9328 14.9057 21 14.7426 21 14.5726C21 14.4026 20.9328 14.2395 20.813 14.1193C20.6933 13.9991 20.531 13.9316 20.3617 13.9316ZM6.74468 11.3675C6.57539 11.3675 6.41304 11.435 6.29334 11.5552C6.17363 11.6754 6.10638 11.8385 6.10638 12.0085V13.9316H1.6383C1.46901 13.9316 1.30666 13.9991 1.18695 14.1193C1.06725 14.2395 1 14.4026 1 14.5726C1 14.7426 1.06725 14.9057 1.18695 15.0259C1.30666 15.1461 1.46901 15.2136 1.6383 15.2136H6.10638V17.1367C6.10638 17.3067 6.17363 17.4698 6.29334 17.59C6.41304 17.7102 6.57539 17.7777 6.74468 17.7777C6.91397 17.7777 7.07632 17.7102 7.19603 17.59C7.31573 17.4698 7.38298 17.3067 7.38298 17.1367V12.0085C7.38298 11.8385 7.31573 11.6754 7.19603 11.5552C7.07632 11.435 6.91397 11.3675 6.74468 11.3675Z' fill='white' stroke='white' stroke-width='0.2'/%3E%3C/svg%3E");
+}
+
+#sso-menu button.sso-menu-manage:hover::before{
+  background-image: url("data:image/svg+xml,%3Csvg width='20' height='20' viewBox='0 0 22 20' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M16.3191 5.4273C16.3191 5.25729 16.3864 5.09424 16.5061 4.97402C16.6258 4.85381 16.7882 4.78627 16.9574 4.78627H20.3617C20.531 4.78627 20.6933 4.85381 20.813 4.97402C20.9328 5.09424 21 5.25729 21 5.4273C21 5.59731 20.9328 5.76035 20.813 5.88057C20.6933 6.00079 20.531 6.06832 20.3617 6.06832H16.9574C16.7882 6.06832 16.6258 6.00079 16.5061 5.88057C16.3864 5.76035 16.3191 5.59731 16.3191 5.4273ZM1.6383 6.06832H12.9149V7.9914C12.9149 8.16141 12.9821 8.32446 13.1018 8.44467C13.2216 8.56489 13.3839 8.63242 13.5532 8.63242C13.7225 8.63242 13.8848 8.56489 14.0045 8.44467C14.1242 8.32446 14.1915 8.16141 14.1915 7.9914V2.86319C14.1915 2.69318 14.1242 2.53014 14.0045 2.40992C13.8848 2.2897 13.7225 2.22217 13.5532 2.22217C13.3839 2.22217 13.2216 2.2897 13.1018 2.40992C12.9821 2.53014 12.9149 2.69318 12.9149 2.86319V4.78627H1.6383C1.46901 4.78627 1.30666 4.85381 1.18695 4.97402C1.06725 5.09424 1 5.25729 1 5.4273C1 5.59731 1.06725 5.76035 1.18695 5.88057C1.30666 6.00079 1.46901 6.06832 1.6383 6.06832ZM20.3617 13.9316H10.1489C9.97965 13.9316 9.8173 13.9991 9.69759 14.1193C9.57789 14.2395 9.51064 14.4026 9.51064 14.5726C9.51064 14.7426 9.57789 14.9057 9.69759 15.0259C9.8173 15.1461 9.97965 15.2136 10.1489 15.2136H20.3617C20.531 15.2136 20.6933 15.1461 20.813 15.0259C20.9328 14.9057 21 14.7426 21 14.5726C21 14.4026 20.9328 14.2395 20.813 14.1193C20.6933 13.9991 20.531 13.9316 20.3617 13.9316ZM6.74468 11.3675C6.57539 11.3675 6.41304 11.435 6.29334 11.5552C6.17363 11.6754 6.10638 11.8385 6.10638 12.0085V13.9316H1.6383C1.46901 13.9316 1.30666 13.9991 1.18695 14.1193C1.06725 14.2395 1 14.4026 1 14.5726C1 14.7426 1.06725 14.9057 1.18695 15.0259C1.30666 15.1461 1.46901 15.2136 1.6383 15.2136H6.10638V17.1367C6.10638 17.3067 6.17363 17.4698 6.29334 17.59C6.41304 17.7102 6.57539 17.7777 6.74468 17.7777C6.91397 17.7777 7.07632 17.7102 7.19603 17.59C7.31573 17.4698 7.38298 17.3067 7.38298 17.1367V12.0085C7.38298 11.8385 7.31573 11.6754 7.19603 11.5552C7.07632 11.435 6.91397 11.3675 6.74468 11.3675Z' fill='%230074FF' stroke='%230074FF' stroke-width='0.2'/%3E%3C/svg%3E");
+}
+
+#sso-menu button.sso-menu-favorites:hover::before{
+  background-image: url("data:image/svg+xml,%3Csvg width='21' height='21' viewBox='0 0 21 21' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M9.4688 3.83486C9.92672 2.9037 11.2543 2.9037 11.7122 3.83487L13.133 6.72394C13.3145 7.09314 13.6662 7.34935 14.0732 7.40908L17.2602 7.87663C18.2836 8.02678 18.6922 9.2841 17.9525 10.0072L15.6425 12.2655C15.349 12.5525 15.2151 12.9653 15.2842 13.3699L15.8283 16.5541C16.0029 17.5759 14.9294 18.354 14.0127 17.8701L11.174 16.3717C10.8089 16.1789 10.3721 16.1789 10.007 16.3717L7.16831 17.8701C6.25154 18.354 5.17805 17.5759 5.35266 16.5541L5.89675 13.3699C5.96589 12.9653 5.83197 12.5525 5.53844 12.2655L3.22844 10.0072C2.48879 9.2841 2.89738 8.02678 3.92083 7.87663L7.10776 7.40908C7.51483 7.34935 7.86645 7.09314 8.04801 6.72394L9.4688 3.83486Z' stroke='%230074FF' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E%0A");
+}
+
+#sso-menu button.sso-menu-logout:hover::before{
+  background-image: url("data:image/svg+xml,%3Csvg width='21' height='21' viewBox='0 0 21 21' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M8.09082 3.22064H4.75749C4.31546 3.22064 3.89154 3.39624 3.57898 3.7088C3.26642 4.02136 3.09082 4.44528 3.09082 4.88731V16.554C3.09082 16.996 3.26642 17.4199 3.57898 17.7325C3.89154 18.045 4.31546 18.2206 4.75749 18.2206H8.09082' stroke='%230074FF' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M12.2578 14.8873L8.09115 10.7206L12.2578 6.55396' stroke='%230074FF' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M8.09082 10.7206H18.0908' stroke='%230074FF' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+
+@media (max-width: 1022px) {
+
+  #sso-menu{
+    background-color: rgba(36, 35, 37, 0.9) !important;
+    width:100% !important;
+    position: fixed !important;
+    left: 0 !important;
+  }
+
+  #sso-menu button,
+  #sso-menu p{
+    font-size: 22px !important;
+    font-weight:500 !important;
+  }
+
+  #sso-menu button::before{
+    top: 16px !important;
+  }
+
+}
+</style>
+
+<script>
+$(document).ready(function(){
+
+  $('.logo-rtp').click(function(){
+    if ($(window).width() < 992) {
+      $('.dropdown-rtp').slideToggle();
+      $('.chevron-down-rtp').toggleClass('rotate-chevron');
+      $(this).attr('aria-expanded', function (i, attr) {
+          return attr == 'true' ? 'false' : 'true';
+      });
+    }
+  });
+
+  if (typeof RTPSSOHELPER  !== 'undefined') {
+    const placeholder = document.getElementById('sso-placeholder');
+    console.log('placeholder', placeholder);
+
+    //var sso = RTPSSOHELPER.createSSOObject({sso:sso, ut: (1000*60*60*5), placeholder: placeholder, menu: menu, debug:true});
+    var sso = RTPSSOHELPER.createSSOObject({sso:sso, ut: (1000*60*60*5), placeholder: placeholder, debug:true});
+  }
+
+});
+
+//ROTATE THE CHEVRON - falta implementar só acontecer em mobile
+// var logo = document.querySelector('.logo-rtp');
+// var chevron = document.querySelector('.chevron-down-rtp');
+//
+// logo.onclick = function() {
+//   chevron.classList.toggle('rotate-chevron');
+// }
+</script>
+
+    	<div class="mask-body"></div>
+
+		<div class="container">
+			<div class="row">
+				<div class="w-100">
+					<nav class="navbar navbar-expand-lg p-0" aria-label="RTP Antena 3">
+												<a class="navbar-logo col-8 col-md-2 h-100 mr-auto" href="https://antena3.rtp.pt/" title="Aceder à página inicial">
+							<img src="https://antena3.rtp.pt/wp-content/themes/antena3/includes/img/RTP_antena_3_horz_neg.png" alt="RTP Antena 3" width="130">
+						</a>
+												<button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarNavDropdown" aria-controls="navbarNavDropdown" aria-expanded="false" aria-label="Alternar menu de navegação">
+						<div class="navbar-toggler-icon">
+							<div class="bar1"></div>
+							<div class="invis"></div>
+							<div class="bar3"></div>
+						</div>
+						</button>
+						<div class="collapse navbar-collapse" id="navbarNavDropdown">
+
+							<div class="search-input-mobile d-block d-lg-none">
+								
+<form role="search" method="get" class="search-form" action="https://antena3.rtp.pt/">
+    <label for="search-form-6b173b5f420ee" class="sr-only">Pesquisar no site</label>
+    <input type="search" 
+           id="search-form-6b173b5f420ee" 
+           class="search-control" 
+           placeholder="pesquisar_" 
+           value="" 
+           name="s" 
+           required>
+    <button type="submit" 
+            class="search-submit" 
+            style="display:none;" 
+            aria-label="Submeter pesquisa">
+        <span class="sr-only">Pesquisar</span>
+    </button>
+    <button type="button" 
+            class="close-btn d-none d-lg-block" 
+            aria-label="Fechar barra de pesquisa">
+        <i class="fal fa-times" aria-hidden="true"></i>
+    </button>
+</form>
+								<button class="close-btn" type="button" aria-label="Fechar pesquisa"><i class="fal fa-search" aria-hidden="true"></i></button>
+							</div>
+
+								
+							<ul class="navbar-nav h-100 w-100">
+								<li class="nav-item h-100">
+								<a class="nav-link h-100" href="https://antena3.rtp.pt/programas/" title="Aceder a Programas">Programas</a>
+								</li>
+								<li class="nav-item h-100">
+								<a class="nav-link h-100" href="https://antena3.rtp.pt/podcasts/" title="Aceder a Podcasts">Podcasts</a>
+								</li>
+								<li class="nav-item h-100">
+									<a class="nav-link h-100" href="https://antena3.rtp.pt/videos/" title="Aceder a Vídeos">Vídeos</a>
+								</li>
+								<li class="nav-item h-100">
+									<a class="nav-link h-100" href="https://antena3.rtp.pt/artigos/" title="Aceder a Artigos">Artigos</a>
+								</li>
+								<li class="nav-item h-100">
+									<a class="nav-link h-100" href="https://antena3.rtp.pt/agenda/" title="Aceder a Agenda">Agenda</a>
+								</li>
+								<li class="nav-item h-100 d-block d-lg-none">
+									<a class="nav-link h-100" href="https://antena3.rtp.pt/ja-tocou/" title="Aceder à página Já Tocou">O que já tocou</a>
+								</li>
+								<li class="nav-item h-100 d-block d-lg-none">
+									<a class="nav-link h-100" href="https://antena3.rtp.pt/programacao/" title="Aceder à Programação">Programação</a>
+								</li>
+							</ul>
+
+								
+								<div class="nav-social-mobile">
+									<ul class="list-unstyled m-0 nav-social-links text-center d-block d-lg-none">
+																		<li>
+										<a href="https://www.instagram.com/antena3rtp/" target="_blank" rel="noopener noreferrer" aria-label="Aceder ao Instagram da RTP Antena 3">
+											<i class="fa-brands fa-instagram" aria-hidden="true"></i>
+											<span class="sr-only">Aceder ao Instagram da RTP Antena 3</span>
+										</a>
+									</li>
+																											<li>
+										<a href="https://www.youtube.com/antena3rtp" target="_blank" rel="noopener noreferrer" aria-label="Aceder ao YouTube da RTP Antena 3">
+											<i class="fa-brands fa-youtube" aria-hidden="true"></i>
+											<span class="sr-only">Aceder ao YouTube da RTP Antena 3</span>
+										</a>
+									</li>
+																											<li>
+										<a href="https://wa.me/924125258" target="_blank" rel="noopener noreferrer" aria-label="Aceder ao WhatsApp da RTP Antena 3">
+											<i class="fa-brands fa-whatsapp" aria-hidden="true"></i>
+											<span class="sr-only">Aceder ao WhatsApp da RTP Antena 3</span>
+										</a>
+									</li>
+																		</ul>
+								</div>
+
+								<div class="ml-auto search-icon-container d-none d-lg-flex">
+
+									<button class="search-icon" type="button" aria-label="Abrir campo de pesquisa">
+										<i class="fal fa-search" aria-hidden="true"></i>
+									</button>
+
+									<div class="search-input">
+										
+<form role="search" method="get" class="search-form" action="https://antena3.rtp.pt/">
+    <label for="search-form-6b173b5f44f8c" class="sr-only">Pesquisar no site</label>
+    <input type="search" 
+           id="search-form-6b173b5f44f8c" 
+           class="search-control" 
+           placeholder="pesquisar_" 
+           value="" 
+           name="s" 
+           required>
+    <button type="submit" 
+            class="search-submit" 
+            style="display:none;" 
+            aria-label="Submeter pesquisa">
+        <span class="sr-only">Pesquisar</span>
+    </button>
+    <button type="button" 
+            class="close-btn d-none d-lg-block" 
+            aria-label="Fechar barra de pesquisa">
+        <i class="fal fa-times" aria-hidden="true"></i>
+    </button>
+</form>
+									</div>
+
+									<div class="theme-container" tabindex="0" role="button" aria-label="Mudar entre o tema escuro e claro">
+										<div class="theme__switcher">
+											<div class="switcher">
+												<input class="sr-only" type="checkbox" id="theme_switcher" checked aria-label="Mudar entre o tema escuro e claro">
+												<label for="theme_switcher"></label>
+											</div>
+										</div>
+									</div>
+
+								</div>
+
+						</div>
+					</nav>
+				</div>
+			</div>
+
+   		 
+<div class="row playing-now-section" id="epg-live">
+
+  <button type="button" 
+          class="d-none d-md-block col-2 playing-now-img btn-unstyled" 
+          id="liveImagem"
+          onclick="window.open('https://www.rtp.pt/play/popup/antena3', '_blank', 'height=690,width=360,noopener,noreferrer');"
+          aria-label="Ouvir Antena 3 em direto - Abre janela popup">
+  </button>
+
+  <div class="col-12 col-md-6 playing-now-data">
+    <a href="javascript:void(0);" 
+            class="playing-now-data-container" 
+            onclick="window.open('https://www.rtp.pt/play/popup/antena3', '_blank', 'height=690,width=360,noopener,noreferrer');"
+            aria-label="Ouvir Antena 3 em direto - Abre janela popup">
+      <div class="playing-now-icon-section">
+        <span class="playing-now-icon" aria-hidden="true">
+          <i class="fas fa-play" aria-hidden="true"></i>
+        </span>
+      </div>
+      <div class="playing-now-live w-100">
+        <p class="program-title" id="liveTitulo">_</p>
+        <p class="program-description" id="animador">_</p>
+      </div>
+      <div class="playing-now-label-section float-right">
+        <span class="playing-now-label" aria-hidden="true">
+          NO AR
+          <i class="far fa-signal-stream" aria-hidden="true"></i>
+        </span>
+      </div>
+      <div class="playing-now-progress-bar">
+
+        <svg class="soundwaves" viewBox="0 0 515 17" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+  <defs>
+   <linearGradient id="grad">
+      <stop offset="0%" style="stop-color:#FF6800;" />
+      <stop class="time-gone" offset="0" style="stop-color:#FF6800;" />
+      <stop class="time-gone" offset="0" style="stop-color:#C4C4C4;" />
+      <stop offset="100%" style="stop-color:#C4C4C4;" />
+   </linearGradient>
+ </defs>
+  <g stroke="none" stroke-width="1" fill="url(#grad)" fill-rule="evenodd">
+      <path d="M1,11 L2,11 L2,17 L1,17 L1,11 Z M5,6 L6,6 L6,17 L5,17 L5,6 Z M9,5 L10,5 L10,17 L9,17 L9,5 Z M13,6 L14,6 L14,17 L13,17 L13,6 Z M17,10 L18,10 L18,17 L17,17 L17,10 Z M21,4 L22,4 L22,17 L21,17 L21,4 Z M25,6 L26,6 L26,17 L25,17 L25,6 Z M29,5 L30,5 L30,17 L29,17 L29,5 Z M33,4 L34,4 L34,17 L33,17 L33,4 Z M37,0 L38,0 L38,17 L37,17 L37,0 Z M41,4 L42,4 L42,17 L41,17 L41,4 Z M45,9 L46,9 L46,17 L45,17 L45,9 Z M49,4 L50,4 L50,17 L49,17 L49,4 Z M53,5 L54,5 L54,17 L53,17 L53,5 Z M57,11 L58,11 L58,17 L57,17 L57,11 Z M61,6 L62,6 L62,17 L61,17 L61,6 Z M65,6 L66,6 L66,17 L65,17 L65,6 Z M69,7 L70,7 L70,17 L69,17 L69,7 Z M73,9 L74,9 L74,17 L73,17 L73,9 Z M77,4 L78,4 L78,17 L77,17 L77,4 Z M81,7 L82,7 L82,17 L81,17 L81,7 Z M85,4 L86,4 L86,17 L85,17 L85,4 Z M89,5 L90,5 L90,17 L89,17 L89,5 Z M93,0 L94,0 L94,17 L93,17 L93,0 Z M97,5 L98,5 L98,17 L97,17 L97,5 Z M101,9 L102,9 L102,17 L101,17 L101,9 Z M105,5 L106,5 L106,17 L105,17 L105,5 Z M109,5 L110,5 L110,17 L109,17 L109,5 Z M113,11 L114,11 L114,17 L113,17 L113,11 Z M129,10 L130,10 L130,17 L129,17 L129,10 Z M133,4 L134,4 L134,17 L133,17 L133,4 Z M137,7 L138,7 L138,17 L137,17 L137,7 Z M141,5 L142,5 L142,17 L141,17 L141,5 Z M145,4 L146,4 L146,17 L145,17 L145,4 Z M149,0 L150,0 L150,17 L149,17 L149,0 Z M153,4 L154,4 L154,17 L153,17 L153,4 Z M157,9 L158,9 L158,17 L157,17 L157,9 Z M161,4 L162,4 L162,17 L161,17 L161,4 Z M165,7 L166,7 L166,17 L165,17 L165,7 Z M169,13 L170,13 L170,17 L169,17 L169,13 Z M173,11 L174,11 L174,17 L173,17 L173,11 Z M177,7 L178,7 L178,17 L177,17 L177,7 Z M181,6 L182,6 L182,17 L181,17 L181,6 Z M185,7 L186,7 L186,17 L185,17 L185,7 Z M189,10 L190,10 L190,17 L189,17 L189,10 Z M193,4 L194,4 L194,17 L193,17 L193,4 Z M197,6 L198,6 L198,17 L197,17 L197,6 Z M201,5 L202,5 L202,17 L201,17 L201,5 Z M205,5 L206,5 L206,17 L205,17 L205,5 Z M209,0 L210,0 L210,17 L209,17 L209,0 Z M213,5 L214,5 L214,17 L213,17 L213,5 Z M217,9 L218,9 L218,17 L217,17 L217,9 Z M221,5 L222,5 L222,17 L221,17 L221,5 Z M225,10 L226,10 L226,17 L225,17 L225,10 Z M229,12 L230,12 L230,17 L229,17 L229,12 Z M233,6 L234,6 L234,17 L233,17 L233,6 Z M237,6 L238,6 L238,17 L237,17 L237,6 Z M241,7 L242,7 L242,17 L241,17 L241,7 Z M245,9 L246,9 L246,17 L245,17 L245,9 Z M249,5 L250,5 L250,17 L249,17 L249,5 Z M253,7 L254,7 L254,17 L253,17 L253,7 Z M257,8 L258,8 L258,17 L257,17 L257,8 Z M261,10 L262,10 L262,17 L261,17 L261,10 Z M265,0 L266,0 L266,17 L265,17 L265,0 Z M269,4 L270,4 L270,17 L269,17 L269,4 Z M273,9 L274,9 L274,17 L273,17 L273,9 Z M277,5 L278,5 L278,17 L277,17 L277,5 Z M281,7 L282,7 L282,17 L281,17 L281,7 Z M285,12 L286,12 L286,17 L285,17 L285,12 Z M289,7 L290,7 L290,17 L289,17 L289,7 Z M293,6 L294,6 L294,17 L293,17 L293,6 Z M297,7 L298,7 L298,17 L297,17 L297,7 Z M301,10 L302,10 L302,17 L301,17 L301,10 Z M305,4 L306,4 L306,17 L305,17 L305,4 Z M309,2 L310,2 L310,17 L309,17 L309,2 Z M313,4 L314,4 L314,17 L313,17 L313,4 Z M317,8 L318,8 L318,17 L317,17 L317,8 Z M321,5 L322,5 L322,17 L321,17 L321,5 Z M325,5 L326,5 L326,17 L325,17 L325,5 Z M329,0 L330,0 L330,17 L329,17 L329,0 Z M333,4 L334,4 L334,17 L333,17 L333,4 Z M337,9 L338,9 L338,17 L337,17 L337,9 Z M341,5 L342,5 L342,17 L341,17 L341,5 Z M345,5 L346,5 L346,17 L345,17 L345,5 Z M349,12 L350,12 L350,17 L349,17 L349,12 Z M353,11 L354,11 L354,17 L353,17 L353,11 Z M357,7 L358,7 L358,17 L357,17 L357,7 Z M361,5 L362,5 L362,17 L361,17 L361,5 Z M365,7 L366,7 L366,17 L365,17 L365,7 Z M369,12 L370,12 L370,17 L369,17 L369,12 Z M373,3 L374,3 L374,17 L373,17 L373,3 Z M377,1 L378,1 L378,17 L377,17 L377,1 Z M381,3 L382,3 L382,17 L381,17 L381,3 Z M385,0 L386,0 L386,17 L385,17 L385,0 Z M389,5 L390,5 L390,17 L389,17 L389,5 Z M393,9 L394,9 L394,17 L393,17 L393,9 Z M397,5 L398,5 L398,17 L397,17 L397,5 Z M401,5 L402,5 L402,17 L401,17 L401,5 Z M405,11 L406,11 L406,17 L405,17 L405,11 Z M409,7 L410,7 L410,17 L409,17 L409,7 Z M413,6 L414,6 L414,17 L413,17 L413,6 Z M417,8 L418,8 L418,17 L417,17 L417,8 Z M421,11 L422,11 L422,17 L421,17 L421,11 Z M425,4 L426,4 L426,17 L425,17 L425,4 Z M429,6 L430,6 L430,17 L429,17 L429,6 Z M433,5 L434,5 L434,17 L433,17 L433,5 Z M437,4 L438,4 L438,17 L437,17 L437,4 Z M441,1 L442,1 L442,17 L441,17 L441,1 Z M445,4 L446,4 L446,17 L445,17 L445,4 Z M449,10 L450,10 L450,17 L449,17 L449,10 Z M453,5 L454,5 L454,17 L453,17 L453,5 Z M457,5 L458,5 L458,17 L457,17 L457,5 Z M461,12 L462,12 L462,17 L461,17 L461,12 Z M465,6 L466,6 L466,17 L465,17 L465,6 Z M469,7 L470,7 L470,17 L469,17 L469,7 Z M473,11 L474,11 L474,17 L473,17 L473,11 Z M477,5 L478,5 L478,17 L477,17 L477,5 Z M481,7 L482,7 L482,17 L481,17 L481,7 Z M485,3 L486,3 L486,17 L485,17 L485,3 Z M489,5 L490,5 L490,17 L489,17 L489,5 Z M493,1 L494,1 L494,17 L493,17 L493,1 Z M497,5 L498,5 L498,17 L497,17 L497,5 Z M501,10 L502,10 L502,17 L501,17 L501,10 Z M505,5 L506,5 L506,17 L505,17 L505,5 Z M509,5 L510,5 L510,17 L509,17 L509,5 Z M513,14 L514,14 L514,17 L513,17 L513,14 Z M117,7 L118,7 L118,17 L117,17 L117,7 Z M125,7 L126,7 L126,17 L125,17 L125,7 Z M121,6 L122,6 L122,17 L121,17 L121,6 Z"></path>
+  </g>
+</svg>
+
+      </div>
+    </a>
+  </div>
+
+  <div class="d-none d-md-block col-4 next-playing">
+    <a href="https://antena3.rtp.pt/programacao/" 
+       class="pill-btn red border-red float-right d-none d-lg-block" 
+       aria-label="Ver programação completa da Antena 3">
+      PROGRAMAÇÃO
+      <i class="fal fa-chevron-right" aria-hidden="true"></i>
+    </a>
+    <a href="https://antena3.rtp.pt/ja-tocou/" 
+       aria-label="Ver o que já tocou na Antena 3">
+      <span class="next-playing-label">
+        <svg width="16" height="16" viewBox="0 0 16 16" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" id="ja-tocou">
+<g clip-path="url(#clip0_2851_84023)">
+<path d="M3.55847 9.26221C5.36 9.26221 6.82044 7.80178 6.82044 6.00024C6.82044 4.19871 5.36 2.73828 3.55847 2.73828C1.75694 2.73828 0.296509 4.19871 0.296509 6.00024C0.296509 7.80178 1.75694 9.26221 3.55847 9.26221Z" fill="#E5272A"/>
+<path d="M2.66882 4.87427C2.66882 4.71899 2.83962 4.62433 2.9713 4.70662L4.77293 5.83264C4.89682 5.91007 4.89682 6.0905 4.77293 6.16793L2.9713 7.29395C2.83962 7.37625 2.66882 7.28159 2.66882 7.12631V4.87427Z" fill="white"/>
+</g>
+<line x1="9" y1="4.25" x2="16" y2="4.25" stroke-width="1.5"/>
+<line x1="9" y1="8.25" x2="16" y2="8.25" stroke-width="1.5"/>
+<line x1="6.55671e-08" y1="12.25" x2="16" y2="12.25" stroke-width="1.5"/>
+<defs>
+<clipPath id="clip0_2851_84023">
+<rect width="7.11701" height="7.11701" fill="white" transform="translate(0 2.44141)"/>
+</clipPath>
+</defs>
+</svg>
+
+<style media="screen">
+.theme--day #ja-tocou line {
+  stroke: #404040;
+}
+
+.theme--night #ja-tocou line {
+  stroke: #fff;
+}
+</style>
+        O QUE JÁ TOCOU<i class="fal fa-chevron-right" aria-hidden="true"></i>
+      </span>
+    </a>
+    <div class="next-playing-label-data d-flex">
+      <span class="next-playing-label-date" id="nexthorainicio"></span>
+      <span class="next-playing-label-title" id="nextTitulo"></span>
+    </div>
+    <span class="next-playing-label-description" id="nextAnimador"></span>
+    
+          <div class="nav-social-desktop">
+        <ul class="list-unstyled m-0 nav-social-links text-center d-md-none d-lg-block">
+                      <li>
+              <a href="https://www.instagram.com/antena3rtp/" 
+                 target="_blank" 
+                 rel="noopener noreferrer"
+                 aria-label="Aceder ao Instagram da RTP Antena 3">
+                <i class="fa-brands fa-instagram" aria-hidden="true"></i> 
+              </a>
+            </li>
+                                <li>
+              <a href="https://www.youtube.com/antena3rtp" 
+                 target="_blank" 
+                 rel="noopener noreferrer"
+                 aria-label="Aceder ao YouTube da RTP Antena 3">
+                <i class="fa-brands fa-youtube" aria-hidden="true"></i>          
+              </a>
+            </li>
+                                <li>
+              <a href="https://wa.me/924125258" 
+                 target="_blank" 
+                 rel="noopener noreferrer"
+                 aria-label="Aceder ao WhatsApp da RTP Antena 3">
+                <i class="fa-brands fa-whatsapp" aria-hidden="true"></i>
+              </a>
+            </li>
+                  </ul>
+      </div>
+      </div>
+
+</div>
+
+	</div>
+
+<main id="main">
+
+<script>
+/**********************************************************
+** Theme Switcher and Cookie Creation
+/**********************************************************/
+
+function setCookie(cname,cvalue,exdays) {
+    var now = new Date();
+    now.setTime(now.getTime() + 60 * 60 * 24 * 1000 * 7);
+    document.cookie = cname + "=" + cvalue + ";" + "expires=" + now.toUTCString() + "; path=/; SameSite=Lax";
+}
+
+function getCookie(cname) {
+    var name = cname + "=";
+    var decodedCookie = decodeURIComponent(document.cookie);
+    var ca = decodedCookie.split(';');
+    for(var i = 0; i < ca.length; i++) {
+            var c = ca[i];
+            while (c.charAt(0) == ' ') {
+                    c = c.substring(1);
+            }
+            if (c.indexOf(name) == 0) {
+                    return c.substring(name.length, c.length);
+            }
+    }
+    return "";
+}
+
+function checkCookie() {
+    var cook = getCookie("css_state");
+    if (cook == 'theme--night') {
+        jQuery('.theme').removeClass('theme--day');
+        jQuery('.theme').addClass('theme--night');
+        jQuery("#theme_switcher").prop("checked", false);
+    } else {
+        jQuery('.theme').removeClass('theme--night');
+        jQuery('.theme').addClass('theme--day');
+        jQuery("#theme_switcher").prop("checked", true);
+    }
+}
+checkCookie();
+
+class ThemeSwitcher {
+    constructor(options) {
+        this.options = options || {};
+        this.wrapper  = document.querySelector(this.options.wrapper);
+        this.switcher = document.querySelector(this.options.switcher);
+        this.theme    = '';
+
+        if(this.wrapper && this.switcher)  {
+            this.init();
+            jQuery('#overlay').show();
+        }
+    }
+
+    switch() {
+        if(this.switcher.checked) {
+            this.wrapper.classList.add(this.theme+this.options.prefix.day);
+            this.wrapper.classList.remove(this.theme+this.options.prefix.night);
+            setCookie("css_state", 'theme--day', 20);
+        } else {
+            this.wrapper.classList.add(this.theme+this.options.prefix.night);
+            this.wrapper.classList.remove(this.theme+this.options.prefix.day);
+            setCookie("css_state", 'theme--night', 20);
+        }
+    }
+
+    init() {
+        this.theme = this.options.wrapper.replace(/\./gi, '');
+        this.switcher.addEventListener('change', evt => this.switch());
+        this.switch();
+    }
+}
+
+let theme = new ThemeSwitcher({
+    wrapper:  '.theme',
+    switcher: '#theme_switcher',
+    prefix: {
+        day: '--day',
+        night: '--night'
+    }
+});
+
+// change theme switcher with enter key and space bar
+jQuery(document).ready(function ($) {
+    $(document).on('keydown', function (event) {      
+        if ($('.theme-container:focus').length > 0) {
+            if (event.key === "Enter" || event.key === " ") {
+                event.preventDefault();
+                if ($('#theme_switcher').is(':checked')) {
+                    $('#theme_switcher').prop('checked', false);
+                    $('.theme').removeClass('theme--day');
+                    $('.theme').addClass('theme--night');
+                    setCookie("css_state", 'theme--night', 20);
+                } else {
+                    $('#theme_switcher').prop('checked', true);
+                    $('.theme').removeClass('theme--night');
+                    $('.theme').addClass('theme--day');
+                    setCookie("css_state", 'theme--day', 20);
+                }
+            }
+        }
+    });
+    
+    // Convert search icon link to button behavior
+    $('.search-icon').on('click', function(e) {
+        e.preventDefault();
+        $('.search-input').toggleClass('active');
+        $('.search-input input[type="search"]').focus();
+    });
+    
+    // Convert close button link to button behavior
+    $('.search-input-mobile .close-btn').on('click', function(e) {
+        e.preventDefault();
+        $('.search-input-mobile').toggleClass('active');
+    });
+});
+</script>
+
+<div class="container main-section">
+
+  <div class="row">
+
+    
+<div class="col-12 mb-3 px-15 p-lg-0">
+  <div class="section-header">
+          <h1 class="m-0">
+        Playlists      </h1>
+      </div>
+</div>
+
+    
+    <div class="col-12 section-list">
+      <div class="row">
+                  
+            
+                          <div class="col-6 col-sm-4 col-md-3 section-item mb-4">
+                <a href="https://antena3.rtp.pt/playlist/produtos-estrela/" 
+                   aria-label="Ouvir playlist: Produtos Estrela">
+                  <img class="w-100 lazyload" 
+                       data-sizes="auto" 
+                       src="https://antena3.rtp.pt/wp-content/themes/antena3/includes/img/ll-300x300.png" 
+                       data-src="https://antena3.rtp.pt/wp-content/uploads/2026/11/ProdutosEstrela_1500x1500_01-3-300x300.jpg" 
+                       alt="Produtos Estrela">
+                </a>
+              </div>
+            
+          
+            
+                          <div class="col-6 col-sm-4 col-md-3 section-item mb-4">
+                <a href="https://antena3.rtp.pt/playlist/sexta-da-musica-nova/" 
+                   aria-label="Ouvir playlist: Sexta da Música Nova">
+                  <img class="w-100 lazyload" 
+                       data-sizes="auto" 
+                       src="https://antena3.rtp.pt/wp-content/themes/antena3/includes/img/ll-300x300.png" 
+                       data-src="https://antena3.rtp.pt/wp-content/uploads/2026/02/Sexta-da-Musica-Nova-1-300x300.png" 
+                       alt="Sexta da Música Nova">
+                </a>
+              </div>
+            
+          
+            
+                          <div class="col-6 col-sm-4 col-md-3 section-item mb-4">
+                <a href="https://antena3.rtp.pt/playlist/a3-30/" 
+                   aria-label="Ouvir playlist: A3.30">
+                  <img class="w-100 lazyload" 
+                       data-sizes="auto" 
+                       src="https://antena3.rtp.pt/wp-content/themes/antena3/includes/img/ll-300x300.png" 
+                       data-src="https://antena3.rtp.pt/wp-content/uploads/2026/01/a3.30-com-logo-300x300.jpg" 
+                       alt="A3.30">
+                </a>
+              </div>
+            
+          
+            
+                          <div class="col-6 col-sm-4 col-md-3 section-item mb-4">
+                <a href="https://antena3.rtp.pt/playlist/avenidas-novas/" 
+                   aria-label="Ouvir playlist: Avenidas Novas">
+                  <img class="w-100 lazyload" 
+                       data-sizes="auto" 
+                       src="https://antena3.rtp.pt/wp-content/themes/antena3/includes/img/ll-300x300.png" 
+                       data-src="https://antena3.rtp.pt/wp-content/uploads/2024/06/Avenidas-Novas-300x300.png" 
+                       alt="Avenidas Novas">
+                </a>
+              </div>
+            
+                        </div>
+    </div>
+  </div>
+
+  
+</div>
+
+
+</main>
+
+
+<div class="container-fluid footer-social px-0">
+  <div class="container">
+    <div class="row">
+
+      <div class="col-12">
+        <div class="row align-items-center">
+
+          <div class="col d-none d-lg-block logo-holder">
+          </div>
+
+          <p class="col m-0 follow-us text-md-center d-md-block d-none">Segue-nos nas redes sociais</p>
+
+          <div class="col-12 col-sm-6 col-md">
+            <div class="spacer">
+              <p class="follow-us text-md-center d-block d-md-none">Segue-nos nas redes sociais</p>
+              <ul class="list-unstyled m-0 footer-social-links">
+                                  <li>
+                    <a href="https://www.instagram.com/antena3rtp/" 
+                       target="_blank" 
+                       rel="noopener noreferrer"
+                       aria-label="Aceder ao Instagram da RTP Antena 3">
+                      <i class="fa-brands fa-instagram" aria-hidden="true"></i>
+                    </a>
+                  </li>
+                                                  <li>
+                    <a href="https://www.youtube.com/antena3rtp" 
+                       target="_blank" 
+                       rel="noopener noreferrer"
+                       aria-label="Aceder ao YouTube da RTP Antena 3">
+                      <i class="fa-brands fa-youtube" aria-hidden="true"></i>
+                    </a>
+                  </li>
+                                                  <li>
+                    <a href="https://wa.me/924125258" 
+                       target="_blank" 
+                       rel="noopener noreferrer"
+                       aria-label="Aceder ao WhatsApp da RTP Antena 3">
+                      <i class="fa-brands fa-whatsapp" aria-hidden="true"></i>
+                    </a>
+                  </li>
+                              </ul>
+            </div>
+          </div>
+
+          <div class="col-12 col-sm-6 col-md footer-store-links">
+            <p>Instala a aplicação <b>RTP Play</b></p>
+            <ul class="list-unstyled m-0">
+              <li>
+                <a href="https://itunes.apple.com/pt/app/rtp/id923424585" 
+                   target="_blank" 
+                   rel="noopener noreferrer"
+                   aria-label="Descarregar a aplicação RTP Play da Apple Store">
+                  <img src="https://antena3.rtp.pt/wp-content/themes/antena3/includes/img/ios_appstore.svg" 
+                       alt="Apple Store">
+                </a>
+              </li>
+              <li>
+                <a href="https://play.google.com/store/apps/details?id=pt.rtp.play" 
+                   target="_blank" 
+                   rel="noopener noreferrer"
+                   aria-label="Descarregar a aplicação RTP Play do Google Play">
+                  <img src="https://antena3.rtp.pt/wp-content/themes/antena3/includes/img/android_playstore.svg" 
+                       alt="Google Play">
+                </a>
+              </li>
+            </ul>
+          </div>
+
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<div class="container-fluid px-0 bg-gray-light-3 pre-footer">
+  <div class="container">
+
+      <ul id="menu-menu-1" class="pre-footer-nav row list-unstyled m-0 text-center"><li id="menu-item-33344" class="menu-item menu-item-type-post_type menu-item-object-page menu-item-33344 "><a title="Aceder a Perfil da Rádio" href="https://antena3.rtp.pt/perfil-da-estacao/"><span class="glyphicon Aceder a Perfil da Rádio"></span>&nbsp;Perfil da Rádio</a></li>
+<li id="menu-item-33345" class="menu-item menu-item-type-post_type menu-item-object-page menu-item-33345 "><a title="Aceder a Contactos" href="https://antena3.rtp.pt/contactos/"><span class="glyphicon Aceder a Contactos"></span>&nbsp;Contactos</a></li>
+<li id="menu-item-33346" class="menu-item menu-item-type-post_type menu-item-object-page menu-item-33346 "><a title="Aceder a Frequências" href="https://antena3.rtp.pt/frequencias/"><span class="glyphicon Aceder a Frequências"></span>&nbsp;Frequências</a></li>
+<li id="menu-item-33347" class="menu-item menu-item-type-post_type menu-item-object-page menu-item-33347 "><a title="Aceder a Programação" href="https://antena3.rtp.pt/programacao/"><span class="glyphicon Aceder a Programação"></span>&nbsp;Programação</a></li>
+</ul>
+  </div>
+</div>
+
+<div id="colophon">
+
+  <script type="speculationrules">
+{"prefetch":[{"source":"document","where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":["/wp-*.php","/wp-admin/*","/wp-content/uploads/*","/wp-content/*","/wp-content/plugins/*","/wp-content/themes/antena3/*","/*\\?(.+)"]}},{"not":{"selector_matches":"a[rel~=\"nofollow\"]"}},{"not":{"selector_matches":".no-prefetch, .no-prefetch a"}}]},"eagerness":"conservative"}]}
+</script>
+<script id="yith-infinitescroll-js" src="https://antena3.rtp.pt/wp-content/plugins/yith-infinite-scrolling/assets/js/yith.infinitescroll.min.js?ver=2.8.0"></script>
+<script id="yith-infs-js-extra">
+var yith_infs = {"navSelector":"ul.pagination","nextSelector":"li.next a","itemSelector":".scroll-item","contentSelector":".infinite-scroll","loader":"https://antena3.rtp.pt/wp-content/uploads/2025/10/loader_resize.gif","shop":""};
+//# sourceURL=yith-infs-js-extra
+</script>
+<script id="yith-infs-js" src="https://antena3.rtp.pt/wp-content/plugins/yith-infinite-scrolling/assets/js/yith-infs.min.js?ver=2.8.0"></script>
+<script id="rtp-common-analytics-js" src="//www.rtp.pt/common/js/analytics.js?ver=20180524"></script>
+<script id="rtp-player-js" src="//www.rtp.pt/common/player/build/rtp-player-9.2.0.min.js?ver=30072026"></script>
+<script id="rtp-common-dfp-js" src="//www.rtp.pt/common/js/dfp.js?ver=30072026"></script>
+<script id="antena3-js-js" src="https://antena3.rtp.pt/wp-content/themes/antena3/includes/js/scripts.js?ver=30072026"></script>
+<script id="antena3-bootstrap-js-js" src="https://antena3.rtp.pt/wp-content/themes/antena3/includes/js/bootstrap.bundle.min.js?ver=30072026"></script>
+<script id="antena3-owlCarousel-js-js" src="https://antena3.rtp.pt/wp-content/themes/antena3/includes/js/owl.carousel.min.js?ver=30072026"></script>
+<script id="mediaelement-core-js-before">
+var mejsL10n = {"language":"pt","strings":{"mejs.download-file":"Descarregar ficheiro","mejs.install-flash":"Est\u00e1 a usar um navegador sem Flash Player activado ou instalado. Por favor, active o plugin Flash Player ou descarregue a vers\u00e3o mais recente em https://get.adobe.com/flashplayer/.","mejs.fullscreen":"Ecr\u00e3 inteiro","mejs.play":"Reproduzir","mejs.pause":"Pausa","mejs.time-slider":"Indicador de tempo","mejs.time-help-text":"Use as setas esquerda/direita para recuar/avan\u00e7ar um segundo, ou use as setas baixo/cima para recuar/avan\u00e7ar dez segundos.","mejs.live-broadcast":"Emiss\u00e3o em directo","mejs.volume-help-text":"Use as setas cima/baixo para aumentar ou diminuir o volume.","mejs.unmute":"Ligar som","mejs.mute":"Mudo","mejs.volume-slider":"Indicador de volume","mejs.video-player":"Reprodutor de v\u00eddeo","mejs.audio-player":"Reprodutor de \u00e1udio","mejs.captions-subtitles":"Legendas/Legendas para surdos","mejs.captions-chapters":"Cap\u00edtulos","mejs.none":"Nenhum","mejs.afrikaans":"Africanse","mejs.albanian":"Alban\u00eas","mejs.arabic":"\u00c1rabe","mejs.belarusian":"Bielorrusso","mejs.bulgarian":"B\u00falgaro","mejs.catalan":"Catal\u00e3o","mejs.chinese":"Chin\u00eas","mejs.chinese-simplified":"Chin\u00eas (Simplificado)","mejs.chinese-traditional":"Chin\u00eas (Tradicional)","mejs.croatian":"Croata","mejs.czech":"Checo","mejs.danish":"Dinamarqu\u00eas","mejs.dutch":"Holand\u00eas","mejs.english":"Ingl\u00eas","mejs.estonian":"Estoniano","mejs.filipino":"Filipino","mejs.finnish":"Finland\u00eas","mejs.french":"Franc\u00eas","mejs.galician":"Galego","mejs.german":"Alem\u00e3o","mejs.greek":"Grego","mejs.haitian-creole":"Crioulo haitiano","mejs.hebrew":"Hebraico","mejs.hindi":"H\u00edndi","mejs.hungarian":"H\u00fangaro","mejs.icelandic":"Island\u00eas","mejs.indonesian":"Indon\u00e9sio","mejs.irish":"Irland\u00eas","mejs.italian":"Italiano","mejs.japanese":"Japon\u00eas","mejs.korean":"Coreano","mejs.latvian":"Let\u00e3o","mejs.lithuanian":"Lituano","mejs.macedonian":"Maced\u00f3nio","mejs.malay":"Malaio","mejs.maltese":"Malt\u00eas","mejs.norwegian":"Noruegu\u00eas","mejs.persian":"Persa","mejs.polish":"Polaco","mejs.portuguese":"Portugu\u00eas","mejs.romanian":"Romeno","mejs.russian":"Russo","mejs.serbian":"S\u00e9rvio","mejs.slovak":"Eslovaco","mejs.slovenian":"Esloveno","mejs.spanish":"Espanhol","mejs.swahili":"Sua\u00edli","mejs.swedish":"Su\u00e9co","mejs.tagalog":"Tagalo","mejs.thai":"Tailand\u00eas","mejs.turkish":"Turco","mejs.ukrainian":"Ucraniano","mejs.vietnamese":"Vietnamita","mejs.welsh":"Gal\u00eas","mejs.yiddish":"\u00cddiche"}};
+//# sourceURL=mediaelement-core-js-before
+</script>
+<script id="mediaelement-core-js" src="https://antena3.rtp.pt/wp-includes/js/mediaelement/mediaelement-and-player.min.js?ver=4.2.17"></script>
+<script id="mediaelement-migrate-js" src="https://antena3.rtp.pt/wp-includes/js/mediaelement/mediaelement-migrate.min.js?ver=7.1.2"></script>
+<script id="mediaelement-js-extra">
+var _wpmejsSettings = {"pluginPath":"/wp-includes/js/mediaelement/","classPrefix":"mejs-","stretching":"responsive","audioShortcodeLibrary":"mediaelement","videoShortcodeLibrary":"mediaelement"};
+//# sourceURL=mediaelement-js-extra
+</script>
+<script id="wp-mediaelement-js" src="https://antena3.rtp.pt/wp-includes/js/mediaelement/wp-mediaelement.min.js?ver=7.1.2"></script>
+
+	<script>if ( RTPRequireScript(RTPRequireScriptBucketLevel.gemius).hasBucket() ) {<!--//--><![CDATA[//><!--
+	var pp_gemius_identifier = 'px0wQn_3LwvnSI68k48WIsPc7zEyghtsAdS20LBvELT.W7';
+	var pp_gemius_extraparameters = new Array('gA='+GEMIUS_rtp_area);
+
+	// lines below shouldn't be edited
+	function gemius_pending(i) { window[i] = window[i] || function() {var x = window[i+'_pdata'] = window[i+'_pdata'] || []; x[x.length]=arguments;};}; gemius_pending('gemius_hit'); gemius_pending('gemius_event'); gemius_pending('pp_gemius_hit'); gemius_pending('pp_gemius_event');
+	(function(d,t) {var ex; try {var gt=d.createElement(t),s=d.getElementsByTagName(t)[0],l='http'+((location.protocol=='https:')?'s':''); gt.async='true'; gt.src=l+'://gapt.hit.gemius.pl/xgemius.js'; s.parentNode.insertBefore(gt,s);} catch (ex) {}})(document,'script');
+	//--><!]]>
+}</script>
+	
+   <footer class="site-footer">  <div class="container">      <div class="row">        <div class="col-md-3">         <a class="logo-rtp-small-white" href="//www.rtp.pt" title="Logo RTP">           <img src="//cdn-images.rtp.pt/common/img/channels/logos/gray-negative/horizontal/rtp-footer_2026.png?w=204&q=100" alt="Logo RTP" width="204" height="44" />            <span>RTP</span>          </a><ul class="social-network-horizontal">            <li><a href="https://www.facebook.com/rtp" class="icon facebook" title="Aceder ao Facebook RTP">Facebook</a></li>            <li><a href="https://twitter.com/rtppt" class="icon twitter" title="Aceder ao Twitter RTP">Twitter</a></li>            <li><a href="https://www.instagram.com/rtppt/" class="icon instagram" title="Aceder ao Instagram RTP">Instagram</a></li>            <li><a href="https://www.youtube.com/user/rtp" class="icon youtube" title="Aceder ao Youtube RTP">Youtube</a></li>            <li><a href="https://www.flickr.com/photos/rtppt" class="icon flickr" title="Aceder ao Flickr RTP">flickr</a></li>          </ul></div>        <div class="col-md-9">          <ul class="footer-menu">          	<li>            	<ul><li><span class="uninav-menu-title"><a href="https://www.rtp.pt/noticias/" title="Aceder a NOTÍCIAS">NOTÍCIAS</a></span>
+</li>
+<li><span class="uninav-menu-title"><a href="https://www.rtp.pt/noticias/desporto" title="Aceder a DESPORTO">DESPORTO</a></span>
+</li>
+<li><span class="uninav-menu-title"><a href="https://www.rtp.pt/tv/" title="Aceder a TELEVISÃO">TELEVISÃO</a></span>
+</li>
+<li><span class="uninav-menu-title"><a href="https://www.rtp.pt/radio/" title="Aceder a RÁDIO">RÁDIO</a></span>
+</li>
+<li><span class="uninav-menu-title"><a href="https://arquivos.rtp.pt/" title="Aceder a RTP ARQUIVOS">RTP ARQUIVOS</a></span>
+</li>
+<li><span class="uninav-menu-title"><a href="https://ensina.rtp.pt/" title="Aceder a RTP Ensina">RTP Ensina</a></span>
+</li>
+          		</ul>          </li>          	<li>            	<ul><li><span class="uninav-menu-title"><a href="https://www.rtp.pt/play/" title="Aceder a RTP PLAY">RTP PLAY</a></span>
+<ul class="uninav-menu-list"><li><a href="https://www.rtp.pt/play/direto" title="Aceder a: EM DIRETO">EM DIRETO</a></li>
+<li><a href="https://www.rtp.pt/play/ondemand" title="Aceder a: REVER PROGRAMAS">REVER PROGRAMAS</a></li>
+</ul></li>
+<li><span class="uninav-menu-title"><a href="https://media.rtp.pt/concursos/" title="Aceder a CONCURSOS">CONCURSOS</a></span>
+<ul class="uninav-menu-list"><li><a href="https://media.rtp.pt/concursos/perguntas-frequentes/" title="Aceder a: Perguntas frequentes">Perguntas frequentes</a></li>
+<li><a href="https://media.rtp.pt/concursos/contactos/" title="Aceder a: Contactos">Contactos</a></li>
+</ul></li>
+          		</ul>          </li>          	<li>            	<ul><li><span class="uninav-menu-title"><a href="https://media.rtp.pt/institucional/contactos/gerais/" title="Aceder a CONTACTOS">CONTACTOS</a></span>
+</li>
+<li><span class="uninav-menu-title"><a href="https://media.rtp.pt/empresa/provedores/provedor-do-telespetador-3/" title="Aceder a Provedora do Telespectador">Provedora do Telespectador</a></span>
+</li>
+<li><span class="uninav-menu-title"><a href="https://media.rtp.pt/empresa/provedores/provedor-do-ouvinte/" title="Aceder a Provedora do Ouvinte">Provedora do Ouvinte</a></span>
+</li>
+<li><span class="uninav-menu-title"><a href="https://www.rtp.pt/wportal/acessibilidades/" title="Aceder a ACESSIBILIDADES">ACESSIBILIDADES</a></span>
+</li>
+<li><span class="uninav-menu-title"><a href="https://distribuicao.rtp.pt" title="Aceder a Distribuição Internacional">Distribuição Internacional</a></span>
+</li>
+          		</ul>          </li>          	<li>            	<ul><li><span class="uninav-menu-title"><a href="https://media.rtp.pt/institucional/" title="Aceder a A EMPRESA">A EMPRESA</a></span>
+</li>
+<li><span class="uninav-menu-title"><a href="https://media.rtp.pt/institucional/orgaos-sociais/conselho-geral-independente/" title="Aceder a CONSELHO GERAL INDEPENDENTE">CONSELHO GERAL INDEPENDENTE</a></span>
+</li>
+<li><span class="uninav-menu-title"><a href="https://media.rtp.pt/empresa/conselho-de-opiniao/conselho-de-opiniao/" title="Aceder a CONSELHO DE OPINIÃO">CONSELHO DE OPINIÃO</a></span>
+</li>
+<li><span class="uninav-menu-title"><a href="https://media.rtp.pt/empresa/informacao/contrato-de-concessao-publica-radio-etelevisao/" title="Aceder a CONTRATO DE CONCESSÃO DO SERVIÇO PÚBLICO DE RÁDIO E TELEVISÃO">CONTRATO DE CONCESSÃO DO SERVIÇO PÚBLICO DE RÁDIO E TELEVISÃO </a></span>
+</li>
+<li><span class="uninav-menu-title"><a href="https://media.rtp.pt/rgpd/" title="Aceder a RGPD">RGPD</a></span>
+<ul class="uninav-menu-list"><li><a href="javascript:window.scrollTo(0,0);RTPRequireScript().showConsentLayer()" title="Aceder a: Gestão das definições de Cookies">Gestão das definições de Cookies</a></li>
+</ul></li>
+          		</ul>          </li>          </ul>         </div>                                     </div>       <div class="row">        <div class="col-md-6 col-md-offset-3">          <div class="site-footer-nav">          <a href="https://media.rtp.pt/rgpd/politica-de-privacidade/" title="Aceder à Pol&iacute;tica de Privacidade RTP">Pol&iacute;tica de Privacidade</a> | <a href="https://media.rtp.pt/rgpd/politica-de-cookies/" title="Aceder à Pol&iacute;tica de Cookies">Pol&iacute;tica de Cookies</a> | <a href="https://media.rtp.pt/rgpd/termos-e-condicoes/" title="Aceder aos Termos e Condi&#231;&#245;es RTP">Termos e Condi&#231;&#245;es</a> | <a href="https://publicidade.rtp.pt" title="Aceder à Publicidade RTP">Publicidade</a>          </div>        </div>        <div class="col-md-3"><div class="site-footer-copyright"> © RTP, R&#225;dio e Televis&#227;o de Portugal 2026</div></div>      </div>  </div></footer>
+</div>
+
+</body>
+</html>
+
+<script>
+jQuery(document).ready(function($){
+
+  var $imgs = $('.img-holder, .section-item').find('img');
+  $imgs.on('error', function(){
+    $(this).attr('src', 'https://antena3.rtp.pt/wp-content/themes/antena3/includes/img/ll-300x300.png');
+  });
+
+  $('.r16x9_carousel').owlCarousel({
+    loop: false,
+    margin: 10,
+    nav: false,
+    dots: true,
+    items: 1,
+    onInitialized: function (event) {
+      $('.playlist-featured .owl-dot').each(function(index) {
+        $(this).attr('aria-label', 'Navegar para o destaque ' + (index + 1));
+      });
+    }
+  });
+
+});
+</script>

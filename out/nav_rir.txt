@@ -1,0 +1,3 @@
+ERR Page.goto: Navigation to "https://rockinriolisboa.pt/pt/line-up" is interrupted by another navigation to "https://www.paredesdecoura.com/"
+Call log:
+  - navigating to "https://rockinriolisboa.pt/pt/line-up", waiting until "networkidle"

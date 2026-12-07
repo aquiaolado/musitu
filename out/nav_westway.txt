@@ -1,0 +1,3 @@
+ERR Page.goto: net::ERR_NAME_NOT_RESOLVED at https://westwaylab.pt/
+Call log:
+  - navigating to "https://westwaylab.pt/", waiting until "networkidle"

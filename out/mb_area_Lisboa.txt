@@ -1,0 +1,3 @@
+ERR https://musicbrainz.org/ws/2/artist?fmt=json&limit=5&query=area%3ALisboa
+
+HTTP Error 503: Service Temporarily Unavailable

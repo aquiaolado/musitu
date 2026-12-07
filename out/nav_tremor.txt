@@ -1,0 +1,3 @@
+ERR Page.goto: net::ERR_NAME_NOT_RESOLVED at https://www.tremor-azores.com/
+Call log:
+  - navigating to "https://www.tremor-azores.com/", waiting until "networkidle"
