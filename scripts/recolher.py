@@ -440,6 +440,39 @@ def so_portugueses(artistas, wd_mus, cache, antigos, sem_wd):
     diz(f"  Ficaram fora do repositório {len(fora)} músicos estrangeiros ou sem origem conhecida: {', '.join(fora)}")
 
 
+def juntar_descobertos(artistas):
+    """Junta os músicos portugueses encontrados pelo descobrir.py (Bandcamp, Wikipédia, MusicBrainz, Discogs, Spotify,
+    Antena 3, AFP, festivais). Quem já existe (mesmo QID, MusicBrainz, Bandcamp ou nome) só ganha as ligações que faltam."""
+    desc = ler_json("_descobertos.json", {}).get("artistas", {})
+    if not desc:
+        return
+    idx = {"q": {}, "mb": {}, "bc": {}, "n": {}}
+    for s, v in artistas.items():
+        idx["n"].setdefault(slug(v["n"]), s)
+        for k in ("q", "mb", "bc"):
+            if v.get(k):
+                idx[k].setdefault(v[k], s)
+    novos = 0
+    for k, f in desc.items():
+        alvo = next((idx[c][f[c]] for c in ("q", "mb", "bc") if f.get(c) and f[c] in idx[c]), None) or idx["n"].get(slug(f["n"]))
+        extra = {c: f[c] for c in ("q", "mb", "bc", "sp", "terra", "fim") if f.get(c)}
+        if alvo:
+            for c, val in extra.items():
+                if c != "fim" and not artistas[alvo].get(c):
+                    artistas[alvo][c] = val
+            continue
+        s = slug(f["n"]) or k
+        if s in artistas:
+            s = f"{s}-{f['f'][0]}"
+        artistas[s] = dict({"n": f["n"], "q": "", "web": "", "so_wd": 1, "fd": f.get("f", [])}, **extra)
+        idx["n"][slug(f["n"])] = s
+        for c in ("q", "mb", "bc"):
+            if f.get(c):
+                idx[c][f[c]] = s
+        novos += 1
+    diz(f"  Outras fontes (descobrir.py): mais {novos} músicos portugueses")
+
+
 def main():
     local = sys.argv[sys.argv.index("--local") + 1] if "--local" in sys.argv else None
     sem_wd = "--sem-wikidata" in sys.argv
@@ -467,6 +500,8 @@ def main():
         artistas[s] = {"n": n, "q": q, "web": "", "so_wd": 1}
         if fim:
             artistas[s]["fim"] = 1
+
+    juntar_descobertos(artistas)
 
     diz("4/5 A juntar as ligações (site, redes sociais, Spotify)…")
     lig = {} if sem_wd else ligacoes_wikidata([v["q"] for v in artistas.values()])
