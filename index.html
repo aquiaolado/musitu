@@ -18,6 +18,7 @@
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css">
 <link rel="stylesheet" href="assets/app.css?v=34">
+<link rel="stylesheet" href="assets/generos.css?v=1">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -44,7 +45,7 @@
   <button class="local" id="blocal" aria-haspopup="dialog"><svg><use href="#i-pin"/></svg><span id="local-txt">Todo o país</span></button>
   <nav class="nav" id="nav" aria-label="Secções">
     <a href="#inicio"><svg><use href="#i-casa"/></svg><span>Início</span></a>
-    <a href="#agenda"><svg><use href="#i-lista"/></svg><span>Agenda</span></a>
+    <a href="#concertos"><svg><use href="#i-lista"/></svg><span>Concertos</span></a>
     <a href="#mapa" class="so-movel"><svg><use href="#i-mapa"/></svg><span>Mapa</span></a>
     <a href="#artistas"><svg><use href="#i-pessoas"/></svg><span>Músicos</span></a>
     <a href="#seguidos"><svg><use href="#i-cor"/></svg><span>Os meus</span></a>
@@ -62,7 +63,8 @@
 </div>
 
 <main id="main">
-  <section id="v-inicio" class="vista"></section>
+  <section id="v-generos" class="vista gen"></section>
+  <section id="v-inicio" class="vista" hidden></section>
   <section id="v-evento" class="vista" hidden></section>
   <section id="v-agenda" class="vista" hidden>
     <div class="agenda">
@@ -106,6 +108,8 @@
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
-<script src="assets/app.js?v=35"></script>
+<script src="assets/d3-hierarchy.min.js"></script>
+<script src="assets/generos.js?v=1"></script>
+<script src="assets/app.js?v=36"></script>
 </body>
 </html>

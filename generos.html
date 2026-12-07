@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Musitu · os músicos portugueses, por género</title>
+<link rel="icon" href="favicon.svg?v=2" type="image/svg+xml">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/app.css?v=34">
+<link rel="stylesheet" href="assets/generos.css?v=1">
+</head>
+<body>
+<header class="topo">
+  <a class="marca" href="/"><img src="favicon.svg?v=2" alt="" width="34" height="34"><span>Musitu</span></a>
+  <nav class="nav"><a href="/#agenda"><span>Agenda</span></a><a href="/#artistas"><span>Músicos</span></a></nav>
+</header>
+<main><section class="gen" id="gen"><p class="gen-pe">A carregar…</p></section></main>
+<script src="assets/d3-hierarchy.min.js"></script>
+<script src="assets/generos.js?v=1"></script>
+<script>
+const j = u => fetch(u, {cache: "no-cache"}).then(r => r.ok ? r.json() : {}).catch(() => ({}));
+Promise.all([j("data/artistas.json"), j("data/generos.json"), j("data/concertos.json")]).then(([a, g, c]) => {
+  const vivos = new Set(); for (const x of (c.concertos || [])) for (const s of (x.a || [])) vivos.add(s);
+  Generos.desenhar(document.getElementById("gen"), a.artistas || {}, g, vivos);
+});
+</script>
+</body>
+</html>
