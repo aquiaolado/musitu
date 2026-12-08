@@ -294,36 +294,48 @@ def musicbrainz_pais(limite=30 * 60):
 
 
 # ------------------------------------------------------------------- Discogs
-def discogs(limite=60 * 60):
+def discogs(limite=90 * 60):
     tok = os.environ.get("DISCOGS_TOKEN")
     if not tok:
         diz("Discogs: sem DISCOGS_TOKEN, fica de fora (ver README)")
         return None
     diz("Discogs: lançamentos com país Portugal…")
     cab = {"Authorization": f"Discogs token={tok}"}
-    contagem, nomes, t0 = {}, {}, time.time()
-    # a pesquisa só deixa ver as primeiras páginas de cada lista: divide-se por ano
-    for ano in range(2026, 1949, -1):
+    dg = CACHE.setdefault("discogs", {"anos": [], "nomes": {}})
+    ano_atual = int(time.strftime("%Y"))
+    # a pesquisa só deixa ver as primeiras páginas de cada lista: divide-se por ano; os anos já lidos ficam guardados
+    # (os dois últimos leem-se sempre de novo)
+    anos = [a for a in range(ano_atual, 1899, -1) if a >= ano_atual - 1 or a not in dg["anos"]]
+    t0 = time.time()
+    for ano in anos:
+        completo = True
         for pag in range(1, 101):
             if time.time() - t0 > limite:
+                completo = False
                 break
             try:
                 d = json.loads(obter("https://api.discogs.com/database/search?" + urllib.parse.urlencode(
-                    {"country": "Portugal", "type": "master" if False else "release", "year": ano, "per_page": 100, "page": pag}), cab=cab))
+                    {"country": "Portugal", "type": "release", "year": ano, "per_page": 100, "page": pag}), cab=cab))
             except Exception as e:
                 diz(f"  {ano} p{pag}: {e}")
+                completo = pag > 1
                 break
             for r in d.get("results", []):
                 art = (r.get("title") or "").split(" - ")[0]
                 art = re.sub(r"\s*\(\d+\)$", "", art).strip("* ")
-                if art and norm(art) not in ("various", "unknown artist", "no artist"):
-                    contagem[norm(art)] = contagem.get(norm(art), 0) + 1
-                    nomes.setdefault(norm(art), art)
+                if art and norm(art) not in ("various", "unknown artist", "no artist", "various artists"):
+                    x = dg["nomes"].setdefault(norm(art), [art, 0])
+                    x[1] += 1
             time.sleep(1.1)  # 60 pedidos por minuto
             if pag >= (d.get("pagination") or {}).get("pages", 0):
                 break
-        diz(f"  {ano}: {len(nomes)} artistas")
-    return {k: {"n": v, "dgc": contagem[k]} for k, v in nomes.items()}
+        if not completo:
+            break
+        if ano not in dg["anos"]:
+            dg["anos"].append(ano)
+        diz(f"  {ano}: {len(dg['nomes'])} artistas no total")
+    gravar("_cache_descobrir.json", CACHE)
+    return {k: {"n": v[0]} for k, v in dg["nomes"].items()}
 
 
 # ------------------------------------------------------------------- Spotify
@@ -532,6 +544,9 @@ def main():
             seguros[k] = dict(f, f=[fonte])
         fontes[fonte] = {"vistos": len(fichas), "novos": n_novos, "dia": time.strftime("%Y-%m-%d")}
         diz(f"  → {fonte}: {len(fichas)} vistos, {n_novos} novos no Musitu")
+        # grava já, para não se perder nada se a corrida for interrompida
+        gravar("_cache_descobrir.json", CACHE)
+        gravar("_descobertos.json", {"gerado": time.strftime("%Y-%m-%d"), "fontes": fontes, "artistas": seguros})
 
     # mantém o que se descobriu antes, se uma fonte falhar esta semana
     for k, v in anterior.get("artistas", {}).items():
@@ -551,7 +566,7 @@ def main():
             if k in ja["n"] or ja["bc"].get(b):
                 lista.append(f)
                 continue
-            if time.time() - INICIO < 4 * 3600:
+            if time.time() - INICIO < 3.5 * 3600:
                 o = origem(f["n"])
                 if o == "fora" or (f.get("sem_loc") and o != "pt"):
                     continue
@@ -559,12 +574,18 @@ def main():
             lista.append(f)
         junta("bandcamp", lista)
     if corre("discogs"):
-        d = discogs()
+        d = discogs(limite=min(90 * 60, max(0, 4.5 * 3600 - (time.time() - INICIO))))
         if d is not None:
             # a maior parte dos discos com país Portugal são de cá; os estrangeiros editados cá (ex.: edições portuguesas
             # de discos de fora) ficam de fora quando a MusicBrainz ou a Wikidata dizem outro país
-            lista = [dict(v) for k, v in d.items() if slug(v["n"]) in ja["n"] or origem(v["n"]) != "fora"]
-            junta("discogs", [{"n": v["n"]} for v in lista])
+            lista = []
+            for v in d.values():
+                if slug(v["n"]) in ja["n"]:
+                    lista.append(v)
+                elif norm(v["n"]) in PAIS or time.time() - INICIO < 5 * 3600:
+                    if origem(v["n"]) != "fora":
+                        lista.append(v)
+            junta("discogs", lista)
     if corre("spotify"):
         d = spotify()
         if d is not None:
