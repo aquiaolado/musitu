@@ -30,3 +30,7 @@
 .gen-m text{text-anchor:start;dominant-baseline:auto}
 .gen-mais{display:block;margin:18px auto 0;border:0;background:none;cursor:pointer;font-weight:600;color:var(--palco);font-size:16px}
 #v-generos{padding-top:clamp(40px,7vw,88px)}
+.gen-palco{padding-top:36px}
+.gen-qual{position:absolute;top:0;right:0;margin:0;font-size:22px;text-transform:uppercase;line-height:36px}
+.gen-qual span{color:var(--palco)}
+.gen-t.peq .gen-n{display:none}

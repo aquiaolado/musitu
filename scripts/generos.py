@@ -34,8 +34,8 @@ FAMILIAS = [
     ("experimental", "Experimental", r"experimental|noise|improvis|avant|drone|musique concrete|free music|sound art|arte sonora|electroacoust|eletroacust"),
     ("eletronica", "Eletrónica", r"electr|eletr|techno|house|trance|\bedm\b|ambient|drum and bass|drum n bass|dubstep|synth|\bidm\b|\bdj\b|disc jockey|downtempo|chillout|breakbeat|club|dance$|electronica"),
     ("folk", "Tradicional e folk", r"folk|tradicion|traditional|celtic|celta|\bcante\b|world|etnic|ethnic|gaita|bagpipe|cavaquinho|adufe|musica do mundo|regional|rancho|cantares|\btuna\b|estudantina|pauliteiros|concertinas|zes pereiras|bombos"),
-    ("autor", "Cantautores e canção", r"singer.songwriter|cantautor|cancao|canto de intervenc|intervenc|protest|chanson|mpb|musica popular portuguesa|musica popular brasileira|ballad|balada|nova cancao"),
-    ("soul", "Soul, funk e R&B", r"soul|funk|r&b|r'n'b|rhythm and blues|gospel|disco|motown|neo soul"),
+    ("autor", "Cantautores e canção", r"singer.songwriter|^songwriter$|autor compositor|cantor compositor|cantautor|cancao|canto de intervenc|intervenc|protest|chanson|mpb|musica popular portuguesa|musica popular brasileira|ballad|balada|nova cancao"),
+    ("soul", "Soul, funk e R&B", r"soul|funk|r&b|r'n'b|rhythm and blues|gospel|\bdisco\b|motown|neo soul"),
     ("reggae", "Reggae", r"reggae|dub\b|dancehall|roots"),
     ("blues", "Blues", r"blues"),
     ("indie", "Indie e alternativa", r"indie|alternativ|lo-?fi|dream pop|shoegaze|post-?punk|new wave|emo|math rock|slowcore"),
@@ -176,11 +176,12 @@ def main():
     cache = ler("_cache_generos.json", {"wd": {}, "mb": {}})
     qids = {v["q"] for v in art.values() if v.get("q")}
     mbids = {v["mb"] for v in art.values() if v.get("mb")}
-    diz(f"Wikidata: {len(qids)} músicos…")
-    cache["wd"] = wikidata(qids, cache.get("wd", {}))
-    diz(f"MusicBrainz: {len(mbids)} músicos…")
-    cache["mb"] = musicbrainz(mbids, cache.get("mb", {}), limite)
-    gravar("_cache_generos.json", cache)
+    if not os.environ.get("GENEROS_SO_CACHE"):  # GENEROS_SO_CACHE=1: só refaz as famílias a partir do que já se sabe
+        diz(f"Wikidata: {len(qids)} músicos…")
+        cache["wd"] = wikidata(qids, cache.get("wd", {}))
+        diz(f"MusicBrainz: {len(mbids)} músicos…")
+        cache["mb"] = musicbrainz(mbids, cache.get("mb", {}), limite)
+        gravar("_cache_generos.json", cache)
 
     # estilos dos concertos de cada músico (Lagenda)
     cats = {}

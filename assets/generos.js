@@ -32,9 +32,9 @@
 
     caixa.innerHTML = `<div class="gen-cab"><h1><span>${fmt(total)}</span> músicos portugueses</h1>
       <p>${Object.keys(grupos).filter(g => g !== SEM).length} géneros. Toca num círculo para veres quem lá está.</p></div>
-      <div class="gen-palco"><button class="gen-volta" hidden aria-label="Voltar a todos os géneros">← Todos os géneros</button></div>
+      <div class="gen-palco"><button class="gen-volta" hidden aria-label="Voltar a todos os géneros">← Todos os géneros</button><h2 class="gen-qual" hidden></h2></div>
       <p class="gen-pe">Os géneros vêm da Wikidata e da MusicBrainz.${grupos[SEM] ? ` Há mais ${fmt(grupos[SEM].length)} músicos ainda sem género: <a href="${liga("x")[0] === "#" ? "#artistas" : "/#artistas"}">ver todos os músicos</a>.` : ""}</p>`;
-    const palco = caixa.querySelector(".gen-palco"), volta = caixa.querySelector(".gen-volta");
+    const palco = caixa.querySelector(".gen-palco"), volta = caixa.querySelector(".gen-volta"), qual = caixa.querySelector(".gen-qual");
 
     /* o círculo de cada músico conta pela raiz do peso, para os grandes não esmagarem os outros */
     const raiz = d3.hierarchy({filhos: Object.entries(grupos).filter(([g]) => g !== SEM).map(([g, l]) => ({g, filhos: l}))}, d => d.filhos)
@@ -58,12 +58,24 @@
         gP.append(p);
       }
       /* título do género, ao centro */
-      const fs = Math.max(7, Math.min(g.r / 4.2, 40, 1.7 * g.r / (nomeG(g.data.g).length * .47)));
-      const t = el("text", {x: g.x, y: g.y, class: "gen-t" + (sem ? " sem" : ""), "font-size": fs});
+      const t = el("text", {x: g.x, y: g.y, class: "gen-t" + (sem ? " sem" : "")});
       const a1 = el("tspan", {x: g.x, dy: "-.1em"}); a1.textContent = nomeG(g.data.g);
       const a2 = el("tspan", {x: g.x, dy: "1.15em", class: "gen-n"}); a2.textContent = fmt(g.children.length);
       t.append(a1, a2); t.__g = g; gT.append(t);
     }
+
+    /* tamanho dos títulos em píxeis do ecrã: legíveis no telemóvel; se não cabem no círculo, ficam só no toque */
+    function titulos() {
+      const k = palco.clientWidth / L;
+      for (const t of gT.children) {
+        const g = t.__g, rp = g.r * k, nome = nomeG(g.data.g);
+        const px = Math.min(rp / 4.2, 40, 1.7 * rp / (nome.length * .47));
+        t.setAttribute("font-size", Math.max(px, 10.5) / k);
+        t.firstChild.textContent = px < 10.5 ? (nome.length > 6 ? nome.split(/[ ,]/)[0] : nome) : nome;
+        t.classList.toggle("peq", px < 7);
+      }
+    }
+    titulos(); addEventListener("resize", () => { titulos(); if (atual) { atual.__pags = null; nomes(atual); } });
 
     /* dentro de um género: os nomes enchem o círculo, linha a linha; os mais conhecidos em letra maior.
        Se não couberem todos, «Ver mais» mostra a página seguinte de nomes. */
@@ -73,30 +85,38 @@
     const mais = document.createElement("button"); mais.className = "gen-mais"; mais.hidden = true; palco.append(mais);
     function paginas(g) {
       if (g.__pags && g.__w === palco.clientWidth) return g.__pags;
-      const W = palco.clientWidth, R = W / 2 * .94, base = W < 600 ? 12 : 13;
+      const W = palco.clientWidth, R = W / 2 * .94, base0 = W < 600 ? 12 : 13;
       const ms = g.children.map(m => m.data).sort((a, b) => b.v - a.v);
-      const n = ms.length, big = W < 600 ? 1.55 : 1.9, tam = ms.map((m, i) => i < n * .04 ? base * big : i < n * .18 ? base * (W < 600 ? 1.2 : 1.35) : base);
+      const n = ms.length, big = W < 600 ? 1.55 : 1.9, mid = W < 600 ? 1.2 : 1.35;
       /* mistura grandes e pequenos de forma estável, para as linhas ficarem variadas */
-      const ordem = ms.map((m, i) => [m, tam[i]]).sort((x, y) => ((hash(x[0].s) % 7) - (hash(y[0].s) % 7)) || y[1] - x[1]);
-      const pags = []; let resto = ordem;
-      while (resto.length) {
-        const linhas = [], usados = new Set(); let y = -R + base * 1.6;
-        while (y < R - base * .6) {
-          const fila = []; let alt = base, larg = 0;
-          const disp = (yy) => 2 * Math.sqrt(Math.max(0, R * R - yy * yy)) - base * 2;
-          for (let i = 0; i < resto.length; i++) {
-            if (usados.has(i)) continue;
-            const [m, px] = resto[i], h = Math.max(alt, px), w = mede(m.n, px) + px * .9;
-            const lim = Math.min(disp(y - h * .8), disp(y + h * .3));
-            if (larg + w <= lim) { fila.push([m, px, w - px * .9]); usados.add(i); larg += w; alt = h; }
-            if (lim - larg < base * 3) break;
+      const ordem = ms.map((m, i) => [m, i < n * .04 ? big : i < n * .18 ? mid : 1]).sort((x, y) => ((hash(x[0].s) % 7) - (hash(y[0].s) % 7)) || y[1] - x[1]);
+      const disp = yy => 2 * Math.sqrt(Math.max(0, R * R - yy * yy));
+      function arrumar(base, umaSo) {
+        const pags = []; let resto = ordem;
+        while (resto.length) {
+          const linhas = [], usados = new Set(); let topo = -R + base * 1.2;
+          while (topo < R - base * 1.6) {
+            const fila = []; let alt = 0, larg = 0;
+            for (let i = 0; i < resto.length; i++) {
+              if (usados.has(i)) continue;
+              const [m, f] = resto[i], px = base * f, h = Math.max(alt, px), w = mede(m.n, px) + px * .9;
+              const lim = Math.min(disp(topo), disp(topo + h * 1.2)) - base * 2;
+              if (larg + w <= lim) { fila.push([m, px, w - px * .9]); usados.add(i); larg += w; alt = h; }
+              if (lim - larg < base * 3) break;
+            }
+            if (fila.length) { const y = topo + alt * .95; linhas.push({y, fila, larg: larg - fila[fila.length - 1][1] * .9}); topo = y + alt * .5; }
+            else topo += base;
           }
-          if (fila.length) linhas.push({y: y, fila, larg: larg - fila[fila.length - 1][1] * .9});
-          y += alt * 1.45;
+          if (!usados.size) break;
+          pags.push(linhas); resto = resto.filter((_, i) => !usados.has(i));
+          if (umaSo && resto.length) return null;
         }
-        if (!usados.size) break;
-        pags.push(linhas); resto = resto.filter((_, i) => !usados.has(i));
+        return pags;
       }
+      /* se couberem todos, a letra cresce até encher o círculo */
+      let pags = null;
+      for (const k of [2.2, 1.9, 1.6, 1.4, 1.25, 1.1]) if ((pags = arrumar(base0 * k, true))) break;
+      pags ||= arrumar(base0, false);
       g.__w = W; return (g.__pags = pags);
     }
     function nomes(g) {
@@ -134,7 +154,8 @@
     function entrar(g) {
       if (atual === g) return;
       atual = g; pag = 0; nomes(null);
-      palco.classList.add("dentro"); volta.hidden = false;
+      palco.classList.add("dentro"); volta.hidden = false; qual.hidden = false;
+      qual.innerHTML = `${esc(nomeG(g.data.g))} <span>${fmt(g.children.length)}</span>`;
       for (const c of gG.children) c.classList.toggle("on", c.__g === g);
       for (const t of gT.children) t.classList.toggle("on", t.__g === g);
       const m = g.r * 1.06;
@@ -144,7 +165,7 @@
     function sair() {
       if (!atual) return;
       atual = null; nomes(null);
-      palco.classList.remove("dentro"); volta.hidden = true;
+      palco.classList.remove("dentro"); volta.hidden = true; qual.hidden = true;
       for (const c of gG.children) c.classList.remove("on");
       for (const t of gT.children) t.classList.remove("on");
       irPara([0, 0, L, L], null, true);

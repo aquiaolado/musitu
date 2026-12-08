@@ -29,6 +29,10 @@ jobs:
       - name: Recolher concertos, salas e artistas
         if: ${{ !inputs.so_fontes }}
         run: python3 -u scripts/recolher.py
+      - name: Géneros de cada músico (página inicial em círculos)
+        if: ${{ !inputs.so_fontes }}
+        run: python3 -u scripts/generos.py
+        continue-on-error: true
       - name: Ler as agendas nos sites dos músicos
         if: ${{ !inputs.so_fontes }}
         run: python3 -u scripts/agendas_musicos.py
