@@ -154,8 +154,9 @@ def musicbrainz(mbids, cache, limite_s):
     return cache
 
 
-def familia(rotulos):
-    """rotulos: lista de (texto, peso). Devolve a família com mais peso, ou None."""
+def familias(rotulos):
+    """rotulos: lista de (texto, peso). Devolve as famílias por ordem de peso (a principal e, no máximo, mais duas com
+    pelo menos um terço do peso da principal). Lista vazia se nada se reconhece."""
     votos = Counter()
     for t, p in rotulos:
         for k, rx in PADROES:
@@ -163,8 +164,14 @@ def familia(rotulos):
                 votos[k] += p
                 break  # cada rótulo conta para uma só família (a mais específica)
     if not votos:
-        return None
-    return max(votos, key=lambda k: (votos[k], -ORDEM[k]))
+        return []
+    l = sorted(votos, key=lambda k: (-votos[k], ORDEM[k]))
+    return [l[0]] + [k for k in l[1:3] if votos[k] * 3 >= votos[l[0]]]
+
+
+def familia(rotulos):
+    l = familias(rotulos)
+    return l[0] if l else None
 
 
 def main():
@@ -188,7 +195,7 @@ def main():
     for c in ler("concertos.json", {}).get("concertos", []):
         for a in c.get("a", []):
             cats.setdefault(a, set()).update(CAT_CONCERTO[x] for x in c.get("c", []) if x in CAT_CONCERTO)
-    res, sem = {}, 0
+    res, outras, sem = {}, {}, 0
     for s, v in art.items():
         w = cache["wd"].get(v.get("q"), {})
         rot = [(g, 3) for g in w.get("g", [])]
@@ -196,13 +203,15 @@ def main():
         rot += [(t, 1 + min(c, 5)) for t, c in cache["mb"].get(v.get("mb"), {}).items()]
         rot += [(norm(v["n"]), 4)] if NOME.search(norm(v["n"])) else []
         rot += [(c, 2) for c in cats.get(s, ())]
-        f = familia(rot)
-        if f:
-            res[s] = f
+        fs = familias(rot)
+        if fs:
+            res[s] = fs[0]
+            if len(fs) > 1:
+                outras[s] = fs[1:]
         else:
             sem += 1
     cont = Counter(res.values())
-    gravar("generos.json", {"gerado": date.today().isoformat(), "f": {k: n for k, n, _ in FAMILIAS}, "a": res})
+    gravar("generos.json", {"gerado": date.today().isoformat(), "f": {k: n for k, n, _ in FAMILIAS}, "a": res, "m": outras})
     diz(f"Pronto: {len(res)} músicos com género, {sem} sem. " + ", ".join(f"{k} {n}" for k, n in cont.most_common()))
 
 
