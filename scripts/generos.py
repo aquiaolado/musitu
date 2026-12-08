@@ -202,6 +202,9 @@ def main():
         rot += [(o, 2) for o in w.get("o", []) if not GENERICAS.match(o)]
         rot += [(t, 1 + min(c, 5)) for t, c in cache["mb"].get(v.get("mb"), {}).items()]
         rot += [(norm(v["n"]), 4)] if NOME.search(norm(v["n"])) else []
+        # Discogs (vindo da descoberta): os estilos pesam mais do que os géneros largos
+        rot += [(norm(x), 3) for x in v.get("est", [])]
+        rot += [(norm(x), 2) for x in v.get("gen", []) if norm(x) not in ("non music", "stage & screen", "children's")]
         rot += [(c, 2) for c in cats.get(s, ())]
         fs = familias(rot)
         if fs:
