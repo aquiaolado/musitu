@@ -574,7 +574,7 @@ function generos() {
   (GEN ||= fetch("data/generos.json", {cache: "no-cache"}).then(r => r.ok ? r.json() : {}).catch(() => ({}))).then(g => {
     if ($("v-generos").dataset.feito) return;
     $("v-generos").dataset.feito = 1;
-    Generos.desenhar($("v-generos"), A, g, new Set(Object.keys(porArt).filter(k => porArt[k].length)), s => "#a-" + s);
+    Rede.desenhar($("v-generos"), A, g, new Set(Object.keys(porArt).filter(k => porArt[k].length)), s => "#a-" + s);
   });
 }
 
