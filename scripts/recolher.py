@@ -26,6 +26,7 @@ SUBCATS = {"classica", "coros", "jazz", "rock", "hiphop", "fado-mundo", "noite",
 OUTRAS = {"cinema", "literatura", "exposicoes", "oficinas", "conversas", "ciencia", "academia", "visitas-guiadas", "masterclasses",
           "ilustracao", "pensamento", "patrimonio", "teatro", "circo", "marionetas", "humor", "magia", "roteiros", "natureza", "jogos", "moda", "feiras-culturais"}
 NAO_MUSICA = re.compile(r"\b(conferencia|palestra|coloquio|seminario|exposicao|workshop|oficina|apresentacao do livro|lancamento do livro|visita guiada|regime juridico|tertulia literaria|feira|mercado|cinema|filme|teatro infantil|hora do conto|formacao|curso de|aulas?|escola de|leitura|banda desenhada|bienal|vestuario|o musical|teatro musical|teatro musicado|revista|circo|visita|stand ?up|humor|comedia|magia|ilusionismo|ilusionista|danca contemporanea)\b")
+HUMOR = re.compile(r"\b(night live|stand ?up|comedy|comedia|humor|humorista|ilusionismo|ilusionista|magia|magico|impossivel ao vivo)\b")  # humor e magia
 NAO_INICIO = re.compile(r"^\W*(visitas?|oficinas?|workshop|exposicao|festival (de )?circo|circo|cinema|filme|feira|mercado|mercadinho)\b")  # o título começa por outra coisa
 MUSICA = re.compile(r"\b(concertos?|recital|orquestra|banda|coro|coral|fado|fadistas?|jazz|dj|tributo|quarteto|quinteto|trio|ensemble|filarmonica|tuna|cante|cantares|musica|musicas|em concerto|gospel|piano|guitarra)\b")
 
@@ -107,7 +108,7 @@ def recolher_lagenda(local):
         if not CATS_MUSICA.intersection(e["c"]):
             continue
         txt = norm(e["n"] + " " + e["s"])
-        if NAO_INICIO.search(norm(e["n"])):
+        if NAO_INICIO.search(norm(e["n"])) or ("humor" in e["c"] or "magia" in e["c"] or HUMOR.search(txt)) and not MUSICA.search(norm(e["n"])):
             continue
         sub = SUBCATS.intersection(e["c"])
         if not sub:
@@ -407,6 +408,37 @@ def pais_mb(nome):
     return ""
 
 
+# ocupações que não são de músico: humorista, humorista de stand-up, mágico, ilusionista, ator, atriz, apresentador
+NAO_OCUP = "wd:Q245068 wd:Q18545066 wd:Q148401 wd:Q1150268 wd:Q33999 wd:Q10800557 wd:Q947873 wd:Q2405480"
+MUS_OCUP = "wd:Q639669 wd:Q177220 wd:Q488205 wd:Q36834 wd:Q855091 wd:Q486748 wd:Q2252262 wd:Q130857 wd:Q386854 wd:Q584301 wd:Q158852 wd:Q183945 wd:Q753110 wd:Q1259917 wd:Q806349"
+
+
+def nao_musicos(conc, artistas, cache, sem_wd):
+    """Humoristas, mágicos e atores que o Lagenda marca como «música»: saem dos músicos e dos concertos.
+    Conta a ocupação na Wikidata (tem uma ocupação destas e nenhuma de músico) e a lista à mão data/nao_musicos.json."""
+    mao = set(ler_json("nao_musicos.json", []))
+    qs = sorted({cache[s]["q"] for c in conc for s in c["a"] if cache.get(s, {}).get("q") and "nm" not in cache[s]})
+    for i in range(0, 0 if sem_wd else len(qs), 150):
+        lote = " ".join("wd:" + q for q in qs[i:i + 150])
+        q = (f"SELECT ?a ?nao ?mus WHERE {{ VALUES ?a {{{lote}}} BIND(EXISTS{{VALUES ?o {{{NAO_OCUP}}} ?a wdt:P106 ?o}} AS ?nao) "
+             f"BIND(EXISTS{{VALUES ?o {{{MUS_OCUP}}} ?a wdt:P106 ?o}} || EXISTS{{?a wdt:P31 wd:Q215380}} AS ?mus) }}")
+        try:
+            r = {b["a"]["value"].rsplit("/", 1)[1]: b["nao"]["value"] == "true" and b["mus"]["value"] != "true" for b in sparql(q)}
+            for s_, v in cache.items():
+                if isinstance(v, dict) and v.get("q") in r:
+                    v["nm"] = int(r[v["q"]])
+        except Exception as e:
+            diz(f"  Wikidata (ocupações) falhou neste lote ({e})")
+        time.sleep(2)
+    nao = mao | {s_ for s_, v in cache.items() if isinstance(v, dict) and v.get("nm")}
+    antes = len(conc)
+    conc[:] = [c for c in conc if not (c["a"] and all(a in nao for a in c["a"]))]
+    fora = sorted(s_ for s_ in nao if s_ in artistas and not artistas[s_].get("so_wd"))
+    for s_ in fora:
+        del artistas[s_]
+    diz(f"  Humor, magia e teatro: {antes - len(conc)} eventos e {len(fora)} fichas tiradas ({', '.join(fora)})")
+
+
 def so_portugueses(artistas, wd_mus, cache, antigos, sem_wd):
     """O repositório só guarda músicos portugueses. Os estrangeiros continuam nos concertos, mas sem ficha.
     Português: a Wikidata diz que é (nacionalidade, origem, nascimento ou formação). Estrangeiro: a Wikidata diz outro país.
@@ -564,6 +596,7 @@ def main():
             ganhos += 1
     gravar("_cache_mb.json", mbc)
     diz(f"  MusicBrainz: mais {ganhos} músicos com terra ({sum(1 for v in artistas.values() if v.get('terra'))} no total)")
+    nao_musicos(conc, artistas, cache, sem_wd)
     so_portugueses(artistas, wd_mus, cache, antigos, sem_wd)
     gravar("_cache_lagenda.json", cache)
     # quem não tem datas nem nenhuma ligação não acrescenta nada ao site
