@@ -455,7 +455,7 @@ def juntar_descobertos(artistas):
     novos = 0
     for k, f in desc.items():
         alvo = next((idx[c][f[c]] for c in ("q", "mb", "bc") if f.get(c) and f[c] in idx[c]), None) or idx["n"].get(slug(f["n"]))
-        extra = {c: f[c] for c in ("q", "mb", "bc", "sp", "terra", "fim") if f.get(c)}
+        extra = {c: f[c] for c in ("q", "mb", "bc", "sp", "ig", "terra", "fim", "dg", "gen", "est") if f.get(c)}
         if alvo:
             for c, val in extra.items():
                 if c != "fim" and not artistas[alvo].get(c):

@@ -429,14 +429,14 @@ async function mb(url) {
 }
 const MBH = {};
 async function discos(a) {
-  const v = A[a]; if (!v?.mb || !$("mbz")) return;
+  const v = A[a]; if (!(v?.mb || v?.dg) || !$("mbz")) return;
   if (MBH[a] != null) { $("mbz").innerHTML = MBH[a]; return; }
   if (discos.a === a) return; discos.a = a; // já está a ser pedido
   try {
     // a MusicBrainz recusa pedidos quando está ocupada: cada pedido tenta duas vezes e um não impede o outro
     const tenta = async u => { try { return await mb(u); } catch (e) { await pausa(2500); try { return await mb(u); } catch (e2) { return {}; } } };
-    const rg = await tenta(`release-group?artist=${v.mb}&limit=100&type=album|ep`); await pausa(1200);
-    const rel = await tenta(`artist/${v.mb}?inc=artist-rels`);
+    const rg = v.mb ? await tenta(`release-group?artist=${v.mb}&limit=100&type=album|ep`) : {}; if (v.mb) await pausa(1200);
+    const rel = v.mb ? await tenta(`artist/${v.mb}?inc=artist-rels`) : {};
     const nome = r => PORMB[r.artist.id] ? `<a href="#a-${esc(PORMB[r.artist.id])}">${esc(r.artist.name)}</a>` : esc(r.artist.name);
     const anos = r => [r.begin, r.end].filter(Boolean).map(x => x.slice(0, 4)).join("–");
     const mem = (rel.relations || []).filter(r => r.type === "member of band");
@@ -446,10 +446,29 @@ async function discos(a) {
     if (membros.length) h += `<h2>Membros</h2><ul class="arq">${membros.map(r => `<li><span>${anos(r) || ""}</span>${nome(r)}${(r.attributes || []).length ? ` · ${esc(r.attributes.join(", "))}` : ""}</li>`).join("")}</ul>`;
     if (bandas.length) h += `<h2>Fez parte de</h2><ul class="arq">${bandas.map(r => `<li><span>${anos(r) || ""}</span>${nome(r)}</li>`).join("")}</ul>`;
     if (ds.length) h += `<h2>Discos</h2><ul class="arq">${ds.map(x => `<li><span>${(x["first-release-date"] || "").slice(0, 4)}</span>${esc(x.title)}${x["primary-type"] === "EP" ? " · EP" : ""}</li>`).join("")}</ul>`;
-    if (h) MBH[a] = h + `<p class="credito">Discos e membros: <a href="https://musicbrainz.org/artist/${esc(v.mb)}" target="_blank" rel="noopener">MusicBrainz</a>. Falta alguma coisa? Qualquer pessoa pode acrescentar lá.</p>`;
+    if (h) h += `<p class="credito">Discos e membros: <a href="https://musicbrainz.org/artist/${esc(v.mb)}" target="_blank" rel="noopener">MusicBrainz</a>. Falta alguma coisa? Qualquer pessoa pode acrescentar lá.</p>`;
+    if (v.dg && !ds.length) h += await discogsHtml(v, !membros.length && !bandas.length);
+    if (h) MBH[a] = h;
     if (h && location.hash === "#a-" + a && $("mbz")) $("mbz").innerHTML = MBH[a];
   } catch (e) {}
   discos.a = null;
+}
+
+// discografia do Discogs (dados CC0), quando a MusicBrainz não tem discos: data/discos/NN.json, NN = id % 32
+const DGP = {};
+async function discogsHtml(v, comMembros) {
+  try {
+    const n = String(v.dg % 32).padStart(2, "0");
+    DGP[n] = DGP[n] || fetch(`data/discos/${n}.json`).then(r => r.ok ? r.json() : {}).catch(() => ({}));
+    const x = (await DGP[n])[v.dg]; if (!x) return "";
+    const porNome = {}; for (const k in A) porNome[A[k].n.toLowerCase()] = k;
+    const nome = t => porNome[t.toLowerCase()] ? `<a href="#a-${esc(porNome[t.toLowerCase()])}">${esc(t)}</a>` : esc(t);
+    let h = "";
+    if (comMembros && x.m?.length) h += `<h2>Membros</h2><ul class="arq">${x.m.map(t => `<li><span></span>${nome(t)}</li>`).join("")}</ul>`;
+    if (comMembros && x.gr?.length) h += `<h2>Fez parte de</h2><ul class="arq">${x.gr.map(t => `<li><span></span>${nome(t)}</li>`).join("")}</ul>`;
+    if (x.d?.length) h += `<h2>Discos</h2><ul class="arq">${x.d.map(([ano, t, ed]) => `<li><span>${ano || ""}</span>${esc(t)}${ed ? ` · ${esc(ed)}` : ""}</li>`).join("")}</ul>`;
+    return h ? h + `<p class="credito">Data provided by <a href="https://www.discogs.com/artist/${esc(v.dg)}" target="_blank" rel="noopener">Discogs</a> (dados do Discogs).</p>` : "";
+  } catch (e) { return ""; }
 }
 
 /* ---------- avisos por email e concerto rápido ---------- */
