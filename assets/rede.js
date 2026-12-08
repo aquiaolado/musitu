@@ -201,8 +201,11 @@
     });
     volta.onclick = largar;
     document.addEventListener("keydown", e => { if (e.key === "Escape") largar(); });
-    let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => { if (Math.abs(palco.clientWidth - W) > 30) disposicao(); }, 200); });
+    /* desenha quando o palco tiver largura (separador escondido ou janela minimizada têm largura 0) e redesenha se mudar */
+    let rt, pronto = false;
+    new ResizeObserver(() => { clearTimeout(rt); rt = setTimeout(() => { const w = palco.clientWidth; if (pronto && w > 50 && Math.abs(w - (W || 0)) > 30) disposicao(); }, 200); }).observe(palco);
     (document.fonts?.ready || Promise.resolve()).then(() => {
+      pronto = true; if (palco.clientWidth <= 50) return;
       disposicao();
       const h = location.hash.match(/^#g-(.+)$/); if (h && gen[h[1]]?.x != null) escolher(gen[h[1]], true);
     });
