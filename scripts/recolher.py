@@ -440,6 +440,10 @@ def so_portugueses(artistas, wd_mus, cache, antigos, sem_wd):
     diz(f"  Ficaram fora do repositório {len(fora)} músicos estrangeiros ou sem origem conhecida: {', '.join(fora)}")
 
 
+NAO_ARTISTA = re.compile(r"\b(records?|recordings|rec\.|prod\.?|productions?|producoes|label|netlabel|editora|discos|distro|tapes|music group)\s*$|^(discos|editora)\b", re.I)
+VARIOS = re.compile(r",\s|\s/\s|\smeets\s|\s\+\s|\svs\.?\s|\(\d+\)|\*|\sfeat\.?\s", re.I)  # discos a vários no Discogs
+
+
 def juntar_descobertos(artistas):
     """Junta os músicos portugueses encontrados pelo descobrir.py (Bandcamp, Wikipédia, MusicBrainz, Discogs, Spotify,
     Antena 3, AFP, festivais). Quem já existe (mesmo QID, MusicBrainz, Bandcamp ou nome) só ganha as ligações que faltam."""
@@ -461,6 +465,8 @@ def juntar_descobertos(artistas):
                 if c != "fim" and not artistas[alvo].get(c):
                     artistas[alvo][c] = val
             continue
+        if NAO_ARTISTA.search(f["n"]) or "_" in f["n"] or (VARIOS.search(f["n"]) and set(f.get("f", [])) <= {"discogs"}):
+            continue  # editoras, produtoras e discos a vários (só entram se já existirem)
         s = slug(f["n"]) or k
         if s in artistas:
             s = f"{s}-{f['f'][0]}"

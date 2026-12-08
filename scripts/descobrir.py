@@ -279,10 +279,15 @@ def musicbrainz_pais(limite=30 * 60):
     diz("MusicBrainz: pesquisa por país Portugal…")
     out, off, total, t0 = {}, 0, None, time.time()
     while (total is None or off < total) and time.time() - t0 < limite:
-        try:
-            d = mb_get(f"artist?fmt=json&limit=100&offset={off}&query=" + urllib.parse.quote("country:PT"))
-        except Exception as e:
-            diz(f"  falhou em {off} ({e})")
+        d = None
+        for espera in (0, 30, 90):  # a MusicBrainz recusa quando está ocupada: espera e tenta de novo
+            time.sleep(espera)
+            try:
+                d = mb_get(f"artist?fmt=json&limit=100&offset={off}&query=" + urllib.parse.quote("country:PT"))
+                break
+            except Exception as e:
+                diz(f"  falhou em {off} ({e})")
+        if d is None:
             break
         total = d.get("count", 0)
         for a in d.get("artists", []):
@@ -648,6 +653,30 @@ def main():
         junta("wikipedia", list(wikipedia().values()))
     if corre("musicbrainz"):
         junta("musicbrainz", list(musicbrainz_pais().values()))
+    # fontes mistas: só entra quem já é conhecido como português
+    mistos = {}
+    if corre("antena3"):
+        mistos["antena3"] = antena3()
+    if corre("afp"):
+        mistos["afp"] = afp()
+    if corre("festivais") and "--sem-navegador" not in sys.argv:
+        mistos["festivais"] = festivais()
+    for fonte, nomes in mistos.items():
+        lista = []
+        for n in sorted(nomes):
+            k = slug(n)
+            if not k or len(k) < 2:
+                continue
+            if k in ja["n"] or k in seguros:
+                lista.append({"n": n})  # já conhecido: conta, mas não muda nada
+                continue
+            if time.time() - INICIO > 5 * 3600:
+                break
+            if origem(n) == "pt":
+                lista.append({"n": n})
+        junta(fonte, lista)
+        gravar("_cache_descobrir.json", CACHE)
+
     if corre("discogs"):
         d = discogs(set(ja["n"]), limite=min(150 * 60, max(0, 4 * 3600 - (time.time() - INICIO))))
         if d is not None:
@@ -682,30 +711,6 @@ def main():
         d = spotify()
         if d is not None:
             junta("spotify", [v for v in d.values() if slug(v["n"]) in ja["n"] or origem(v["n"]) != "fora"])
-
-    # fontes mistas: só entra quem já é conhecido como português
-    mistos = {}
-    if corre("antena3"):
-        mistos["antena3"] = antena3()
-    if corre("afp"):
-        mistos["afp"] = afp()
-    if corre("festivais") and "--sem-navegador" not in sys.argv:
-        mistos["festivais"] = festivais()
-    for fonte, nomes in mistos.items():
-        lista = []
-        for n in sorted(nomes):
-            k = slug(n)
-            if not k or len(k) < 2:
-                continue
-            if k in ja["n"] or k in seguros:
-                lista.append({"n": n})  # já conhecido: conta, mas não muda nada
-                continue
-            if time.time() - INICIO > 5 * 3600:
-                break
-            if origem(n) == "pt":
-                lista.append({"n": n})
-        junta(fonte, lista)
-        gravar("_cache_descobrir.json", CACHE)
 
     gravar("_cache_descobrir.json", CACHE)
     gravar("_descobertos.json", {"gerado": time.strftime("%Y-%m-%d"), "fontes": fontes, "artistas": seguros})
