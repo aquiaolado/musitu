@@ -25,7 +25,7 @@ function seo_dados() {
   $dados = __DIR__ . '/data';
   $fx = ["$dados/concertos.json", "$dados/concertos_fontes.json", "$dados/concertos_musicos.json", "$dados/artistas.json"];
   $fx[] = pasta_privada() . '/aprovadas.json';  // correções dos músicos («cancelado», «não é nosso»)
-  $chave = md5(implode('|', array_map(fn($f) => @filemtime($f) . ':' . @filesize($f), $fx)) . '|' . date('Y-m-d') . '|v4');
+  $chave = md5(implode('|', array_map(fn($f) => @filemtime($f) . ':' . @filesize($f), $fx)) . '|' . date('Y-m-d') . '|v5');
   $cache = pasta_privada() . '/seo_cache.json';
   $D = ler_json($cache, []);
   if (($D['k'] ?? '') === $chave) return $D;
@@ -93,7 +93,8 @@ function seo_dados() {
     $id = ($c['pg'] ?? '') ?: preg_replace('~[^a-z0-9-]~i', '', $c['l'] . '-' . seo_hash($c['n'] . $c['d'][0]));
     $C[$c['_o'] ?? $i]['_id'] = $id;
     $terra = $s['c'] ?: $s['n'];
-    if ($terra === mb_strtolower($terra)) $terra = preg_replace_callback('~ (De|Da|Do|Dos|Das|E) ~u', fn($m) => ' ' . mb_strtolower($m[1]) . ' ', mb_convert_case($terra, MB_CASE_TITLE));
+    if ($terra === mb_strtolower($terra)) $terra = mb_convert_case($terra, MB_CASE_TITLE);
+    $terra = preg_replace_callback('~ (De|Da|Do|Dos|Das|E) ~u', fn($m) => ' ' . mb_strtolower($m[1]) . ' ', $terra);
     $lista[$id] = ['n' => $c['n'], 'd' => $fut, 'h' => $c['h'] ?? '', 'p' => $c['p'] ?? '', 'g' => !empty($c['g']), 'i' => $c['i'] ?? '',
       'u' => ($c['u'] ?? '') ?: (($c['pg'] ?? '') ? "https://lagenda.pt/e/{$c['pg']}.html" : ''), 'ar' => $c['ar'], 'cat' => $c['c'] ?? [],
       'sala' => $s['n'] ?? '', 'cid' => $terra, 't' => seo_slug($terra), 'dist' => $s['dist'] ?? '',
