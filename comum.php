@@ -62,14 +62,14 @@ function concertos_do_musico($a, $art) {
     $lista[$c['d'] . '|' . mb_strtolower(mb_substr($c['sala'], 0, 20))] = ['d' => $c['d'], 'h' => $c['h'], 'n' => $nome, 'sala' => $c['sala'], 'cidade' => $c['cidade'], 'g' => !empty($c['g']), 'p' => $c['p'], 'u' => $c['u']];
   }
   // concertos que o próprio músico disse que não são dele ou foram cancelados
-  $fora = array_map(fn($c) => chave_concerto($c['d'], $c['sala']), $ap['esconder'] ?? []);
-  if ($fora) $lista = array_filter($lista, fn($x) => !in_array(chave_concerto($x['d'], $x['sala']), $fora, true));
+  $fora = array_map(fn($c) => chave_esconder($c['d'], $c['sala']), $ap['esconder'] ?? []);
+  if ($fora) $lista = array_filter($lista, fn($x) => !in_array(chave_esconder($x['d'], $x['sala']), $fora, true));
   ksort($lista);
   $lista = array_values($lista);
   return $lista;
 }
 
-function chave_concerto($d, $sala) { return $d . '|' . mb_strtolower(trim((string)$sala)); }
+function chave_esconder($d, $sala) { return $d . '|' . mb_strtolower(trim((string)$sala)); }
 
 // Junta uma proposta aprovada à página do músico e passa a confiar no email de quem a fez,
 // para as alterações seguintes dessa pessoa entrarem logo (depois de entrar pelo link enviado por email).
@@ -82,7 +82,7 @@ function aplicar_proposta($pr) {
   $a['concertos'] = array_values(array_filter(array_merge($a['concertos'] ?? [], $pr['concertos'] ?? []), fn($c) => $c['d'] >= date('Y-m-d')));
   if (!empty($pr['esconder'])) {
     $e = [];
-    foreach (array_merge($a['esconder'] ?? [], $pr['esconder']) as $c) if ($c['d'] >= date('Y-m-d')) $e[chave_concerto($c['d'], $c['sala'])] = $c;
+    foreach (array_merge($a['esconder'] ?? [], $pr['esconder']) as $c) if ($c['d'] >= date('Y-m-d')) $e[chave_esconder($c['d'], $c['sala'])] = $c;
     $a['esconder'] = array_values($e);
   }
   if (($pr['terra'] ?? '') !== '') $a['terra'] = $pr['terra'];
