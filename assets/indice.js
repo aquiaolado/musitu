@@ -14,7 +14,7 @@
     const total = Object.keys(A).length, max = lista.length ? lista[0][1].length : 1, sem = total - lista.reduce((t, [, l]) => t + l.length, 0);
     caixa.innerHTML = `<div class="ind"><h1><span>${fmt(total)}</span> músicos portugueses</h1><p class="ind-sub">Escolhe um género.</p>
       <div class="ind-gen">${lista.map(([g, l]) => { const k = Math.sqrt(l.length / max);
-        return `<a href="#g-${g}" data-g="${g}" style="font-size:min(${(22 + 70 * k).toFixed(0)}px,${(4 + 7.2 * k).toFixed(1)}vw + 6px)">${esc(fam[g])}<sup>${fmt(l.length)}</sup></a>`; }).join(" ")}</div>
+        return `<a href="#g-${g}" data-g="${g}" style="font-size:min(${(17 + 31 * k).toFixed(0)}px,${(3.4 + 4 * k).toFixed(1)}vw + 4px)">${esc(fam[g])}<sup>${fmt(l.length)}</sup></a>`; }).join(" ")}</div>
       <div class="ind-nomes" aria-live="polite"></div>
       <p class="ind-pe">Os géneros vêm da Wikidata, da MusicBrainz e do Discogs.${sem > 0 ? ` Há mais ${fmt(sem)} músicos ainda sem género: <a href="#artistas">ver todos os músicos</a>.` : ""}</p></div>`;
     const caixaN = caixa.querySelector(".ind-nomes");
