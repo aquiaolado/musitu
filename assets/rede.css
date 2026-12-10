@@ -1,16 +1,16 @@
 /* página inicial em rede: preto, branco e um só vermelho */
 #v-generos{max-width:none;padding:clamp(36px,6vw,80px) 0 48px}
 .rede-cab{max-width:1100px;margin:0 auto clamp(12px,3vw,28px)}
-.rede-cab h1{font-size:clamp(40px,8vw,88px);text-transform:uppercase;margin:0;line-height:.92}
+.rede-cab h1{font-size:clamp(40px,8vw,88px);margin:0;line-height:.92}
 .rede-cab h1 span{color:var(--palco)}
 .rede-cab p{color:var(--suave);font-size:17px;margin:14px 0 0}
 .rede-palco{position:relative}
 .rede-svg{display:block;width:100%;user-select:none;-webkit-user-select:none;cursor:pointer}
 .rede-lig line{stroke:var(--tinta);stroke-opacity:var(--o,.14);stroke-linecap:round;transition:stroke-opacity .25s,stroke .25s}
 .rede-pts circle{fill:var(--tinta);fill-opacity:.28;transition:fill-opacity .25s,fill .25s}
-.rede-tit text{font-family:var(--cond);font-stretch:68%;font-weight:800;text-transform:uppercase;text-anchor:middle;fill:var(--tinta);cursor:pointer;paint-order:stroke;stroke:var(--papel);stroke-width:5px;stroke-linejoin:round;transition:opacity .25s,fill .2s}
+.rede-tit text{font-family:var(--cond);font-weight:800;text-anchor:middle;fill:var(--tinta);cursor:pointer;paint-order:stroke;stroke:var(--papel);stroke-width:5px;stroke-linejoin:round;transition:opacity .25s,fill .2s}
 .rede-tit text:hover,.rede-tit text:focus-visible{fill:var(--palco);outline:none}
-.rede-tit .rede-n{font-family:"Archivo",sans-serif;font-stretch:100%;font-weight:400;font-size:.55em;fill:var(--suave)}
+.rede-tit .rede-n{font-family:"Outfit",sans-serif;font-weight:400;font-size:.55em;fill:var(--suave)}
 /* um género escolhido: as suas ligações e pontos a vermelho, o resto apaga-se */
 .dentro .rede-lig line{stroke-opacity:.05}
 .dentro .rede-lig line.on{stroke:var(--palco);stroke-opacity:.55}

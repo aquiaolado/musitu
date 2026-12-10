@@ -10,7 +10,7 @@
   const fmt = n => n.toLocaleString("pt-PT");
   const hash = t => [...String(t)].reduce((a, c) => a * 31 + c.charCodeAt(0) >>> 0, 7);
   const cv = document.createElement("canvas").getContext("2d");
-  const mede = (t, px, w = 600) => { cv.font = `${w} ${px}px Archivo, system-ui, sans-serif`; return cv.measureText(t).width; };
+  const mede = (t, px, w = 600) => { cv.font = `${w} ${px}px Outfit, system-ui, sans-serif`; return cv.measureText(t).width; };
 
   function peso(a, vivo) {
     let p = 1;

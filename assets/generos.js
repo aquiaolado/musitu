@@ -81,7 +81,7 @@
        Se não couberem todos, «Ver mais» mostra a página seguinte de nomes. */
     let atual = null, vb = [0, 0, L, L], anim = 0, pag = 0;
     const cv = document.createElement("canvas").getContext("2d");
-    const mede = (t, px) => { cv.font = `600 ${px}px Archivo, system-ui, sans-serif`; return cv.measureText(t).width; };
+    const mede = (t, px) => { cv.font = `600 ${px}px Outfit, system-ui, sans-serif`; return cv.measureText(t).width; };
     const mais = document.createElement("button"); mais.className = "gen-mais"; mais.hidden = true; palco.append(mais);
     function paginas(g) {
       if (g.__pags && g.__w === palco.clientWidth) return g.__pags;

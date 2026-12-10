@@ -14,7 +14,7 @@ function h($s) { return htmlspecialchars((string)$s, ENT_QUOTES); }
 function pagina($titulo, $html) {
   header('Content-Type: text/html; charset=utf-8');
   echo '<!doctype html><html lang="pt-PT"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Avisos · Musitu</title>'
-    . '<style>body{font:17px/1.5 system-ui,sans-serif;max-width:560px;margin:10vh auto;padding:0 20px;color:#121212;background:#fff}h1{font-size:30px;margin:0 0 16px}a{color:#d92b20}'
+    . '<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300..900&display=swap" rel="stylesheet"><style>body{font:17px/1.5 Outfit,system-ui,sans-serif;max-width:560px;margin:10vh auto;padding:0 20px;color:#121212;background:#fff}h1{font-size:30px;margin:0 0 16px}a{color:#d92b20}'
     . 'label{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid #eee}select{font:inherit;min-height:44px;padding:0 12px;border:1px solid #ccc;border-radius:10px;background:#fff;width:100%}'
     . 'button{font:inherit;font-weight:600;min-height:44px;padding:0 20px;border-radius:999px;border:1px solid #121212;background:#121212;color:#fff;cursor:pointer;margin:20px 8px 0 0}button.sec{background:#fff;color:#121212}.meta{color:#666;font-size:15px}</style></head><body><h1>'
     . h($titulo) . '</h1>' . $html . '<p style="margin-top:40px"><a href="' . SITE . '">Voltar ao Musitu</a></p></body></html>';
