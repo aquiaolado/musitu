@@ -67,5 +67,7 @@
  {"n": "Vagos Metal Fest", "web": "https://vagosmetalfest.com", "tipo": "festival", "cidade": "Vagos", "musica": true},
  {"n": "Festival F", "web": "https://www.festivalf.pt", "tipo": "festival", "cidade": "Faro", "musica": true},
  {"n": "Orquestra Clássica do Sul", "web": "https://www.ocs.pt", "tipo": "orquestra", "cidade": "Faro", "musica": true},
- {"n": "Sociedade Filarmónica Recreio Alverquense", "web": "https://sfra.pt", "tipo": "filarmonica", "cidade": "Vila Franca de Xira", "musica": true}
+ {"n": "Sociedade Filarmónica Recreio Alverquense", "web": "https://sfra.pt", "tipo": "filarmonica", "cidade": "Vila Franca de Xira", "musica": true},
+ {"n": "Teatro Municipal Sá de Miranda", "web": "https://tmsm.pt", "tipo": "sala", "cidade": "Viana do Castelo"},
+ {"n": "Teatro José Lúcio da Silva", "web": "https://www.teatrojlsilva.pt", "tipo": "sala", "cidade": "Leiria"}
 ]

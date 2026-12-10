@@ -16,6 +16,7 @@ if (isset($_GET['g'])) { pagina_genero($_GET['g']); exit; }
 
 $a = preg_replace('~[^a-z0-9-]~', '', (string)($_GET['a'] ?? ''));
 $v = $artistas[$a] ?? null;
+if (!$v && ($al = ler_json("$dados/artistas.json", [])['alias'][$a] ?? '') && isset($artistas[$al])) { header("Location: /$al", true, 301); exit; }  // página junta a outra
 if (!$v) { http_response_code(404); casca('Página não encontrada · Musitu', 'Os concertos de todos os músicos portugueses.', "/$a"); exit; }
 $ap = ler_json(pasta_privada() . '/aprovadas.json', [])[$a] ?? [];
 if (!empty($ap['sem_foto'])) unset($v['img']);

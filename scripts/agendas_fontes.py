@@ -19,11 +19,11 @@ from datetime import date, timedelta
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from agendas_musicos import DADOS, Ligacoes, diz, evento, jsonld, norm, obter  # noqa: E402
 import agendas_musicos as am  # noqa: E402
-from recolher import MUSICA, NAO_INICIO, NAO_MUSICA, limpar_titulo, sparql  # noqa: E402
+from recolher import MUSICA, NAO_INICIO, NAO_MUSICA, limpar_titulo, sparql, titulo_mau  # noqa: E402
 
 AGENDA = re.compile(r"agenda|eventos?\b|programa(cao|ção)?|espetaculos|cultura", re.I)
 NAO_AGENDA = re.compile(r"formulario|rss|desporto|atendimento|marcacao|regulamento|candidatura|\.pdf|login|contacto|noticia-|/en/|/es/|/fr/|lang=en", re.I)
-VERSAO = 6  # quando o leitor melhora, sobe-se este número e todas as fontes são relidas
+VERSAO = 7  # quando o leitor melhora, sobe-se este número e todas as fontes são relidas
 ORCAMENTO = 30 * 60  # segundos; o que não couber fica para amanhã
 HOJE = date.today().isoformat()
 am.UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36 Musitu/1.0"
@@ -136,12 +136,33 @@ def microdados(h, base):
     return [e for e in out if e["name"] and e["startDate"]]
 
 
+def sessoes_ticketline(hp):
+    """Sessões da página de um evento da Ticketline: [(data ISO com hora, sala, terra)].
+    Cada sessão é uma ligação …/sessao/<id>_<id>_<instante> com «mês, dia, dia da semana, hora, sala, terra, preço».
+    (A terra não se procura no texto da página: a página traz a lista de todas as salas do país e apanhava-se a errada.)"""
+    import html as H
+    out = []
+    for m in re.finditer(r'<a\b[^>]*href="[^"]*/sessao/[^"]*?_(\d{9,11})"[^>]*>(.*?)</a>', hp, re.S):
+        partes = [re.sub(r"\s+", " ", H.unescape(x)).strip() for x in re.findall(r">([^<>]+)<", ">" + m[2] + "<")]
+        partes = [x for x in partes if x]
+        i = next((k for k, x in enumerate(partes) if re.fullmatch(r"\d{1,2}[:h]\d\d", x)), None)
+        if i is None or i + 1 >= len(partes):
+            continue
+        sala = partes[i + 1]
+        terra = partes[i + 2] if i + 2 < len(partes) and not re.search(r"\d|€|comprar|esgotad", partes[i + 2], re.I) else ""
+        quando = time.strftime("%Y-%m-%dT%H:%M", time.gmtime(int(m[1])))
+        out.append((quando, sala, terra))
+    return out
+
+
 def ticketline(fonte, cidades, salas, cache_f):
     """Ticketline: a pesquisa por mês (/pesquisa/?month=&year=&page=) tem microdados de cada evento, com a categoria.
-    Ficam os de «Música». A terra vem do nome da sala; se não estiver lá, da lista de salas conhecidas ou da página do evento."""
+    Ficam os de «Música» (não os de «Musical»). A terra vem da página do evento, sessão a sessão: uma digressão
+    dá um concerto por sessão, cada um na sua sala e terra. As salas já conhecidas ficam guardadas (salas2)."""
     base, hoje = "https://www.ticketline.pt", date.today()
     por_sala = {norm(s["n"]): s.get("c", "") for s in salas.values() if s.get("c")}
-    memo = cache_f.setdefault("salas", {})
+    cache_f.pop("salas", None)  # a lista antiga tinha terras erradas (Oliveira de Azeméis em quase todas)
+    memo = cache_f.setdefault("salas2", {})
     brutos, t0 = [], time.time()
     for k in range(6):  # este mês e os cinco seguintes
         mes, ano = (hoje.month - 1 + k) % 12 + 1, hoje.year + (hoje.month - 1 + k) // 12
@@ -155,28 +176,35 @@ def ticketline(fonte, cidades, salas, cache_f):
             evs = microdados(h, base)
             if not evs:
                 break
-            brutos += [e for e in evs if re.search(r"musica|concerto|fado", norm(e["keywords"]))]
+            brutos += [e for e in evs if re.search(r"\bmusica\b|concerto|fado", norm(e["keywords"]))]
     out, abertas = [], 0
     for e in {e["url"] or e["name"] + e["startDate"]: e for e in brutos}.values():
         sala = e["location"]["name"]
         terra = memo.get(sala) or por_sala.get(norm(sala), "")
-        if not terra and not any(re.search(rf"(^|[^a-z]){re.escape(c)}([^a-z]|$)", norm(sala)) for c in cidades) and e["url"] and abertas < 60:
+        sess = []
+        if e["url"] and abertas < 200 and time.time() - t0 < 1200 and ("," in sala or not terra):
             abertas += 1
             try:
-                hp = obter(e["url"], timeout=20)[0]
-                loc = re.search(r'itemprop="addressLocality"[^>]*>([^<]+)<', hp)
-                txt = norm(re.sub(r"<[^>]+>", " ", hp))
-                terra = loc[1].strip() if loc else next((c for c in sorted(cidades, key=len, reverse=True) if len(c) >= 5 and re.search(rf"\b{re.escape(c)}\b", txt)), "")
-                memo[sala] = terra.title() if terra and terra.islower() else terra
+                sess = sessoes_ticketline(obter(e["url"], timeout=20)[0])
             except Exception:
-                pass
-        if terra:
-            if terra == terra.lower():
-                terra = " ".join(w if w in ("de", "do", "da", "dos", "das", "e") else w.capitalize() for w in terra.split())
-            e["location"]["address"]["addressLocality"] = terra
-        e["@type"] = "MusicEvent"
-        out.append(e)
-    diz(f"Ticketline: {len(brutos)} eventos de música lidos, {abertas} páginas de eventos abertas para saber a terra")
+                sess = []
+            for _, s_, t_ in sess:
+                if s_ and t_:
+                    memo[s_] = t_
+        if not sess:
+            if not terra:
+                continue  # sem terra certa não entra
+            sess = [(e["startDate"], sala, terra)]
+        for quando, s_, t_ in sess:
+            t_ = t_ or memo.get(s_) or por_sala.get(norm(s_), "")
+            if not t_:
+                continue
+            if t_ == t_.lower() or t_ == t_.upper():
+                t_ = " ".join(w if w in ("de", "do", "da", "dos", "das", "e") else w.capitalize() for w in t_.lower().split())
+            x = dict(e, startDate=quando, location={"name": s_, "address": {"addressLocality": t_, "addressCountry": "PT"}})
+            x["@type"] = "MusicEvent"
+            out.append(x)
+    diz(f"Ticketline: {len(brutos)} eventos de música lidos, {abertas} páginas de eventos abertas, {len(out)} sessões")
     return out
 
 
@@ -546,7 +574,7 @@ def filtrar(brutos, fonte, cidades, limite, final):
         x["u"] = x["u"] or final
         import html as H
         x["n"] = limpar_titulo(H.unescape(x["n"]))
-        if NAO_INICIO.search(norm(x["n"])) or (not fonte.get("musica") and NAO_MUSICA.search(norm(x["n"])) and not MUSICA.search(norm(x["n"]))):
+        if titulo_mau(x["n"]) or NAO_INICIO.search(norm(x["n"])) or (not fonte.get("musica") and NAO_MUSICA.search(norm(x["n"])) and not MUSICA.search(norm(x["n"]))):
             continue
         evs.append(x)
     evs = sorted({(x["d"], norm(x["n"])[:40]): x for x in evs}.values(), key=lambda x: x["d"])
@@ -554,7 +582,7 @@ def filtrar(brutos, fonte, cidades, limite, final):
     for x in evs:
         k = re.sub(r"\b(seg|ter|qua|qui|sex|sab|dom)[a-z-]*\b|[^a-z]+", " ", norm(x["n"])).strip()[:30]  # sem dias da semana
         conta[k] = conta.get(k, 0) + 1
-        if conta[k] <= 3:
+        if conta[k] <= (12 if fonte.get("leitor") == "ticketline" else 3):  # na Ticketline são digressões
             out.append(x)
     return out
 
@@ -622,7 +650,8 @@ def gravar_saida(salas, fontes, cache):
         origem = f"agenda da Câmara Municipal de {f['n']}" if k.startswith("cm:") else f.get("n", "")
         vistos = set()
         for x in v.get("evs", []) + v.get("evs_nav", []):
-            if x["d"] < HOJE or (x["d"], norm(x["n"])[:40]) in vistos:
+            x = dict(x, n=limpar_titulo(x["n"]))
+            if x["d"] < HOJE or (x["d"], norm(x["n"])[:40]) in vistos or titulo_mau(x["n"]):
                 continue
             vistos.add((x["d"], norm(x["n"])[:40]))
             sk = "f" + hashlib.md5(f"{norm(x['sala'])}|{x['lat']:.3f}|{x['lon']:.3f}".encode()).hexdigest()[:10]

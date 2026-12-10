@@ -25,7 +25,7 @@ CATS_MUSICA = {"musica", "classica", "coros", "jazz", "rock", "hiphop", "fado-mu
 SUBCATS = {"classica", "coros", "jazz", "rock", "hiphop", "fado-mundo", "noite", "experimental", "opera"}
 OUTRAS = {"cinema", "literatura", "exposicoes", "oficinas", "conversas", "ciencia", "academia", "visitas-guiadas", "masterclasses",
           "ilustracao", "pensamento", "patrimonio", "teatro", "circo", "marionetas", "humor", "magia", "roteiros", "natureza", "jogos", "moda", "feiras-culturais"}
-NAO_MUSICA = re.compile(r"\b(conferencia|palestra|coloquio|seminario|exposicao|workshop|oficina|apresentacao do livro|lancamento do livro|visita guiada|regime juridico|tertulia literaria|feira|mercado|cinema|filme|teatro infantil|hora do conto|formacao|curso de|aulas?|escola de|leitura|banda desenhada|bienal|vestuario|o musical|teatro musical|teatro musicado|revista|circo|visita|stand ?up|humor|comedia|magia|ilusionismo|ilusionista|danca contemporanea)\b")
+NAO_MUSICA = re.compile(r"\b(conferencia|palestra|coloquio|seminario|exposicao|workshop|oficina|apresentacao do livro|lancamento do livro|visita guiada|regime juridico|tertulia literaria|feira|mercado|cinema|filme|teatro infantil|hora do conto|formacao|curso de|aulas?|escola de|leitura|banda desenhada|bienal|vestuario|o musical|teatro musical|teatro musicado|revista|circo|visita|stand ?up|humor|comedia|magia|ilusionismo|ilusionista|danca contemporanea|talk|assembleia|peddy.?paper|museologia|paleontologia|matchmaker|musical infantil|um musical pop)\b")
 HUMOR = re.compile(r"\b(night live|stand ?up|comedy|comedia|humor|humorista|ilusionismo|ilusionista|magia|magico|impossivel ao vivo)\b")  # humor e magia
 NAO_INICIO = re.compile(r"^\W*(visitas?|oficinas?|workshop|exposicao|festival (de )?circo|circo|cinema|filme|feira|mercado|mercadinho)\b")  # o título começa por outra coisa
 MUSICA = re.compile(r"\b(concertos?|recital|orquestra|banda|coro|coral|fado|fadistas?|jazz|dj|tributo|quarteto|quinteto|trio|ensemble|filarmonica|tuna|cante|cantares|musica|musicas|em concerto|gospel|piano|guitarra)\b")
@@ -38,7 +38,42 @@ def limpar_titulo(t):
     t = re.sub(r"^\s*\[(concerto|música|musica|espetáculo)\]\s*", "", t, flags=re.I)
     t = re.sub(r"^\s*((extra ?programação|extraprogramação|música|musica|concertos?|cultura|agenda)\s*[|:]\s*)+", "", t, flags=re.I)
     t = re.sub(r"\s*[|·–-]?\s*\d{1,2}[ -](jan|fev|mar|abr|mai|jun|jul|ago|set|out|nov|dez)[a-z]*\.?([ -]\d{4})?\s*$", "", t, flags=re.I)
+    t = re.sub(r"^\s*(continuar a ler|info\s*[—–-])\s*", "", t, flags=re.I)  # «Continuar a ler …», «info — …»
+    # datas no princípio: «01 - 17 dez 13º Festival…», «06-07 MAR 2027 Salvador Sobral…», «25 Abr - 25 Abr Banda…», «12 - DEZ | Voar…», «12 - Christmas Jazz»
+    M = r"(jan|fev|mar|abr|mai|jun|jul|ago|set|out|nov|dez)[a-zç]*\.?"
+    t = re.sub(rf"^\s*\d{{1,2}}\s*[-–]\s*\d{{1,2}}\s+{M}(\s+\d{{4}})?\s+", "", t, flags=re.I)
+    t = re.sub(rf"^\s*\d{{1,2}}\s+{M}\s*[-–]\s*\d{{1,2}}\s+{M}\s+", "", t, flags=re.I)
+    t = re.sub(rf"^\s*\d{{1,2}}\s*[-–]\s*({M}\s*[|/:–-]\s*)?(?=[^\W\d_])", "", t, flags=re.I)
+    t = re.sub(rf"^\s*\d{{1,2}}\s+{M}\s*[|/:–-]\s*", "", t, flags=re.I)  # «12 DEZ/ Concerto…»
+    t = re.sub(r"\s+\d{1,2}-\d{1,2}-\d{4}\s*$", "", t)
+    # etiquetas: «Música ANTÓNIO CARVALHO», «Circular Informativa …: Concerto…»
+    t = re.sub(r"^\s*circular informativa[^:]*:\s*", "", t, flags=re.I)
+    t = re.sub(r"^\s*M[uú]sica\s+(?=[A-ZÀ-Ý]{2,}\b)", "", t)
+    t = re.sub(r"\s+\d{1,2}-[A-Za-z]{3}-\d{4}\s+\d{1,2}:\d\dh?(\s*-\s*\d{1,2}:\d\dh?)?\s*$", "", t)  # «… 15-DEZ-2026 18:30h - 19:30h»
     return t.strip(" |·–-") or (t or "").strip()
+
+
+GENERICOS = set("musica musicas concerto concertos infantil ambiente agenda programacao cultura espetaculo espetaculos evento eventos "
+                "dez jan fev mar abr mai jun jul ago set out nov".split())
+
+
+def titulo_mau(t):
+    """Títulos que não são concertos: a lista à mão data/nao_concertos.json (palestras, festas temáticas, musicais
+    infantis, humoristas que as fontes marcam como «música»…) e títulos vazios de sentido («Música», «2026», «Infantil»)."""
+    n = norm(t)
+    if any(x in n for x in _lista_nao()):
+        return True
+    palavras = [w for w in re.split(r"[^a-z0-9]+", n) if len(w) >= 2 and not w.isdigit()]
+    return not palavras or all(w in GENERICOS for w in palavras)
+
+
+_NAO = []
+
+
+def _lista_nao():
+    if not _NAO:
+        _NAO.extend(norm(x) for x in ler_json("nao_concertos.json", []) or ["\x00"])
+    return _NAO
 
 
 def norm(t):
@@ -121,8 +156,13 @@ def recolher_lagenda(local):
         datas = [x for x in e["d"] if x >= hoje]
         if not datas or e["l"] not in d["lugares"]:
             continue
+        titulo = limpar_titulo(e["n"])
+        if titulo_mau(titulo):
+            if not e["s"].strip() or titulo_mau(e["s"]) or any(x in norm(e["n"]) for x in _lista_nao()):
+                continue
+            titulo = e["s"].strip()  # «Música» com o nome do músico no subtítulo
         conc.append({
-            "n": limpar_titulo(e["n"]), "s": e["s"], "c": [c for c in e["c"] if c in CATS_MUSICA and c != "musica"],
+            "n": titulo, "s": e["s"] if titulo != e["s"].strip() else "", "c": [c for c in e["c"] if c in CATS_MUSICA and c != "musica"],
             "l": e["l"], "d": datas, "h": e["h"], "p": e["p"], "g": e["g"],
             "a": e.get("ar", []), "i": e["i"], "pg": e["pg"],
         })
@@ -409,15 +449,17 @@ def pais_mb(nome):
 
 
 # ocupações que não são de músico: humorista, humorista de stand-up, mágico, ilusionista, ator, atriz, apresentador
-NAO_OCUP = "wd:Q245068 wd:Q18545066 wd:Q148401 wd:Q1150268 wd:Q33999 wd:Q10800557 wd:Q947873 wd:Q2405480"
+# + escritor, poeta, romancista, jornalista, arquiteto, investigador, cientista, professor universitário, youtuber, político, realizador
+NAO_OCUP = ("wd:Q245068 wd:Q18545066 wd:Q148401 wd:Q1150268 wd:Q33999 wd:Q10800557 wd:Q947873 wd:Q2405480 "
+            "wd:Q36180 wd:Q49757 wd:Q6625963 wd:Q1930187 wd:Q42973 wd:Q1650915 wd:Q901 wd:Q1622272 wd:Q17125263 wd:Q82955 wd:Q2526255")
 MUS_OCUP = "wd:Q639669 wd:Q177220 wd:Q488205 wd:Q36834 wd:Q855091 wd:Q486748 wd:Q2252262 wd:Q130857 wd:Q386854 wd:Q584301 wd:Q158852 wd:Q183945 wd:Q753110 wd:Q1259917 wd:Q806349"
 
 
 def nao_musicos(conc, artistas, cache, sem_wd):
-    """Humoristas, mágicos e atores que o Lagenda marca como «música»: saem dos músicos e dos concertos.
+    """Humoristas, mágicos, atores e escritores que o Lagenda marca como «música»: saem dos músicos e dos concertos.
     Conta a ocupação na Wikidata (tem uma ocupação destas e nenhuma de músico) e a lista à mão data/nao_musicos.json."""
     mao = set(ler_json("nao_musicos.json", []))
-    qs = sorted({cache[s]["q"] for c in conc for s in c["a"] if cache.get(s, {}).get("q") and "nm" not in cache[s]})
+    qs = sorted({cache[s]["q"] for c in conc for s in c["a"] if cache.get(s, {}).get("q") and "nm2" not in cache[s]})
     for i in range(0, 0 if sem_wd else len(qs), 150):
         lote = " ".join("wd:" + q for q in qs[i:i + 150])
         q = (f"SELECT ?a ?nao ?mus WHERE {{ VALUES ?a {{{lote}}} BIND(EXISTS{{VALUES ?o {{{NAO_OCUP}}} ?a wdt:P106 ?o}} AS ?nao) "
@@ -426,17 +468,66 @@ def nao_musicos(conc, artistas, cache, sem_wd):
             r = {b["a"]["value"].rsplit("/", 1)[1]: b["nao"]["value"] == "true" and b["mus"]["value"] != "true" for b in sparql(q)}
             for s_, v in cache.items():
                 if isinstance(v, dict) and v.get("q") in r:
-                    v["nm"] = int(r[v["q"]])
+                    v["nm2"] = int(r[v["q"]])
+                    v.pop("nm", None)
         except Exception as e:
             diz(f"  Wikidata (ocupações) falhou neste lote ({e})")
         time.sleep(2)
-    nao = mao | {s_ for s_, v in cache.items() if isinstance(v, dict) and v.get("nm")}
+    nao = mao | {s_ for s_, v in cache.items() if isinstance(v, dict) and v.get("nm2")}
     antes = len(conc)
     conc[:] = [c for c in conc if not (c["a"] and all(a in nao for a in c["a"]))]
     fora = sorted(s_ for s_ in nao if s_ in artistas and not artistas[s_].get("so_wd"))
     for s_ in fora:
         del artistas[s_]
     diz(f"  Humor, magia e teatro: {antes - len(conc)} eventos e {len(fora)} fichas tiradas ({', '.join(fora)})")
+
+
+def juntar_repetidos(artistas, conc):
+    """O mesmo músico com duas páginas: a do Lagenda («carlao», sem dados) e a da Wikidata ou MusicBrainz
+    («carlao-q124348094», com fotografia e biografia); ou o mesmo nome escrito de outra maneira («Lena d'Água»/«Lena d’Água»).
+    Junta-as quando têm a mesma MusicBrainz, ou o mesmo nome sem nada que as distinga (dois QID ou duas MusicBrainz
+    diferentes são pessoas diferentes: «Filipe Pinto» e «Filipe Pinto (fadista)» ficam separados).
+    Fica o endereço que os concertos usam (ou o mais curto); o outro passa a redirecionar (artistas.json → alias)."""
+    com_conc = {a for c in conc for a in c["a"]}
+    chave = lambda v: re.sub(r"[^a-z0-9]", "", norm(v["n"]))
+    grupos = {}
+    for s_, v in artistas.items():
+        grupos.setdefault(chave(v), []).append(s_)
+        if v.get("mb"):
+            grupos.setdefault("mb:" + v["mb"], []).append(s_)
+    alias, feitos = {}, set()
+    for k, ss in grupos.items():
+        ss = [x for x in dict.fromkeys(ss) if x in artistas and x not in feitos]
+        while len(ss) > 1:
+            ss.sort(key=lambda x: (x not in com_conc, not artistas[x].get("q"), len(x)))
+            fica = ss[0]
+            for sai in ss[1:]:
+                a, b = artistas[fica], artistas[sai]
+                if not k.startswith("mb:") and any(a.get(c) and b.get(c) and a[c] != b[c] for c in ("q", "mb")):
+                    continue  # pessoas diferentes com o mesmo nome
+                for c, val in b.items():
+                    if c in ("n", "so_wd"):
+                        continue
+                    if c == "fim" and fica in com_conc:
+                        continue  # tem concertos: está em atividade
+                    if not a.get(c):
+                        a[c] = val
+                if fica in com_conc:
+                    a.pop("fim", None)
+                if a.get("so_wd") and not b.get("so_wd") and fica not in com_conc:
+                    a.pop("so_wd", None)
+                del artistas[sai]
+                feitos.add(sai)
+                alias[sai] = fica
+            ss = []
+    for c in conc:
+        c["a"] = list(dict.fromkeys(alias.get(a, a) for a in c["a"]))
+    for velho, novo in list(alias.items()):
+        while novo in alias:
+            novo = alias[novo]
+        alias[velho] = novo
+    diz(f"  Páginas repetidas juntas: {len(alias)} ({', '.join(f'{a}→{b}' for a, b in list(alias.items())[:12])}…)")
+    return alias
 
 
 def so_portugueses(artistas, wd_mus, cache, antigos, sem_wd):
@@ -596,8 +687,11 @@ def main():
             ganhos += 1
     gravar("_cache_mb.json", mbc)
     diz(f"  MusicBrainz: mais {ganhos} músicos com terra ({sum(1 for v in artistas.values() if v.get('terra'))} no total)")
+    alias = juntar_repetidos(artistas, conc)
     nao_musicos(conc, artistas, cache, sem_wd)
     so_portugueses(artistas, wd_mus, cache, antigos, sem_wd)
+    # endereços antigos de páginas juntas continuam a funcionar (os de recolhas anteriores também)
+    alias = {k: v for k, v in {**ler_json("artistas.json", {}).get("alias", {}), **alias}.items() if k not in artistas and v in artistas}
     gravar("_cache_lagenda.json", cache)
     # quem não tem datas nem nenhuma ligação não acrescenta nada ao site
     # entram todos, mesmo sem ligações: a ficha fica pronta para quando houver datas
@@ -610,7 +704,7 @@ def main():
     atuais = {c["pg"] or f'{c["l"]}|{c["n"]}' for c in conc}
     gravar("_vistos.json", {k: v for k, v in vistos.items() if k in atuais})
     gravar("concertos.json", {"gerado": hoje, "cats": cats, "dists": dists, "salas": salas, "concertos": conc})
-    gravar("artistas.json", {"gerado": hoje, "artistas": artistas})
+    gravar("artistas.json", {"gerado": hoje, "artistas": artistas, "alias": alias})
     # páginas das terras: os músicos de cada concelho (nascimento ou formação, segundo a Wikidata)
     mun = ler_json("_municipios.json", {})
     terras = {}

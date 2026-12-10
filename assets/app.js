@@ -30,7 +30,7 @@ const le = (k, v) => { try { return JSON.parse(localStorage.getItem("musitu-" + 
 function aviso(t) { const d = document.createElement("div"); d.className = "aviso"; d.textContent = t; document.body.append(d); setTimeout(() => d.remove(), 2600); }
 
 /* ---------- estado ---------- */
-let C = [], S = {}, A = {}, porArt = {}, porSala = {}, CATS = {}, mapas = {}, dias = 10, limArt = 120;
+let C = [], S = {}, A = {}, AL = {}, porArt = {}, porSala = {}, CATS = {}, mapas = {}, dias = 10, limArt = 120;
 const st = Object.assign({quando: "7", gratis: false, estilo: "", local: null}, le("filtros", {}));
 if (/^\d{4}-/.test(st.quando) && st.quando < somar(0)) st.quando = "7";
 let seg = le("seguidos", []);
@@ -702,6 +702,7 @@ function generos() {
 function rota() {
   const h = location.hash.slice(1).split("?")[0] || "inicio";
   const v = h.startsWith("a-") ? "artista" : h.startsWith("s-") ? "sala" : h.startsWith("e-") ? "evento" : h.startsWith("t-") || h === "terras" ? "terra" : h === "concertos" ? "inicio" : (["agenda", "mapa", "artistas", "seguidos", "contratar"].includes(h) ? h : "generos");
+  if (v === "artista" && !A[h.slice(2)] && AL[h.slice(2)]) return location.replace("#a-" + AL[h.slice(2)]);  // página junta a outra
   for (const s of document.querySelectorAll(".vista")) s.hidden = s.id !== "v-" + v;
   for (const a of $("nav").children) a.classList.toggle("on", a.getAttribute("href") === "#" + (v === "artista" || v === "contratar" || v === "terra" ? "artistas" : ["sala", "evento", "agenda", "inicio"].includes(v) ? "concertos" : v === "generos" ? "inicio" : v));
   $("filtros").hidden = !["agenda", "mapa"].includes(v); escreverEndereco();
@@ -751,7 +752,7 @@ new ResizeObserver(medir).observe(document.body); addEventListener("hashchange",
 const json = u => fetch(u, {cache: u.endsWith(".php") ? "no-store" : "default"}).then(r => r.ok ? r.json() : null).catch(() => null);
 Promise.all([json("data/concelhos.json"), json("data/concertos.json"), json("data/artistas.json"), json("data/concertos_musicos.json"), json("edicoes.php"), json("data/concertos_fontes.json")]).then(([dco, dc, da, dm, de, df]) => {
   if (!dc || !da) throw 0;
-  C = dc.concertos; S = dc.salas; A = da.artistas; CATS = dc.cats;
+  C = dc.concertos; S = dc.salas; A = da.artistas; AL = da.alias || {}; CATS = dc.cats;
   // agendas das câmaras e outras fontes: só entram os que o Lagenda ainda não tem (mesmo dia e mesmo nome)
   if (df) { const ja = new Set(C.flatMap(c => c.d.map(d => d + "|" + norm(c.n).replace(/[^a-z0-9]/g, "").slice(0, 22))));
     for (const c of df.concertos) { const k = c.d[0] + "|" + norm(c.n).replace(/[^a-z0-9]/g, "").slice(0, 22); if (ja.has(k) || !df.salas[c.l]) continue; ja.add(k); S[c.l] = df.salas[c.l]; C.push(c); } }
@@ -768,22 +769,32 @@ Promise.all([json("data/concelhos.json"), json("data/concertos.json"), json("dat
     // segunda passagem: o mesmo dia e a mesma terra, com títulos que partilham as palavras que contam
     // («Macy Gray» e «Macy Gray - Braga»; «Gala Fado Solidário» e «Gala Solidária de Fado»).
     // Um título genérico («Concerto de Natal») só se junta a outro da mesma sala.
-    const VAZIAS = new Set("concerto concertos natal de do da dos das the and e o a os as em no na com para pelo pela um uma ano novo fim gala noite tarde especial ao vivo live tour anos musica musicas espetaculo".split(" "));
+    const VAZIAS = new Set("concerto concertos natal de do da dos das the and e o a os as em no na com para pelo pela um uma ano novo fim gala noite tarde especial ao vivo live tour anos musica musicas espetaculo seg ter qua qui sex sab dom".split(" "));
     const pal = t => [...new Set(norm(t).replace(/^(temporada|ensaio geral)[^a-z]*\d\d\/\d\d.*?\d{1,2}:\d\d/, " ").replace(/\d{1,2}[-./ ]\w{3,}[-./ ]\d{2,4}/g, " ").split(/[^a-z0-9]+/).filter(w => w.length >= 3 && !VAZIAS.has(w) && !/^\d+$/.test(w)))];
     const igual = (a, b) => a === b || (a.length >= 4 && b.length >= 4 && (a.startsWith(b) || b.startsWith(a))) || (a.length >= 6 && b.length >= 6 && a.slice(0, 5) === b.slice(0, 5));
     const comuns = (x, y) => x.filter(a => y.some(b => igual(a, b))).length;
-    const terra = c => { const s = S[c.l] || {}; return norm(s.c || s.n || ""); };
+    // agrupa por distrito: as salas do Lagenda dizem a freguesia («Belém», «Campo Grande») e as outras fontes o concelho («Lisboa»)
+    const terra = c => { const s = S[c.l] || {}; return norm(s.dist || s.c || s.n || ""); };
+    const horas = h => [...new Set([...String(h || "").matchAll(/(\d{1,2})\s*(?:h|:)\s*(\d\d)?/g)].map(m => +m[1] * 60 + +(m[2] || 0)))];
     const grupos = new Map(); for (const c of C) { const k = c.d[0] + "|" + terra(c); (grupos.get(k) || grupos.set(k, []).get(k)).push(c); }
     const fora = new Set();
     for (const xs of grupos.values()) for (let i = 0; i < xs.length; i++) for (let j = i + 1; j < xs.length; j++) {
-      const x = xs[i], y = xs[j]; if (fora.has(x) || fora.has(y) || x.d.length !== y.d.length || (x.h && y.h && x.h !== y.h)) continue;
+      const x = xs[i], y = xs[j]; if (fora.has(x) || fora.has(y)) continue;
+      // várias datas: só se as de um estiverem todas no outro; horas: «20h», «20h00» e «sex: 20h; sáb: 21h» comparam-se pela hora
+      const [cu, lo] = x.d.length <= y.d.length ? [x, y] : [y, x]; if (!cu.d.every(d => lo.d.includes(d))) continue;
+      const hx = horas(x.h), hy = horas(y.h), mesmaTerra = norm((S[x.l] || {}).c) === norm((S[y.l] || {}).c) && !!norm((S[x.l] || {}).c);
+      const partilham = x.ar.length && y.ar.length && x.ar.some(a => y.ar.includes(a));
+      if (hx.length && hy.length && !hx.some(h => hy.includes(h)) && !(partilham && mesmaTerra)) continue;
       const px = pal(x.n), py = pal(y.n), sx = pal((S[x.l] || {}).n), sy = pal((S[y.l] || {}).n);
       const soTerra = c => norm((S[c.l] || {}).n) === norm((S[c.l] || {}).c);  // agendas que só dizem a terra, sem sala
       const mesmaSala = !soTerra(x) && !soTerra(y) && (x.l === y.l || sx.length && sy.length && comuns(sx, sy) / Math.min(sx.length, sy.length) >= 0.5);
-      const mesmos = (x.ar.length && y.ar.length && x.ar.some(a => y.ar.includes(a))) ||
-        (px.length && py.length ? comuns(px, py) / Math.min(px.length, py.length) >= 0.6 : mesmaSala);
+      const terraX = norm((S[x.l] || {}).c || (S[x.l] || {}).n), terraY = norm((S[y.l] || {}).c || (S[y.l] || {}).n);
+      const mesmos = terraX === terraY || mesmaSala
+        ? partilham || (px.length && py.length ? comuns(px, py) / Math.min(px.length, py.length) >= 0.6 : mesmaSala)
+        // terras diferentes no mesmo distrito (freguesia/concelho, ou fontes que erram a terra): os títulos têm de dizer o mesmo
+        : comuns(px, py) >= 2 && comuns(px, py) / Math.min(px.length, py.length) >= 0.6;
       if (!mesmos) continue;
-      const [fica, sai] = !px.length !== !py.length ? (px.length ? [x, y] : [y, x]) : melhor(x, y) > 0 ? [y, x] : [x, y];  // fica o título com conteúdo
+      const [fica, sai] = x.d.length !== y.d.length ? [lo, cu] : !px.length !== !py.length ? (px.length ? [x, y] : [y, x]) : melhor(x, y) > 0 ? [y, x] : [x, y];  // fica o que tem mais datas, ou o título com conteúdo
       fica.ar = [...new Set([...fica.ar, ...sai.ar])]; for (const k of ["i", "p", "h", "pg"]) if (!fica[k] && sai[k]) fica[k] = sai[k]; fora.add(sai);
     }
     C = C.filter(c => !fora.has(c));
@@ -813,7 +824,7 @@ Promise.all([json("data/concelhos.json"), json("data/concertos.json"), json("dat
   for (const c of C) { (porSala[c.l] ||= []).push(c); c.id = c.pg || (c.l + "-" + hash(c.n + c.d[0]).toString(36)).replace(/[^a-z0-9-]/gi, ""); }
   concelhos(dco || []);
   const curto = location.pathname.replace(/^\/+|\/+$/g, ""), terra = /^terra\/([a-z0-9-]+)$/.exec(curto), conc = /^concerto\/([a-zA-Z0-9-]+)$/.exec(curto), gen = /^genero\/[a-z0-9-]+$/.test(curto);
-  if (curto && !location.hash) history.replaceState(null, "", "/" + (terra ? "#t-" + terra[1] : conc ? (C.some(c => c.id === conc[1]) ? "#e-" + conc[1] : "") : A[curto] ? "#a-" + curto : ""));
+  if (curto && !location.hash) history.replaceState(null, "", "/" + (terra ? "#t-" + terra[1] : conc ? (C.some(c => c.id === conc[1]) ? "#e-" + conc[1] : "") : A[curto] ? "#a-" + curto : A[AL[curto]] ? "#a-" + AL[curto] : ""));
   // página de género: fica a lista escrita no servidor por cima da rede, até se mudar de página
   if (gen && !location.hash && $("pre")) addEventListener("hashchange", () => $("pre")?.remove(), {once: true}); else $("pre")?.remove();
   const dists = [...new Set(Object.values(S).map(s => s.dist).filter(Boolean))].sort((a, b) => a.localeCompare(b, "pt"));
