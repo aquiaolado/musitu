@@ -21,9 +21,24 @@ function ler_json($f, $vazio) { return is_file($f) ? (json_decode(file_get_conte
 function gravar_json($f, $d) { file_put_contents("$f.tmp", json_encode($d, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)); rename("$f.tmp", $f); }
 function limpa($s, $max = 300) { return mb_substr(trim(strip_tags((string)$s)), 0, $max); }
 function url_ok($u) { $u = limpa($u, 300); return ($u === '' || preg_match('~^https?://~i', $u)) ? $u : ''; }
+// Remetente: noreply@musitu.pt assim que o DNS do musitu.pt autorizar os servidores de email do Hostinger
+// (criar a caixa noreply@musitu.pt no hPanel trata disso). Até lá, o endereço antigo, para os emails não falharem.
+// Verifica o DNS uma vez por dia.
+function remetente() {
+  static $r = null; if ($r) return $r;
+  $f = pasta_privada() . '/remetente.json'; $c = ler_json($f, []);
+  if (($c['dia'] ?? '') !== date('Y-m-d')) {
+    $spf = '';
+    foreach (@dns_get_record('musitu.pt', DNS_TXT) ?: [] as $t) if (stripos($t['txt'] ?? '', 'v=spf1') === 0) $spf = $t['txt'];
+    $c = ['dia' => date('Y-m-d'), 'spf' => $spf, 'ok' => (bool)preg_match('~include:\S*hostinger~i', $spf)];
+    gravar_json($f, $c);
+  }
+  return $r = !empty($c['ok']) ? 'noreply@musitu.pt' : 'noreply@lagenda.pt';
+}
 function enviar_email($para, $assunto, $texto, $extra = '') {
-  $cab = "From: Musitu <noreply@lagenda.pt>\r\nReply-To: noreply@lagenda.pt\r\nContent-Type: text/plain; charset=UTF-8\r\nContent-Transfer-Encoding: 8bit" . $extra;
-  return @mail($para, '=?UTF-8?B?' . base64_encode($assunto) . '?=', $texto, $cab);
+  $de = remetente();
+  $cab = "From: Musitu <$de>\r\nReply-To: $de\r\nContent-Type: text/plain; charset=UTF-8\r\nContent-Transfer-Encoding: 8bit" . $extra;
+  return @mail($para, '=?UTF-8?B?' . base64_encode($assunto) . '?=', $texto, $cab, $de === 'noreply@musitu.pt' ? "-f$de" : '');
 }
 // Avisos diários a quem subscreveu (ver avisos.php).
 require_once __DIR__ . '/avisos.php';
