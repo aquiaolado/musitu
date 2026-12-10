@@ -449,17 +449,17 @@ def pais_mb(nome):
 
 
 # ocupações que não são de músico: humorista, humorista de stand-up, mágico, ilusionista, ator, atriz, apresentador
-# + escritor, poeta, romancista, jornalista, arquiteto, investigador, cientista, professor universitário, youtuber, político, realizador
-NAO_OCUP = ("wd:Q245068 wd:Q18545066 wd:Q148401 wd:Q1150268 wd:Q33999 wd:Q10800557 wd:Q947873 wd:Q2405480 "
-            "wd:Q36180 wd:Q49757 wd:Q6625963 wd:Q1930187 wd:Q42973 wd:Q1650915 wd:Q901 wd:Q1622272 wd:Q17125263 wd:Q82955 wd:Q2526255")
+# (escritores, investigadores e outros não entram aqui: a Wikidata liga muitos nomes do Lagenda à pessoa errada
+#  e tirava concertos verdadeiros, ex. Bruno Monteiro, violinista. Esses casos vão para data/nao_musicos.json.)
+NAO_OCUP = "wd:Q245068 wd:Q18545066 wd:Q148401 wd:Q1150268 wd:Q33999 wd:Q10800557 wd:Q947873 wd:Q2405480"
 MUS_OCUP = "wd:Q639669 wd:Q177220 wd:Q488205 wd:Q36834 wd:Q855091 wd:Q486748 wd:Q2252262 wd:Q130857 wd:Q386854 wd:Q584301 wd:Q158852 wd:Q183945 wd:Q753110 wd:Q1259917 wd:Q806349"
 
 
 def nao_musicos(conc, artistas, cache, sem_wd):
-    """Humoristas, mágicos, atores e escritores que o Lagenda marca como «música»: saem dos músicos e dos concertos.
+    """Humoristas, mágicos e atores que o Lagenda marca como «música»: saem dos músicos e dos concertos.
     Conta a ocupação na Wikidata (tem uma ocupação destas e nenhuma de músico) e a lista à mão data/nao_musicos.json."""
     mao = set(ler_json("nao_musicos.json", []))
-    qs = sorted({cache[s]["q"] for c in conc for s in c["a"] if cache.get(s, {}).get("q") and "nm2" not in cache[s]})
+    qs = sorted({cache[s]["q"] for c in conc for s in c["a"] if cache.get(s, {}).get("q") and "nm" not in cache[s]})
     for i in range(0, 0 if sem_wd else len(qs), 150):
         lote = " ".join("wd:" + q for q in qs[i:i + 150])
         q = (f"SELECT ?a ?nao ?mus WHERE {{ VALUES ?a {{{lote}}} BIND(EXISTS{{VALUES ?o {{{NAO_OCUP}}} ?a wdt:P106 ?o}} AS ?nao) "
@@ -468,12 +468,11 @@ def nao_musicos(conc, artistas, cache, sem_wd):
             r = {b["a"]["value"].rsplit("/", 1)[1]: b["nao"]["value"] == "true" and b["mus"]["value"] != "true" for b in sparql(q)}
             for s_, v in cache.items():
                 if isinstance(v, dict) and v.get("q") in r:
-                    v["nm2"] = int(r[v["q"]])
-                    v.pop("nm", None)
+                    v["nm"] = int(r[v["q"]])
         except Exception as e:
             diz(f"  Wikidata (ocupações) falhou neste lote ({e})")
         time.sleep(2)
-    nao = mao | {s_ for s_, v in cache.items() if isinstance(v, dict) and v.get("nm2")}
+    nao = mao | {s_ for s_, v in cache.items() if isinstance(v, dict) and v.get("nm")}
     antes = len(conc)
     conc[:] = [c for c in conc if not (c["a"] and all(a in nao for a in c["a"]))]
     fora = sorted(s_ for s_ in nao if s_ in artistas and not artistas[s_].get("so_wd"))
