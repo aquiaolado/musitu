@@ -100,17 +100,18 @@ def main():
         for m in mbs:
             if time.time() > fim or falhas >= 20:
                 break
-            time.sleep(1.1)  # regra da MusicBrainz: no máximo 1 pedido por segundo
+            time.sleep(1.5)  # regra da MusicBrainz: no máximo 1 pedido por segundo (com folga, o IP do GitHub é partilhado)
             try:
                 d = obter(f"https://musicbrainz.org/ws/2/artist/{m}?inc=url-rels&fmt=json", timeout=30)
             except urllib.error.HTTPError as e:
                 if e.code == 404:
                     cache["mb"][m] = {"t": hoje, "l": {}}
-                else:
-                    falhas += 1; time.sleep(5)
+                else:  # 503 = ocupada ou demasiados pedidos: espera cada vez mais
+                    falhas += 1; diz(f"  MusicBrainz respondeu {e.code}; espera {15 * falhas} s"); time.sleep(15 * falhas)
                 continue
-            except Exception:
-                falhas += 1; time.sleep(5); continue
+            except Exception as e:
+                falhas += 1; diz(f"  falhou ({e}); espera {15 * falhas} s"); time.sleep(15 * falhas); continue
+            falhas = max(0, falhas - 1)
             l = {}
             for r in d.get("relations", []):
                 if r.get("ended"):
