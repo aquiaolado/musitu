@@ -14,7 +14,7 @@ define('MUSITU_AVISOS', 1);
 if (!defined('SITE')) define('SITE', site_base());
 
 // Distritos que aparecem nas salas (para a escolha da zona).
-function distritos() {
+function av_distritos() {
   $s = ler_json(__DIR__ . '/data/concertos.json', [])['salas'] ?? [];
   $d = array_values(array_unique(array_filter(array_map(fn($x) => $x['dist'] ?? '', $s))));
   $c = class_exists('Collator') ? new Collator('pt_PT') : null;
@@ -22,7 +22,7 @@ function distritos() {
   return $d;
 }
 // Distrito de uma terra, pelo nome (para concertos acrescentados à mão, que não têm sala conhecida).
-function distrito_da_terra($terra) {
+function av_distrito_da_terra($terra) {
   static $m = null;
   if ($m === null) {
     $m = [];
@@ -35,8 +35,8 @@ function distrito_da_terra($terra) {
 }
 // O mesmo músico raramente toca duas vezes no mesmo dia na mesma terra: dia + terra identifica o concerto,
 // mesmo quando duas fontes escrevem a sala de maneira diferente.
-function sem_acentos($s) { $s = mb_strtolower(trim((string)$s)); $t = function_exists('transliterator_transliterate') ? transliterator_transliterate('Any-Latin; Latin-ASCII', $s) : @iconv('UTF-8', 'ASCII//TRANSLIT', $s); return preg_replace('~[^a-z0-9]+~', ' ', $t ?: $s); }
-function chave_concerto($c) { return $c['d'] . '|' . trim(sem_acentos(($c['cidade'] ?? '') ?: mb_substr(($c['sala'] ?? '') ?: ($c['n'] ?? ''), 0, 20))); }
+function av_sem_acentos($s) { $s = mb_strtolower(trim((string)$s)); $t = function_exists('transliterator_transliterate') ? transliterator_transliterate('Any-Latin; Latin-ASCII', $s) : @iconv('UTF-8', 'ASCII//TRANSLIT', $s); return preg_replace('~[^a-z0-9]+~', ' ', $t ?: $s); }
+function av_chave_aviso($c) { return $c['d'] . '|' . trim(av_sem_acentos(($c['cidade'] ?? '') ?: mb_substr(($c['sala'] ?? '') ?: ($c['n'] ?? ''), 0, 20))); }
 
 function avisos_do_dia($forcar = false) {
   if (!$forcar && (int)date('G') < 11) return;
@@ -61,11 +61,11 @@ function avisos_do_dia($forcar = false) {
     $lista = concertos_do_musico($a, $art[$a]);
     $primeira = !isset($vistos[$a]); $antes = $vistos[$a] ?? []; $agora = []; $ja = [];
     foreach ($lista as $c) {
-      $k = chave_concerto($c);
+      $k = av_chave_aviso($c);
       $agora[$k] = $antes[$k] ?? $hoje;
       if ($primeira || isset($antes[$k]) || isset($ja[$k])) continue;
       $ja[$k] = 1;
-      if (($c['dist'] ?? '') === '') $c['dist'] = distrito_da_terra($c['cidade'] ?? '');
+      if (($c['dist'] ?? '') === '') $c['dist'] = av_distrito_da_terra($c['cidade'] ?? '');
       $novos[$a][] = $c;
     }
     if ($primeira) $estreias++;
@@ -83,7 +83,7 @@ function avisos_do_dia($forcar = false) {
       foreach ($x['a'] as $a) {
         $l = array_values(array_filter($novos[$a] ?? [], fn($c) => $z === '' || $c['dist'] === '' || $c['dist'] === $z));
         if (!$l) continue;
-        $linhas = array_map(fn($c) => date('d/m', strtotime($c['d'])) . ($c['h'] && mb_strlen($c['h']) <= 14 && preg_match('~^\d~', $c['h']) ? " {$c['h']}" : '') . ' · ' . (($c['sala'] ?: $c['n']) && sem_acentos($c['sala'] ?: $c['n']) !== sem_acentos($c['cidade']) ? trim(($c['sala'] ?: $c['n']) . ', ' . $c['cidade'], ', ') : $c['cidade']), array_slice($l, 0, 10));
+        $linhas = array_map(fn($c) => date('d/m', strtotime($c['d'])) . ($c['h'] && mb_strlen($c['h']) <= 14 && preg_match('~^\d~', $c['h']) ? " {$c['h']}" : '') . ' · ' . (($c['sala'] ?: $c['n']) && av_sem_acentos($c['sala'] ?: $c['n']) !== av_sem_acentos($c['cidade']) ? trim(($c['sala'] ?: $c['n']) . ', ' . $c['cidade'], ', ') : $c['cidade']), array_slice($l, 0, 10));
         $txt .= "\n" . $art[$a]['n'] . "\n  " . implode("\n  ", $linhas) . "\n  " . SITE . "/$a\n";
       }
       if (!$txt) continue;

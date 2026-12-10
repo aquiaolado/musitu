@@ -24,7 +24,7 @@ function bloquear($f) { $fp = fopen("$f.lock", 'c'); flock($fp, LOCK_EX); return
 function por_token($al, $t) { foreach ($al as $em => $x) if (hash_equals($x['t'], $t)) return $em; return null; }
 function por_chave($al, $k) { foreach ($al as $em => $x) foreach ($x['k'] ?? [] as $y) if (hash_equals($y, $k)) return $em; return null; }
 function slug($x) { return preg_replace('~[^a-z0-9-]~', '', (string)$x); }
-function zona_ok($z) { $z = limpa($z, 40); return in_array($z, distritos(), true) ? $z : ''; }
+function zona_ok($z) { $z = limpa($z, 40); return in_array($z, av_distritos(), true) ? $z : ''; }
 
 // ---- páginas abertas a partir do email ----
 $tok = $_GET['confirmar'] ?? $_GET['sair'] ?? $_GET['gerir'] ?? $_POST['gerir'] ?? null;
@@ -58,7 +58,7 @@ if ($tok !== null) {
   $lista = '';
   foreach ($x['a'] as $a) if (isset($art[$a])) $lista .= '<label><input type="checkbox" name="a[]" value="' . h($a) . '" checked> <a href="' . SITE . '/' . h($a) . '">' . h($art[$a]['n']) . '</a></label>';
   $opc = '<option value="">Todo o país</option>';
-  foreach (distritos() as $d) $opc .= '<option' . ($d === ($x['z'] ?? '') ? ' selected' : '') . '>' . h($d) . '</option>';
+  foreach (av_distritos() as $d) $opc .= '<option' . ($d === ($x['z'] ?? '') ? ' selected' : '') . '>' . h($d) . '</option>';
   pagina('Os teus avisos', $msg . '<p class="meta">Para ' . h($em) . '. Recebes um email quando um destes músicos anunciar um concerto novo. Tira o visto para deixar de receber avisos de alguém.</p>'
     . '<form method="post"><input type="hidden" name="gerir" value="' . $t . '">' . ($lista ?: '<p>Ainda não tens músicos nos avisos. Segue músicos no Musitu.</p>')
     . '<p style="margin-top:24px"><b>Só concertos em</b></p><select name="z" aria-label="Zona">' . $opc . '</select>'
