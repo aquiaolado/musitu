@@ -116,4 +116,24 @@ function sessao_musico() {
   $s = ler_json(pasta_privada() . '/sessoes.json', [])[$t] ?? null;
   return ($s && $s['exp'] > time()) ? $s['email'] : '';
 }
+// Avisa o Paulo por email quando chega um pedido de um músico. O email fica na pasta privada
+// (config.json, definido na página de gestão), não no código, porque o repositório é público.
+function avisar_gestao($pr, $aplicado = false) {
+  $em = ler_json(pasta_privada() . '/config.json', [])['email_gestao'] ?? '';
+  if (!$em) return false;
+  $nome = ($pr['nome'] ?? '') ?: $pr['artista'];
+  $l = [];
+  if (!empty($pr['bio'])) $l[] = 'Descrição nova';
+  if (!empty($pr['lig'])) $l[] = 'Ligações: ' . implode(', ', array_keys($pr['lig']));
+  if (!empty($pr['contrato'])) $l[] = 'Contacto para contratar';
+  foreach ($pr['concertos'] ?? [] as $c) $l[] = "Concerto novo: {$c['d']} · {$c['sala']}, {$c['cidade']}";
+  foreach ($pr['esconder'] ?? [] as $c) $l[] = ($c['m'] === 'cancelado' ? 'Cancelado: ' : 'Não é deles: ') . "{$c['d']} · {$c['n']}";
+  if (!empty($pr['terra'])) $l[] = "Terra: {$pr['terra']}";
+  if (!empty($pr['sem_foto'])) $l[] = 'Retirar a fotografia';
+  if (!empty($pr['nota'])) $l[] = "Nota: {$pr['nota']}";
+  $txt = ($aplicado ? "$nome atualizou a página (já está no site, porque o email já foi aprovado antes).\n\n" : "Há um pedido novo de $nome à espera de aprovação.\n\n")
+    . 'De: ' . trim(($pr['quem'] ?? '') . ' <' . ($pr['email'] ?? '') . '>') . "\n\n- " . implode("\n- ", $l ?: ['(sem alterações)'])
+    . "\n\n" . ($aplicado ? 'Ver a página: ' . site_base() . '/' . $pr['artista'] : 'Aprovar ou rejeitar: ' . site_base() . '/gestao.php') . "\n\nMusitu";
+  return enviar_email($em, ($aplicado ? 'Musitu: página atualizada · ' : 'Musitu: pedido novo · ') . $nome, $txt);
+}
 function confia($artista, $email) { return $email && in_array(strtolower($email), ler_json(pasta_privada() . '/confiaveis.json', [])[$artista] ?? [], true); }

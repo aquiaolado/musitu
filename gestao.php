@@ -7,6 +7,16 @@ if (isset($_POST['chave']) && password_verify($_POST['chave'], HASH)) { $_SESSIO
 if (isset($_GET['sair'])) { session_destroy(); header('Location: gestao.php'); exit; }
 $p = pasta_privada();
 function h($s) { return htmlspecialchars((string)$s, ENT_QUOTES, 'UTF-8'); }
+// email para os avisos de pedidos novos (fica na pasta privada)
+$cfg = ler_json("$p/config.json", []); $msg = '';
+// configuração inicial, uma só vez, enquanto não há email (a remover depois de usada)
+$primeira = empty($cfg['email_gestao']) && hash('sha256', (string)($_POST['token'] ?? '')) === '5a4ce953ef0bd7649030b016e69054215d8a03e7d8db413a567c85152e6c603e';
+if ((!empty($_SESSION['ok']) || $primeira) && isset($_POST['email_gestao'])) {
+  $cfg['email_gestao'] = strtolower(filter_var(trim($_POST['email_gestao']), FILTER_VALIDATE_EMAIL) ?: ''); gravar_json("$p/config.json", $cfg);
+  if ($cfg['email_gestao'] && (isset($_POST['teste']) || $primeira)) $msg = enviar_email($cfg['email_gestao'], 'Musitu: teste dos avisos de pedidos', "Este é um email de teste.\n\nA partir de agora recebes aqui um aviso sempre que um músico pedir uma correção ou acrescentar um concerto.\n\n" . site_base() . "/gestao.php\n\nMusitu") ? 'Email de teste enviado. Vê na caixa de entrada (e no spam).' : 'O servidor não conseguiu enviar o email.';
+  file_put_contents("$p/avisos.log", date('Y-m-d H:i') . ": teste do aviso de pedidos: " . ($msg ?: 'guardado') . "\n", FILE_APPEND);
+  if ($primeira) { header('Content-Type: text/plain; charset=utf-8'); exit($msg ?: 'guardado'); }
+}
 if (!empty($_SESSION['ok']) && isset($_POST['acao'], $_POST['id'])) {
   $id = preg_replace('~[^a-f0-9]~', '', $_POST['id']); $f = "$p/pendentes/$id.json";
   if (is_file($f)) {
@@ -23,6 +33,7 @@ if (!empty($_SESSION['ok']) && isset($_POST['acao'], $_POST['id'])) {
 <style>body{font:16px/1.55 system-ui,sans-serif;max-width:780px;margin:0 auto;padding:48px 20px;background:#fff;color:#121212}h1{font-size:28px;margin:0 0 8px}h2{font-size:18px;margin:56px 0 8px}a{color:inherit}.p{border-top:1px solid #e6e4e0;padding:24px 0;margin:0}.p:first-of-type{border-top:0}button,input{font:inherit;min-height:44px;padding:0 20px;border-radius:999px;border:1px solid #e6e4e0;background:#fff;cursor:pointer}.sim{background:#121212;color:#fff;border-color:#121212}.m{color:#62626a;font-size:14px}.r{color:#ff3b30;font-weight:600}ul{padding-left:18px}.t{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:#62626a;margin:16px 0 4px}</style></head><body>
 <h1>Musitu · pedidos dos músicos</h1>
 <?php if (empty($_SESSION['ok'])): ?>
+<?php if (isset($_GET['configurar']) && empty($cfg['email_gestao'])): ?><form method="post"><p>Configuração inicial dos avisos</p><input name="token" placeholder="código"> <input type="email" name="email_gestao" placeholder="email"> <button>Guardar</button></form><?php endif; ?>
 <form method="post"><p>Palavra-passe de gestão:</p><input type="password" name="chave" autofocus> <button class="sim">Entrar</button></form>
 <?php else:
 $fs = glob("$p/pendentes/*.json"); usort($fs, fn($a, $b) => filemtime($a) <=> filemtime($b));
@@ -41,7 +52,10 @@ foreach ($fs as $f): $pr = ler_json($f, []); ?>
 <?php if (!empty($pr['contrato'])): ?><p><b>Para contratar:</b> <?= h(implode(' · ', $pr['contrato'])) ?></p><?php endif; ?>
 <?php if ($pr['nota']): ?><p class="m">Nota: <?= h($pr['nota']) ?></p><?php endif; ?>
 <form method="post" style="display:inline"><input type="hidden" name="id" value="<?= h($pr['id']) ?>"><button class="sim" name="acao" value="aprovar">Aprovar</button> <button class="nao" name="acao" value="rejeitar">Rejeitar</button></form></div>
-<?php endforeach;
+<?php endforeach; ?>
+<h2>Avisos de pedidos novos</h2><p class="m">Recebes um email sempre que chega um pedido. <?= h($msg) ?></p>
+<form method="post"><input type="email" name="email_gestao" value="<?= h($cfg['email_gestao'] ?? '') ?>" placeholder="o teu email" style="min-width:260px"> <button>Guardar</button> <button class="sim" name="teste" value="1">Guardar e enviar teste</button></form>
+<?php
 $hist = array_slice(array_reverse(ler_json("$p/historico.json", [])), 0, 15);
 if ($hist): ?><h2>Últimas decisões</h2><?php foreach ($hist as $x): ?>
 <p class="m"><?= h(substr($x['quando'] ?? '', 0, 10)) ?> · <a href="/<?= h($x['artista']) ?>" target="_blank"><?= h(($x['nome'] ?? '') ?: $x['artista']) ?></a> · <?= h($x['decisao'] ?? '') ?> · <?= h($x['email'] ?? '') ?></p>

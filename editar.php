@@ -42,7 +42,11 @@ if ($quem && confia($artista, $quem)) {
   $prop['email'] = $quem;
   aplicar_proposta($prop);
   $hist = ler_json("$p/historico.json", []); $hist[] = $prop + ['decisao' => 'automática']; gravar_json("$p/historico.json", $hist);
-  echo '{"ok":true,"aplicado":true}'; exit;
+  echo '{"ok":true,"aplicado":true}';
+  if (function_exists('fastcgi_finish_request')) fastcgi_finish_request();
+  avisar_gestao($prop, true); exit;
 }
 gravar_json("$p/pendentes/{$prop['id']}.json", $prop);
 echo '{"ok":true}';
+if (function_exists('fastcgi_finish_request')) fastcgi_finish_request();
+avisar_gestao($prop);
