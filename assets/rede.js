@@ -209,6 +209,8 @@
       disposicao();
       const h = location.hash.match(/^#g-(.+)$/); if (h && gen[h[1]]?.x != null) escolher(gen[h[1]], true);
     });
+    // vindo de uma página de músico («Ver todos em…») com a rede já desenhada
+    addEventListener("hashchange", () => { const h = location.hash.match(/^#g-(.+)$/); if (h && gen[h[1]]?.x != null && gen[h[1]] !== sel) escolher(gen[h[1]], true); });
   }
 
   window.Rede = {desenhar};

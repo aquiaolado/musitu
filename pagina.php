@@ -49,7 +49,55 @@ if ($lista) {
   }
   $c .= '</ul>';
 }
+// onde ouvir (data/ouvir.json), concertos passados (data/arquivo.json) e músicos parecidos (data/generos.json)
+$ouv = (ler_json("$dados/ouvir.json", [])[$a] ?? []);
+foreach (['sp', 'bc', 'yt'] as $k) if (!empty($v[$k])) $ouv[$k] = $v[$k];
+$OUV = ['sp' => ['Spotify', 'https://open.spotify.com/artist/%s'], 'bc' => ['Bandcamp', 'https://%s.bandcamp.com/'], 'yt' => ['YouTube', 'https://www.youtube.com/channel/%s'],
+  'am' => ['Apple Music', 'https://music.apple.com/pt/artist/%s'], 'dz' => ['Deezer', 'https://www.deezer.com/artist/%s'], 'sc' => ['SoundCloud', 'https://soundcloud.com/%s']];
+$ouvir = [];
+foreach ($OUV as $k => [$lab, $fmt]) if (!empty($ouv[$k])) $ouvir[$lab] = preg_match('~^https?://~', $ouv[$k]) ? $ouv[$k] : sprintf($fmt, $ouv[$k]);
+if ($ouvir) {
+  $c .= '<h2>Ouvir</h2><ul>';
+  foreach ($ouvir as $lab => $u) $c .= '<li><a href="' . $h($u) . '" rel="noopener">' . $h($lab) . '</a></li>';
+  $c .= '</ul>';
+}
+$hoje = date('Y-m-d');
+$arq = ler_json("$dados/arquivo.json", []);
+$passados = []; $vistos = [];
+foreach ($arq[$a] ?? [] as $e) { $k = $e[0] . '|' . mb_strtolower($e[2] ?: $e[1]); if ($e[0] < $hoje && !isset($vistos[$k])) { $vistos[$k] = 1; $passados[] = $e; } }
+if ($passados) {
+  $c .= '<h2>Já tocou em</h2><ul>';
+  foreach (array_slice($passados, 0, 30) as [$d, $sala, $terra])
+    $c .= '<li>' . (int)substr($d, 8) . ' de ' . $M[(int)substr($d, 5, 2)] . ' de ' . substr($d, 0, 4) . ' · ' . $h(trim($sala . ($terra && $terra !== $sala ? ", $terra" : ''), ', ')) . '</li>';
+  $c .= '</ul>';
+}
+$gen = ler_json("$dados/generos.json", []);
+if (!empty($gen['a'][$a])) {
+  $gs = fn($s) => array_values(array_filter(array_merge([$gen['a'][$s] ?? ''], $gen['m'][$s] ?? [])));
+  $meus = $gs($a); $ter = mb_strtolower($v['terra'] ?? ''); $par = [];
+  foreach ($gen['a'] as $s => $g0) {
+    if ($s === $a || !isset($artistas[$s])) continue;
+    $os = $gs($s); $p = 0;
+    if ($os[0] === $meus[0]) $p += 3; elseif (in_array($meus[0], $os) || in_array($os[0], $meus)) $p += 2;
+    $p += count(array_intersect(array_slice($os, 1), array_slice($meus, 1)));
+    if (!$p) continue;
+    if ($ter && mb_strtolower($artistas[$s]['terra'] ?? '') === $ter) $p += 1.5;
+    if (isset($arq[$s])) $p += 1;
+    if (!empty($artistas[$s]['wp'])) $p += 1;
+    if (!empty($artistas[$s]['sp']) || !empty($artistas[$s]['bc'])) $p += 0.5;
+    if (!empty($artistas[$s]['img'])) $p += 0.5;
+    if (!empty($artistas[$s]['fim'])) $p -= 1;
+    $par[$s] = $p + (crc32($a . $s) % 100) / 1000;
+  }
+  arsort($par);
+  if ($par) {
+    $c .= '<h2>Músicos parecidos</h2><ul>';
+    foreach (array_slice(array_keys($par), 0, 10) as $s) $c .= '<li><a href="/' . $h($s) . '">' . $h($artistas[$s]['n']) . '</a></li>';
+    $c .= '</ul>';
+  }
+}
 $mesmo = array_values(array_filter([$v['web'] ?? '', !empty($v['ig']) ? 'https://www.instagram.com/' . $v['ig'] : '', !empty($v['fb']) ? 'https://www.facebook.com/' . $v['fb'] : '',
   !empty($v['sp']) ? 'https://open.spotify.com/artist/' . $v['sp'] : '', !empty($v['q']) ? 'https://www.wikidata.org/wiki/' . $v['q'] : '', !empty($v['mb']) ? 'https://musicbrainz.org/artist/' . $v['mb'] : '']));
+$mesmo = array_values(array_unique(array_merge($mesmo, array_values($ouvir))));
 $ld = ['@context' => 'https://schema.org', '@type' => 'MusicGroup', 'name' => $n, 'url' => site_base() . "/$a", 'sameAs' => $mesmo] + ($foto($v) ? ['image' => $foto($v)] : []) + ($bio ? ['description' => $bio] : []) + ($eventos ? ['event' => array_slice($eventos, 0, 30)] : []);
 casca("$n · concertos e agenda · Musitu", $desc, "/$a", $c, $ld, $foto($v));

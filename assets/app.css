@@ -259,3 +259,12 @@ ul.arq li span{display:inline-block;min-width:96px;color:var(--suave);font-size:
   a{text-decoration:none;color:inherit}
   .links a::after{content:" " attr(href);font-size:9pt;color:#555}
 }
+
+/* ficha: ouvir, já tocou em, parecidos */
+.links.ouvir{align-items:center}
+.links.ouvir .btn{margin-right:4px}
+.links.ouvir .btn svg{width:18px;height:18px}
+#leitor iframe{display:block;margin:10px 0 4px;border:0;border-radius:12px;max-width:640px}
+.mais-arq{margin-top:12px}
+#parec .fila{margin-top:8px}
+@media print{#ouvir .btn,#leitor,#parec{display:none}}
