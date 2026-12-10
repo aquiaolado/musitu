@@ -363,7 +363,7 @@ const slugT = t => norm(t).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 let TER = null;
 const carregaTer = () => TER ? Promise.resolve(TER) : fetch("data/terras.json", {cache: "no-cache"}).then(r => r.ok ? r.json() : {}).catch(() => ({})).then(x => (TER = x));
 function terra(t) {
-  $("v-terra").innerHTML = `<div class="vazio">A carregar…</div>`;
+  $("v-terra").innerHTML = `<div class="carrega" role="status" aria-label="A carregar"><i></i><i></i><i></i></div>`;
   carregaTer().then(T => {
     if (t === "") return terras(T);
     // concelho sem músicos registados mas com concertos (páginas /terra/… vindas do Google)

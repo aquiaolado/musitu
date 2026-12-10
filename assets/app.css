@@ -5,7 +5,7 @@
    LAYOUT: entrada como o Bandsintown — «Ao vivo em…», perguntas prontas, filas de cartazes, salas; agenda completa e mapa num segundo passo. */
 :root{color-scheme:light dark;
   --papel:light-dark(#ffffff,#0f0f10);--fundo:light-dark(#f4f3f1,#161618);--tinta:light-dark(#121212,#f2f2f0);--suave:light-dark(#62626a,#a5a5ad);
-  --linha:light-dark(#e6e4e0,#2a2a2e);--palco:#ff3b30;--palco2:light-dark(#d92b20,#ff6a5f);--livre:#0b7d4b;--noite:#111111;
+  --linha:light-dark(#e6e4e0,#2a2a2e);--palco:#ff3b30;--palco2:light-dark(#d92b20,#ff6a5f);--livre:#0b7d4b;--noite:#111111;--caixa:light-dark(#111111,#2c2c2f);
   --r:14px;--sombra:0 1px 2px #0000000f,0 8px 24px #00000012;--cond:"Outfit",system-ui,sans-serif}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -136,6 +136,15 @@ main{max-width:1320px;margin:0 auto;padding:0 max(3vw,14px) 40px}
 .ic:hover{background:var(--fundo);color:var(--tinta)}
 .vazio{padding:32px 18px;text-align:center;color:var(--suave);background:var(--fundo);border-radius:var(--r)}
 .vazio .btn{margin-top:10px}
+/* caixas do logótipo: vazias quando não há nada (silêncio) e com as notas mu-si-tu a acender enquanto carrega */
+.vazio::before{content:"";display:block;width:123px;height:44px;margin:0 auto 16px;background:var(--caixa);-webkit-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20123%2044%22%3E%3Crect%20width%3D%2253%22%20height%3D%2244%22%20rx%3D%227%22/%3E%3Crect%20x%3D%2257.4%22%20width%3D%2226%22%20height%3D%2244%22%20rx%3D%227%22/%3E%3Crect%20x%3D%2287.8%22%20width%3D%2235.2%22%20height%3D%2244%22%20rx%3D%227%22/%3E%3C/svg%3E") center/100% 100% no-repeat;mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20123%2044%22%3E%3Crect%20width%3D%2253%22%20height%3D%2244%22%20rx%3D%227%22/%3E%3Crect%20x%3D%2257.4%22%20width%3D%2226%22%20height%3D%2244%22%20rx%3D%227%22/%3E%3Crect%20x%3D%2287.8%22%20width%3D%2235.2%22%20height%3D%2244%22%20rx%3D%227%22/%3E%3C/svg%3E") center/100% 100% no-repeat}
+.carrega{display:flex;gap:4.4px;justify-content:center;padding:clamp(60px,14vh,140px) 0}
+.carrega i{height:44px;border-radius:7px;background:var(--caixa);position:relative}
+.carrega i:nth-child(1){width:53px}.carrega i:nth-child(2){width:26px}.carrega i:nth-child(3){width:35.2px}
+.carrega i::after{content:"";position:absolute;left:50%;width:11px;height:8px;margin:-4px 0 0 -5.5px;border-radius:50%;background:#fff;transform:rotate(-22deg);opacity:0;animation:nota 2s infinite both}
+.carrega i:nth-child(1)::after{top:71.9%}.carrega i:nth-child(2)::after{top:46.9%;animation-delay:.35s}.carrega i:nth-child(3)::after{top:40.6%;background:var(--palco);animation-delay:.7s}
+@keyframes nota{0%{opacity:0}15%,70%{opacity:1}85%,100%{opacity:0}}
+@media(prefers-reduced-motion:reduce){.carrega i::after{animation:none;opacity:1}}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 20px;border-radius:999px;border:1px solid var(--linha);background:var(--papel);cursor:pointer;text-decoration:none;font-weight:700}
 .btn:hover{border-color:var(--tinta)}
 .btn.pri{background:var(--tinta);border-color:var(--tinta);color:var(--papel)}
