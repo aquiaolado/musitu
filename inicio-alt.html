@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Musitu · alternativas da página inicial</title>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/app.css?v=34">
+<style>
+.alt{box-sizing:border-box;max-width:1100px;margin:0 auto;padding:clamp(40px,7vw,88px) max(3vw,14px) 64px}
+.alt h1{font-size:clamp(40px,8vw,88px);text-transform:uppercase;margin:0;line-height:.92}
+.alt h1 span{color:var(--palco)}
+.alt .sub{color:var(--suave);font-size:17px;margin:14px 0 0}
+/* A: índice tipográfico */
+.tipo{margin-top:clamp(36px,6vw,72px);line-height:1.02;font-family:var(--cond);font-stretch:68%;font-weight:800;text-transform:uppercase}
+.tipo a{text-decoration:none;color:var(--tinta);margin-right:.32em;white-space:nowrap}
+.tipo a sup{font-family:"Archivo";font-stretch:100%;font-weight:400;font-size:.32em;color:var(--suave);margin-left:.12em;vertical-align:.9em}
+.tipo a:hover,.tipo a.on{color:var(--palco)}
+.nomes{margin-top:32px;column-width:200px;column-gap:28px;font-size:15px;line-height:1.75}
+.nomes a{display:block;text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nomes a:hover{color:var(--palco)}
+.nomes h2{column-span:all;font-size:28px;text-transform:uppercase;margin:0 0 12px}
+.nomes h2 span{color:var(--palco)}
+/* B: mosaico */
+.mosaico{position:relative;margin-top:clamp(32px,5vw,56px);height:min(70vh,640px)}
+.mosaico a{position:absolute;box-sizing:border-box;border:1px solid var(--papel);background:var(--tinta);color:var(--papel);text-decoration:none;padding:10px 12px;overflow:hidden}
+.mosaico a:hover{background:var(--palco)}
+.mosaico b{display:block;overflow-wrap:anywhere;font-family:var(--cond);font-stretch:68%;font-weight:800;text-transform:uppercase;line-height:.95}
+.mosaico i{font-style:normal;opacity:.6;font-size:13px}
+.mosaico small{display:block;margin-top:8px;font-size:13px;opacity:.75;line-height:1.35}
+/* C: procura primeiro */
+.busca-g{margin-top:clamp(36px,6vw,64px);display:flex;align-items:center;border-bottom:2px solid var(--tinta);padding:8px 0}
+.busca-g input{flex:1;border:0;background:none;font-size:clamp(22px,3.4vw,34px);outline:none;font-family:inherit}
+.palavras{margin-top:28px;font-size:19px;line-height:2;display:flex;flex-wrap:wrap;column-gap:22px}
+.palavras a{text-decoration:none;white-space:nowrap}
+.palavras a span{color:var(--suave);font-size:14px;margin-left:4px}
+.palavras a:hover{color:var(--palco)}
+.hoje{margin-top:56px;display:flex;gap:clamp(24px,6vw,72px);flex-wrap:wrap}
+.hoje a{text-decoration:none}
+.hoje b{display:block;font-family:var(--cond);font-stretch:68%;font-weight:800;font-size:56px;line-height:1;color:var(--palco)}
+.hoje span{color:var(--suave)}
+</style>
+</head>
+<body>
+<header class="topo"><a class="marca" href="/"><img src="favicon.svg?v=2" alt="" width="34" height="34"><span>Musitu</span></a></header>
+<main><section class="alt" id="alt"></section></main>
+<script src="assets/d3-hierarchy.min.js"></script>
+<script>
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt = n => n.toLocaleString("pt-PT");
+const j = u => fetch(u, {cache: "no-cache"}).then(r => r.ok ? r.json() : {}).catch(() => ({}));
+const peso = (a, v) => (a.wp ? 3 : 0) + (a.img ? 2 : 0) + (v ? 3 : 0) + ["web","sp","ig","fb","yt","bc"].filter(k => a[k]).length * .4 - (a.fim ? 1 : 0);
+Promise.all([j("data/artistas.json"), j("data/generos.json"), j("data/concertos.json")]).then(([da, G, dc]) => {
+  const A = da.artistas || {}, vivos = new Set((dc.concertos || []).flatMap(c => c.a || []));
+  const gen = {};
+  for (const [s, g] of Object.entries(G.a || {})) if (A[s] && G.f[g]) (gen[g] ||= []).push(s);
+  for (const l of Object.values(gen)) l.sort((x, y) => peso(A[y], vivos.has(y)) - peso(A[x], vivos.has(x)));
+  const lista = Object.entries(gen).sort((a, b) => b[1].length - a[1].length);
+  const total = Object.keys(A).length, cab = `<h1><span>${fmt(total)}</span> músicos portugueses</h1>`;
+  const v = new URLSearchParams(location.search).get("v") || "a", el = document.getElementById("alt");
+  const nomesDe = g => `<div class="nomes"><h2>${esc(G.f[g])} <span>${fmt(gen[g].length)}</span></h2>${gen[g].slice(0, 120).map(s => `<a href="/${s}">${esc(A[s].n)}</a>`).join("")}</div>`;
+
+  if (v === "a") {
+    const max = lista[0][1].length;
+    el.innerHTML = cab + `<p class="sub">Escolhe um género.</p><div class="tipo">${lista.map(([g, l]) =>
+      `<a href="#${g}" data-g="${g}" style="font-size:min(${(22 + 70 * Math.sqrt(l.length / max)).toFixed(0)}px,${(4 + 7.2 * Math.sqrt(l.length / max)).toFixed(1)}vw + 6px)">${esc(G.f[g])}<sup>${fmt(l.length)}</sup></a>`).join(" ")}</div><div id="sel"></div>`;
+    const abre = g => { document.querySelectorAll(".tipo a").forEach(a => a.classList.toggle("on", a.dataset.g === g)); document.getElementById("sel").innerHTML = g ? nomesDe(g) : ""; };
+    el.addEventListener("click", e => { const a = e.target.closest("[data-g]"); if (a) { e.preventDefault(); abre(a.dataset.g); history.replaceState(null, "", "#" + a.dataset.g); } });
+    if (location.hash) abre(location.hash.slice(1));
+  } else if (v === "b") {
+    el.innerHTML = cab + `<p class="sub">Cada quadrado é um género, do tamanho do número de músicos.</p><div class="mosaico" id="mo"></div><div id="sel"></div>`;
+    const mo = document.getElementById("mo"), W = Math.min(mo.clientWidth, document.documentElement.clientWidth - 28), H = W < 600 ? W * 1.6 : mo.clientHeight; mo.style.height = H + "px";
+    const raiz = d3.hierarchy({c: lista.map(([g, l]) => ({g, n: l.length}))}, d => d.c).sum(d => d.n || 0).sort((a, b) => b.value - a.value);
+    d3.treemap().size([W, H]).tile(d3.treemapSquarify.ratio(1.4)).padding(0)(raiz);
+    mo.innerHTML = raiz.leaves().map(d => { const w = d.x1 - d.x0, h = d.y1 - d.y0, g = d.data.g, fs = Math.max(13, Math.min(46, w / Math.max(6, G.f[g].length) * 1.5, h / 3));
+      const n = h > 120 && w > 140 ? `<small>${gen[g].slice(0, Math.floor((h - 88) / 17.5)).map(s => esc(A[s].n)).join("<br>")}</small>` : "";
+      return `<a href="#${g}" data-g="${g}" style="left:${d.x0}px;top:${d.y0}px;width:${w}px;height:${h}px"><b style="font-size:${fs.toFixed(0)}px">${esc(G.f[g])}</b><i>${fmt(gen[g].length)}</i>${n}</a>`; }).join("");
+    el.addEventListener("click", e => { const a = e.target.closest("[data-g]"); if (a) { e.preventDefault(); document.getElementById("sel").innerHTML = nomesDe(a.dataset.g); document.getElementById("sel").scrollIntoView({behavior: "smooth"}); } });
+  } else {
+    const hojeISO = new Date().toISOString().slice(0, 10), fds = (dc.concertos || []);
+    const nHoje = fds.filter(c => (c.d || []).includes(hojeISO)).length;
+    el.innerHTML = cab + `<p class="sub">Fado, rock, hip-hop, clássica, jazz e tudo o resto. E onde tocam.</p>
+      <label class="busca-g"><input placeholder="Procura um músico ou uma banda" aria-label="Procurar músico"></label>
+      <div class="palavras">${lista.map(([g, l]) => `<a href="#${g}" data-g="${g}">${esc(G.f[g])}<span>${fmt(l.length)}</span></a>`).join("")}</div>
+      <div class="hoje"><a href="/#concertos"><b>${fmt(nHoje)}</b><span>concertos hoje</span></a><a href="/#concertos"><b>${fmt(vivos.size)}</b><span>músicos com datas marcadas</span></a></div><div id="sel"></div>`;
+    el.addEventListener("click", e => { const a = e.target.closest("[data-g]"); if (a) { e.preventDefault(); document.getElementById("sel").innerHTML = nomesDe(a.dataset.g); } });
+  }
+});
+</script>
+</body>
+</html>
