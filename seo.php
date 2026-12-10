@@ -1,5 +1,5 @@
 <?php
-// Páginas para o Google: cada concerto (/concerto/id), cada género (/genero/nome) e cada concelho (/terra/nome),
+// Páginas para o Google (verificação na Search Console: google56db59c89a8fdb65.html na raiz): cada concerto (/concerto/id), cada género (/genero/nome) e cada concelho (/terra/nome),
 // com dados estruturados schema.org (MusicEvent) para os concertos aparecerem nas pesquisas.
 // Junta as três listas de concertos como a aplicação (assets/app.js) e guarda o resultado uma vez por dia.
 
