@@ -25,43 +25,8 @@ function enviar_email($para, $assunto, $texto, $extra = '') {
   $cab = "From: Musitu <noreply@lagenda.pt>\r\nReply-To: noreply@lagenda.pt\r\nContent-Type: text/plain; charset=UTF-8\r\nContent-Transfer-Encoding: 8bit" . $extra;
   return @mail($para, '=?UTF-8?B?' . base64_encode($assunto) . '?=', $texto, $cab);
 }
-// Uma vez por dia, depois das 11h (a recolha acaba por volta das 10h30), a primeira visita ao site
-// envia os avisos dos concertos novos. Não precisa de tarefa agendada no servidor.
-function avisos_do_dia() {
-  if ((int)date('G') < 11) return;
-  $p = pasta_privada(); $marca = "$p/avisos_enviados.txt"; $hoje = date('Y-m-d');
-  if (is_file($marca) && trim(file_get_contents($marca)) === $hoje) return;
-  $fp = fopen("$marca.lock", 'c'); if (!flock($fp, LOCK_EX | LOCK_NB)) return;
-  if (is_file($marca) && trim(file_get_contents($marca)) === $hoje) return;
-  file_put_contents($marca, $hoje);
-  $dados = __DIR__ . '/data';
-  $d = ler_json("$dados/concertos.json", []);
-  if (($d['gerado'] ?? '') !== $hoje) { file_put_contents($marca, ''); return; } // a recolha de hoje ainda não chegou
-  $art = ler_json("$dados/artistas.json", ['artistas' => []])['artistas'] ?? [];
-  $novos = [];
-  foreach ($d['concertos'] ?? [] as $c) {
-    if (($c['nv'] ?? '') !== $hoje) continue;
-    $s = $d['salas'][$c['l']] ?? [];
-    foreach ($c['a'] ?? [] as $a) if (isset($art[$a]))
-      $novos[$a][] = date('d/m', strtotime($c['d'][0])) . ($c['h'] ? " {$c['h']}" : '') . " · {$c['n']} · " . trim(($s['n'] ?? '') . ', ' . ($s['c'] ?? ''), ', ');
-  }
-  $log = "$hoje: concertos novos de " . count($novos) . " músicos";
-  if ($novos) {
-    $f = "$p/alertas.json"; $fl = fopen("$f.lock", 'c'); flock($fl, LOCK_EX);
-    $al = ler_json($f, []); $n = 0;
-    foreach ($al as $em => &$x) {
-      if (empty($x['ok']) || ($x['ult'] ?? '') === $hoje) continue;
-      $txt = '';
-      foreach ($x['a'] as $a) if (isset($novos[$a])) $txt .= "\n" . $art[$a]['n'] . "\n  " . implode("\n  ", array_slice($novos[$a], 0, 10)) . "\n  " . site_base() . "/$a\n";
-      if (!$txt) continue;
-      $sair = site_base() . "/alerta.php?sair={$x['t']}";
-      if (enviar_email($em, 'Concertos novos dos teus músicos', "Olá,\n\nHá concertos novos dos músicos que segues:\n$txt\nConfirma sempre a hora e os bilhetes na página da sala.\n\nPara deixares de receber estes avisos: $sair\n\nMusitu · tu e os teus músicos", "\r\nList-Unsubscribe: <$sair>")) { $x['ult'] = $hoje; $n++; }
-    }
-    unset($x); gravar_json($f, $al); flock($fl, LOCK_UN);
-    $log .= "; $n emails enviados";
-  }
-  file_put_contents("$p/avisos.log", $log . "\n", FILE_APPEND);
-}
+// Avisos diários a quem subscreveu (ver avisos.php).
+require_once __DIR__ . '/avisos.php';
 
 // O endereço público é musitu.pt; o subdomínio do Lagenda continua escondido dos motores de busca.
 function e_publico() { return (bool)preg_match('~(^|\.)musitu\.pt$~', strtolower($_SERVER['HTTP_HOST'] ?? '')); }
@@ -75,8 +40,9 @@ function concertos_do_musico($a, $art) {
   $varias = strpos(trim($nome), ' ') !== false && mb_strlen($nome) >= 6; // uma só palavra: só se o título começar pelo nome
   $re = mb_strlen(trim($nome)) >= 5 ? '~' . ($varias ? '(?<![\p{L}\d])' : '^') . preg_quote(mb_strtolower(trim($nome)), '~') . ($varias ? '(?![\p{L}\d])~u' : '\s*([-–—:|,(/+&]|e\s|$)~u') : null;
   $lista = [];
+  static $cache = [];
   foreach (['concertos.json', 'concertos_musicos.json', 'concertos_fontes.json'] as $fx) {
-    $d = ler_json("$dados/$fx", []);
+    $d = $cache[$fx] ??= ler_json("$dados/$fx", []);
     $salas = $d['salas'] ?? [];
     foreach ($d['concertos'] ?? [] as $c) {
       $meu = in_array($a, $c['a'] ?? [], true) || ($re && preg_match($re, mb_strtolower($c['n'])));
@@ -85,12 +51,12 @@ function concertos_do_musico($a, $art) {
       foreach ($c['d'] as $dia) {
         if ($dia < $hoje) continue;
         $k = $dia . '|' . mb_strtolower(mb_substr(($s['n'] ?? '') ?: $c['n'], 0, 20));
-        $lista[$k] = ['d' => $dia, 'h' => $c['h'] ?? '', 'n' => $c['n'], 'sala' => $s['n'] ?? '', 'cidade' => $s['c'] ?? '',
+        $lista[$k] = ['d' => $dia, 'h' => $c['h'] ?? '', 'n' => $c['n'], 'sala' => $s['n'] ?? '', 'cidade' => $s['c'] ?? '', 'dist' => $s['dist'] ?? '',
                       'g' => !empty($c['g']), 'p' => $c['p'] ?? '', 'u' => $c['u'] ?? (($c['pg'] ?? '') ? "https://lagenda.pt/e/{$c['pg']}.html" : '')];
       }
     }
   }
-  $ap = ler_json(pasta_privada() . '/aprovadas.json', [])[$a] ?? [];
+  $ap = ($cache['aprovadas'] ??= ler_json(pasta_privada() . '/aprovadas.json', []))[$a] ?? [];
   foreach ($ap['concertos'] ?? [] as $c) {
     if ($c['d'] < $hoje) continue;
     $lista[$c['d'] . '|' . mb_strtolower(mb_substr($c['sala'], 0, 20))] = ['d' => $c['d'], 'h' => $c['h'], 'n' => $nome, 'sala' => $c['sala'], 'cidade' => $c['cidade'], 'g' => !empty($c['g']), 'p' => $c['p'], 'u' => $c['u']];

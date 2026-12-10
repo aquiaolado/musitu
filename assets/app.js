@@ -37,6 +37,7 @@ const segue = a => seg.includes(a);
 function alternar(a) {
   seg = segue(a) ? seg.filter(x => x !== a) : [...seg, a]; guarda("seguidos", seg); aviso(segue(a) ? `A seguir ${A[a].n}` : `Deixaste de seguir ${A[a].n}`);
   fetch("seguir.php", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({a, id: meuId(), on: segue(a) ? 1 : 0, dist: distLocal()})}).catch(() => {});
+  sincAvisos({a, on: segue(a) ? 1 : 0});
   rota();
 }
 /* identificador anónimo deste navegador, só para não contar a mesma pessoa duas vezes */
@@ -478,18 +479,26 @@ async function discogsHtml(v, comMembros) {
 }
 
 /* ---------- avisos por email e concerto rápido ---------- */
+/* quem já pediu avisos neste navegador: o «Seguir» passa a contar também para os emails */
+function sincAvisos(x) {
+  const k = le("avisos", ""); if (!k) return;
+  fetch("alerta.php", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({k, ...x})}).then(r => r.json())
+    .then(r => { if (r.fim) guarda("avisos", ""); }).catch(() => {});
+}
 function pedirAvisos(lista) {
   if (!lista.length) return aviso("Segue primeiro um músico");
-  const d = document.createElement("dialog");
-  d.innerHTML = `<form method="dialog"><h2>Avisos por email</h2><p class="meta">Recebes um email quando ${lista.length === 1 ? esc(A[lista[0]].n) : `um dos ${lista.length} músicos que segues`} anunciar um concerto. Enviamos primeiro um email para confirmares. Podes sair quando quiseres.</p>
-  <label>O teu email<input name="email" type="email" required autocomplete="email"></label><input name="website" class="armadilha" tabindex="-1" autocomplete="off">
+  const d = document.createElement("dialog"), z = distLocal();
+  const dists = [...new Set(Object.values(S).map(s => s.dist).filter(Boolean))].sort((x, y) => x.localeCompare(y, "pt"));
+  d.innerHTML = `<form method="dialog"><h2>Avisos por email</h2><p class="meta">Recebes um email quando ${lista.length === 1 ? esc(A[lista[0]].n) : `um dos ${lista.length} músicos que segues`} anunciar um concerto novo. Os músicos que seguires depois, neste navegador, entram também. Enviamos primeiro um email para confirmares e podes sair quando quiseres.</p>
+  <label>O teu email<input name="email" type="email" required autocomplete="email"></label>
+  <label>Só concertos em<select name="z"><option value="">Todo o país</option>${dists.map(x => `<option${x === z ? " selected" : ""}>${esc(x)}</option>`).join("")}</select></label><input name="website" class="armadilha" tabindex="-1" autocomplete="off">
   <p class="meta" id="al-msg"></p><div class="acoes"><button class="btn pri" value="ok">Quero receber</button><button class="btn" value="x" formnovalidate>Cancelar</button></div></form>`;
   document.body.append(d); d.showModal(); d.addEventListener("close", () => d.remove());
   d.querySelector("form").addEventListener("submit", ev => {
     if (ev.submitter?.value !== "ok") return; ev.preventDefault();
     const f = new FormData(ev.target); d.querySelector("#al-msg").textContent = "A enviar…";
-    fetch("alerta.php", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({email: f.get("email"), artistas: lista, website: f.get("website")})}).then(r => r.json())
-      .then(r => { if (r.ok) ev.target.innerHTML = `<h2>${r.ja ? "Feito" : "Falta confirmar"}</h2><p>${r.ja ? "Juntámos estes músicos aos teus avisos." : "Enviámos-te um email. Abre a ligação que lá está para ligar os avisos (vê também no spam)."}</p><div class="acoes"><button class="btn pri" value="x">Fechar</button></div>`; else d.querySelector("#al-msg").textContent = r.erro || "Não foi possível."; })
+    fetch("alerta.php", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({email: f.get("email"), artistas: lista, z: f.get("z"), website: f.get("website")})}).then(r => r.json())
+      .then(r => { if (r.k) guarda("avisos", r.k); if (r.ok) ev.target.innerHTML = `<h2>${r.ja ? "Feito" : "Falta confirmar"}</h2><p>${r.ja ? "Juntámos estes músicos aos teus avisos. Para mudar a lista ou a zona, usa a ligação «gerir avisos» que vem em cada email." : "Enviámos-te um email. Abre a ligação que lá está para ligar os avisos (vê também no spam)."}</p><div class="acoes"><button class="btn pri" value="x">Fechar</button></div>`; else d.querySelector("#al-msg").textContent = r.erro || "Não foi possível."; })
       .catch(() => { d.querySelector("#al-msg").textContent = "Não foi possível. Tenta outra vez."; });
   });
 }
