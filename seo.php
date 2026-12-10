@@ -25,7 +25,7 @@ function seo_dados() {
   $dados = __DIR__ . '/data';
   $fx = ["$dados/concertos.json", "$dados/concertos_fontes.json", "$dados/concertos_musicos.json", "$dados/artistas.json"];
   $fx[] = pasta_privada() . '/aprovadas.json';  // correções dos músicos («cancelado», «não é nosso»)
-  $chave = md5(implode('|', array_map(fn($f) => @filemtime($f) . ':' . @filesize($f), $fx)) . '|' . date('Y-m-d') . '|v5');
+  $chave = md5(implode('|', array_map(fn($f) => @filemtime($f) . ':' . @filesize($f), $fx)) . '|' . date('Y-m-d') . '|v6');
   $cache = pasta_privada() . '/seo_cache.json';
   $D = ler_json($cache, []);
   if (($D['k'] ?? '') === $chave) return $D;
@@ -100,10 +100,56 @@ function seo_dados() {
       'sala' => $s['n'] ?? '', 'cid' => $terra, 't' => seo_slug($terra), 'dist' => $s['dist'] ?? '',
       'lat' => $s['lat'] ?? null, 'lon' => $s['lon'] ?? null, 'web' => $s['web'] ?? '', 'mor' => $s['mor'] ?? ''];
   }
+  seo_juntar($lista);
   uasort($lista, fn($x, $y) => strcmp($x['d'][0], $y['d'][0]));
   $D = ['k' => $chave, 'c' => $lista];
   gravar_json($cache, $D);
   return $D;
+}
+
+// Segunda passagem, como na aplicação (app.js): o mesmo concerto com títulos e salas escritos de outra maneira em
+// fontes diferentes («Black Heritage Choir» no CCB, Belém / «BLACK HERITAGE GOSPEL CHOIR» no CCB, Lisboa).
+// Mesmo dia e distrito; na mesma terra ou sala chegam 60% das palavras do título, em terras diferentes são precisas 2.
+function seo_juntar(&$L) {
+  static $VAZ = null;
+  $VAZ ??= array_flip(explode(' ', 'concerto concertos natal de do da dos das the and e o a os as em no na com para pelo pela um uma ano novo fim gala noite tarde especial ao vivo live tour anos musica musicas espetaculo seg ter qua qui sex sab dom'));
+  $pal = function ($t) use ($VAZ) {
+    $t = preg_replace('~\d{1,2}[-./ ]\w{3,}[-./ ]\d{2,4}~', ' ', seo_norm($t));
+    return array_values(array_unique(array_filter(preg_split('~[^a-z0-9]+~', $t), fn($w) => strlen($w) >= 3 && !isset($VAZ[$w]) && !ctype_digit($w))));
+  };
+  $igual = fn($a, $b) => $a === $b || (strlen($a) >= 4 && strlen($b) >= 4 && (str_starts_with($a, $b) || str_starts_with($b, $a))) || (strlen($a) >= 6 && strlen($b) >= 6 && substr($a, 0, 5) === substr($b, 0, 5));
+  $comuns = function ($x, $y) use ($igual) { $n = 0; foreach ($x as $a) foreach ($y as $b) if ($igual($a, $b)) { $n++; break; } return $n; };
+  $horas = function ($h) { preg_match_all('~(\d{1,2})\s*(?:h|:)\s*(\d\d)?~', (string)$h, $m, PREG_SET_ORDER); return array_values(array_unique(array_map(fn($x) => (int)$x[1] * 60 + (int)($x[2] ?? 0), $m))); };
+  $grupos = [];
+  foreach ($L as $id => $x) $grupos[$x['d'][0] . '|' . seo_norm($x['dist'] ?: $x['cid'])][] = $id;
+  foreach ($grupos as $ids) {
+    $n = count($ids); if ($n < 2) continue;
+    for ($i = 0; $i < $n; $i++) for ($j = $i + 1; $j < $n; $j++) {
+      if (!isset($L[$ids[$i]], $L[$ids[$j]])) continue;
+      $x = $L[$ids[$i]]; $y = $L[$ids[$j]];
+      [$cu, $lo] = count($x['d']) <= count($y['d']) ? [$ids[$i], $ids[$j]] : [$ids[$j], $ids[$i]];
+      if (array_diff($L[$cu]['d'], $L[$lo]['d'])) continue;
+      $partilham = $x['ar'] && $y['ar'] && array_intersect($x['ar'], $y['ar']);
+      $mesmaTerra = seo_norm($x['cid']) === seo_norm($y['cid']);
+      $hx = $horas($x['h']); $hy = $horas($y['h']);
+      if ($hx && $hy && !array_intersect($hx, $hy) && !($partilham && $mesmaTerra)) continue;
+      $px = $pal($x['n']); $py = $pal($y['n']); $sx = $pal($x['sala']); $sy = $pal($y['sala']);
+      $soTerra = fn($z) => seo_norm($z['sala']) === seo_norm($z['cid']) || !$z['sala'];
+      $mesmaSala = !$soTerra($x) && !$soTerra($y) && (seo_norm($x['sala']) === seo_norm($y['sala']) || ($sx && $sy && $comuns($sx, $sy) / min(count($sx), count($sy)) >= 0.5));
+      $c = ($px && $py) ? $comuns($px, $py) : 0;
+      $mesmos = ($mesmaTerra || $mesmaSala)
+        ? ($partilham || (($px && $py) ? $c / min(count($px), count($py)) >= 0.6 : $mesmaSala))
+        : ($c >= 2 && $c / min(count($px), count($py)) >= 0.6);
+      if (!$mesmos) continue;
+      $melhor = fn($z) => [!empty($z['i']), !empty($z['p'])];
+      if (count($x['d']) !== count($y['d'])) [$fica, $sai] = [$lo, $cu];
+      elseif (!$px !== !$py) [$fica, $sai] = $px ? [$ids[$i], $ids[$j]] : [$ids[$j], $ids[$i]];
+      else [$fica, $sai] = $melhor($y) > $melhor($x) ? [$ids[$j], $ids[$i]] : [$ids[$i], $ids[$j]];
+      $L[$fica]['ar'] = array_values(array_unique(array_merge($L[$fica]['ar'], $L[$sai]['ar'])));
+      foreach (['i', 'p', 'h', 'u'] as $k) if (empty($L[$fica][$k]) && !empty($L[$sai][$k])) $L[$fica][$k] = $L[$sai][$k];
+      unset($L[$sai]);
+    }
+  }
 }
 
 // Dados estruturados de um concerto: um evento (ou um por dia, quando os dias não são seguidos).
