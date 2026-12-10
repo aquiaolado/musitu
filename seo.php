@@ -1,0 +1,232 @@
+<?php
+// Páginas para o Google: cada concerto (/concerto/id), cada género (/genero/nome) e cada concelho (/terra/nome),
+// com dados estruturados schema.org (MusicEvent) para os concertos aparecerem nas pesquisas.
+// Junta as três listas de concertos como a aplicação (assets/app.js) e guarda o resultado uma vez por dia.
+
+function seo_norm($s) {
+  $s = (string)$s;
+  if (class_exists('Normalizer')) $s = preg_replace('~\p{Mn}+~u', '', Normalizer::normalize($s, Normalizer::FORM_D));
+  return mb_strtolower($s);
+}
+function seo_slug($s) { return trim(preg_replace('~[^a-z0-9]+~', '-', seo_norm($s)), '-'); }
+// O mesmo número que hash() em assets/app.js, para o concerto ter o mesmo endereço no site e na aplicação.
+function seo_hash($t) {
+  $a = 7;
+  foreach (preg_split('//u', (string)$t, -1, PREG_SPLIT_NO_EMPTY) as $ch) {
+    $u = mb_convert_encoding($ch, 'UTF-16BE', 'UTF-8');
+    $a = ($a * 31 + ((ord($u[0]) << 8) | ord($u[1]))) & 0xFFFFFFFF;
+  }
+  return base_convert((string)$a, 10, 36);
+}
+
+// Todos os concertos futuros, com o id, os músicos e a sala. Recalcula quando os dados mudam.
+function seo_dados() {
+  static $D = null; if ($D) return $D;
+  $dados = __DIR__ . '/data';
+  $fx = ["$dados/concertos.json", "$dados/concertos_fontes.json", "$dados/concertos_musicos.json", "$dados/artistas.json"];
+  $fx[] = pasta_privada() . '/aprovadas.json';  // correções dos músicos («cancelado», «não é nosso»)
+  $chave = md5(implode('|', array_map(fn($f) => @filemtime($f) . ':' . @filesize($f), $fx)) . '|' . date('Y-m-d') . '|v4');
+  $cache = pasta_privada() . '/seo_cache.json';
+  $D = ler_json($cache, []);
+  if (($D['k'] ?? '') === $chave) return $D;
+
+  $hoje = date('Y-m-d');
+  $dc = ler_json($fx[0], []); $df = ler_json($fx[1], []); $dm = ler_json($fx[2], []);
+  $A = ler_json($fx[3], ['artistas' => []])['artistas'] ?? [];
+  $C = $dc['concertos'] ?? []; $S = $dc['salas'] ?? [];
+  $curta = fn($c) => substr(preg_replace('~[^a-z0-9]~', '', seo_norm($c['n'])), 0, 22);
+  $ja = []; foreach ($C as $c) foreach ($c['d'] as $d) $ja["$d|" . $curta($c)] = 1;
+  foreach ($df['concertos'] ?? [] as $c) {
+    $k = $c['d'][0] . '|' . $curta($c);
+    if (isset($ja[$k]) || empty($df['salas'][$c['l']])) continue;
+    $ja[$k] = 1; $S[$c['l']] = $df['salas'][$c['l']]; $C[] = $c;
+  }
+  // ligar aos músicos pelo nome (como na aplicação)
+  $nomes = [];
+  foreach ($A as $k => $v) {
+    if (!empty($v['fim'])) continue;
+    $n = trim(seo_norm($v['n'])); if (mb_strlen($n) < 5) continue;
+    $varias = preg_match('~\s~u', $n) && mb_strlen($n) >= 6; $q = preg_quote($n, '~');
+    $nomes[] = [$k, $n, $varias ? "~(^|[^a-z0-9])$q([^a-z0-9]|$)~u" : "~^$q\s*([-–—:|,(/+&]|e\s|$)~u", $varias];
+  }
+  $porArt = [];
+  foreach ($C as &$c) {
+    $c['ar'] = array_values(array_filter($c['a'] ?? [], fn($a) => isset($A[$a])));
+    $t = seo_norm($c['n'] . ' ' . ($c['s'] ?? '')); $t1 = trim(seo_norm($c['n']));
+    foreach ($nomes as [$k, $n, $re, $varias]) {
+      $alvo = $varias ? $t : $t1;
+      if (strpos($alvo, $n) === false || in_array($k, $c['ar'], true)) continue;
+      if (preg_match($re, $alvo)) $c['ar'][] = $k;
+    }
+    foreach ($c['ar'] as $a) $porArt[$a][] = $c['d'];
+  }
+  unset($c);
+  foreach ($dm['concertos'] ?? [] as $c) {
+    $a = $c['a'][0] ?? ''; if (!isset($A[$a])) continue;
+    $tem = false; foreach ($porArt[$a] ?? [] as $ds) if (in_array($c['d'][0], $ds, true)) $tem = true;
+    if ($tem) continue;
+    $S[$c['l']] = $dm['salas'][$c['l']]; $c['ar'] = [$a]; $C[] = $c; $porArt[$a][] = $c['d'];
+  }
+  // correções dos próprios músicos, como na aplicação
+  foreach (ler_json($fx[4], []) as $a => $ap) foreach ($ap['esconder'] ?? [] as $e) {
+    $k = $e['d'] . '|' . mb_strtolower(trim((string)$e['sala']));
+    foreach ($C as $i => $c) {
+      if (!in_array($a, $c['ar'], true) || !in_array($e['d'], $c['d'], true) || mb_strtolower(trim($S[$c['l']]['n'] ?? '')) !== mb_strtolower(trim((string)$e['sala']))) continue;
+      $C[$i]['ar'] = array_values(array_diff($c['ar'], [$a]));
+      if ($e['m'] === 'cancelado' || (!$C[$i]['ar'] && ($c['f'] ?? '') === 'o próprio músico')) unset($C[$i]);
+    }
+  }
+  $C = array_values($C);
+  // o mesmo concerto de duas fontes (mesmos dias, sala e músicos ou nome): fica um só
+  $visto = []; $lista = [];
+  foreach ($C as $i => $c) {
+    $s = $S[$c['l']] ?? [];
+    $ar = $c['ar']; sort($ar);
+    $k = implode(',', $c['d']) . '|' . (substr(preg_replace('~[^a-z0-9]~', '', seo_norm($s['n'] ?? '')), 0, 10) ?: seo_norm($s['c'] ?? '')) . '|'
+       . ($ar ? implode('+', $ar) : substr(preg_replace('~[^a-z0-9]~', '', seo_norm($c['n'])), 0, 18));
+    if (isset($visto[$k])) {  // fica o que tem imagem, preço ou página do Lagenda, como na aplicação
+      $o = $visto[$k]; $m = fn($z) => [!empty($z['i']), !empty($z['p']), !empty($z['pg'])];
+      if ($m($c) > $m($C[$o])) { unset($lista[$C[$o]['_id'] ?? '']); $C[$o] = $c; $c['_o'] = $o; } else continue;
+    } else $visto[$k] = $i;
+    $fut = array_values(array_filter($c['d'], fn($d) => $d >= $hoje));
+    if (!$fut || !$s) continue;
+    $id = ($c['pg'] ?? '') ?: preg_replace('~[^a-z0-9-]~i', '', $c['l'] . '-' . seo_hash($c['n'] . $c['d'][0]));
+    $C[$c['_o'] ?? $i]['_id'] = $id;
+    $terra = $s['c'] ?: $s['n'];
+    if ($terra === mb_strtolower($terra)) $terra = preg_replace_callback('~ (De|Da|Do|Dos|Das|E) ~u', fn($m) => ' ' . mb_strtolower($m[1]) . ' ', mb_convert_case($terra, MB_CASE_TITLE));
+    $lista[$id] = ['n' => $c['n'], 'd' => $fut, 'h' => $c['h'] ?? '', 'p' => $c['p'] ?? '', 'g' => !empty($c['g']), 'i' => $c['i'] ?? '',
+      'u' => ($c['u'] ?? '') ?: (($c['pg'] ?? '') ? "https://lagenda.pt/e/{$c['pg']}.html" : ''), 'ar' => $c['ar'], 'cat' => $c['c'] ?? [],
+      'sala' => $s['n'] ?? '', 'cid' => $terra, 't' => seo_slug($terra), 'dist' => $s['dist'] ?? '',
+      'lat' => $s['lat'] ?? null, 'lon' => $s['lon'] ?? null, 'web' => $s['web'] ?? '', 'mor' => $s['mor'] ?? ''];
+  }
+  uasort($lista, fn($x, $y) => strcmp($x['d'][0], $y['d'][0]));
+  $D = ['k' => $chave, 'c' => $lista];
+  gravar_json($cache, $D);
+  return $D;
+}
+
+// Dados estruturados de um concerto: um evento (ou um por dia, quando os dias não são seguidos).
+function seo_eventos($id, $x, $A) {
+  $base = site_base();
+  $tz = new DateTimeZone('Europe/Lisbon');
+  $hora = preg_match('~^(\d{1,2})h(\d{2})?~', $x['h'], $m) ? sprintf('%02d:%02d', $m[1], $m[2] ?? 0) : '';
+  $quando = function ($d) use ($hora, $tz) { return $hora ? (new DateTime("$d $hora", $tz))->format('c') : $d; };
+  $ds = $x['d'];
+  $seguidos = count($ds) > 1 && (strtotime(end($ds)) - strtotime($ds[0])) / 86400 == count($ds) - 1;
+  $blocos = $seguidos ? [[$ds[0], end($ds)]] : array_map(fn($d) => [$d, $d], array_slice($ds, 0, 10));
+  $img = $x['i'];
+  if (!$img) foreach ($x['ar'] as $a) if (!empty($A[$a]['img'])) { $img = 'https://commons.wikimedia.org/wiki/Special:FilePath/' . $A[$a]['img'] . '?width=1200'; break; }
+  $lugar = ['@type' => 'Place', 'name' => $x['sala'] ?: $x['cid'],
+    'address' => array_filter(['@type' => 'PostalAddress', 'streetAddress' => $x['mor'], 'addressLocality' => $x['cid'], 'addressRegion' => $x['dist'], 'addressCountry' => 'PT'])]
+    + ($x['lat'] ? ['geo' => ['@type' => 'GeoCoordinates', 'latitude' => $x['lat'], 'longitude' => $x['lon']]] : []);
+  $artistas = array_map(fn($a) => ['@type' => 'MusicGroup', 'name' => $A[$a]['n'], 'url' => "$base/$a"], array_values(array_filter($x['ar'], fn($a) => isset($A[$a]))));
+  $preco = preg_match('~(\d+(?:[.,]\d{1,2})?)\s*(€|eur)~iu', $x['p'], $m) || preg_match('~(?:€|eur)\s*(\d+(?:[.,]\d{1,2})?)~iu', $x['p'], $m) ? str_replace(',', '.', $m[1]) : null;
+  $oferta = $x['g'] ? ['@type' => 'Offer', 'price' => 0, 'priceCurrency' => 'EUR', 'url' => $x['u'] ?: "$base/concerto/$id"]
+    : ($preco !== null || $x['u'] ? array_filter(['@type' => 'Offer', 'price' => $preco, 'priceCurrency' => $preco !== null ? 'EUR' : null, 'url' => $x['u']], fn($v) => $v !== null && $v !== '') : null);
+  $desc = $x['n'] . ' em ' . seo_onde($x) . ($x['g'] ? '. Entrada livre.' : '.');
+  $ev = [];
+  foreach ($blocos as [$i, $f]) {
+    $ev[] = array_filter(['@context' => 'https://schema.org', '@type' => 'MusicEvent', 'name' => $x['n'], 'description' => $desc,
+      'startDate' => $quando($i), 'endDate' => $f !== $i ? $f : null,
+      'eventStatus' => 'https://schema.org/EventScheduled', 'eventAttendanceMode' => 'https://schema.org/OfflineEventAttendanceMode',
+      'location' => $lugar, 'image' => [$img ?: "$base/og.png"], 'performer' => $artistas ?: null, 'offers' => $oferta,
+      'isAccessibleForFree' => $x['g'] ?: null,
+      'organizer' => ['@type' => 'Organization', 'name' => $x['sala'] ?: $x['cid']] + ($x['web'] ? ['url' => $x['web']] : []),
+      'url' => "$base/concerto/$id"], fn($v) => $v !== null);
+  }
+  return $ev;
+}
+
+$GLOBALS['SEO_MESES'] = ['', 'janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+function seo_data($d, $ano = true) { $M = $GLOBALS['SEO_MESES']; return (int)substr($d, 8) . ' de ' . $M[(int)substr($d, 5, 2)] . ($ano ? ' de ' . substr($d, 0, 4) : ''); }
+function seo_onde($x) { return seo_norm($x['sala']) === seo_norm($x['cid']) || !$x['sala'] ? $x['cid'] : trim($x['sala'] . ', ' . $x['cid'], ', '); }
+function seo_h($s) { return htmlspecialchars((string)$s, ENT_QUOTES, 'UTF-8'); }
+// Uma linha de concerto com ligação para a sua página.
+function seo_linha($id, $x) {
+  return '<li><a href="/concerto/' . seo_h($id) . '">' . seo_data($x['d'][0], false) . ($x['h'] ? ', ' . seo_h($x['h']) : '') . ' · ' . seo_h($x['n']) . '</a> · '
+    . seo_h(seo_onde($x)) . '</li>';
+}
+// Listas de eventos para as páginas de concelho e de género: resumo com ligação para cada concerto.
+function seo_lista_ld($itens, $titulo) {
+  $base = site_base(); $l = []; $i = 1;
+  foreach ($itens as $id => $x) $l[] = ['@type' => 'ListItem', 'position' => $i++, 'url' => "$base/concerto/$id"];
+  return ['@context' => 'https://schema.org', '@type' => 'ItemList', 'name' => $titulo, 'itemListElement' => $l];
+}
+
+function pagina_concerto($id) {
+  $id = preg_replace('~[^a-zA-Z0-9-]~', '', (string)$id);
+  $A = ler_json(__DIR__ . '/data/artistas.json', ['artistas' => []])['artistas'] ?? [];
+  $L = seo_dados()['c'];
+  $x = $L[$id] ?? null;
+  if (!$x) { http_response_code(404); casca('Concerto não encontrado · Musitu', 'Este concerto já aconteceu ou saiu da agenda. Vê os próximos concertos no Musitu.', "/concerto/$id", '<h1>Concerto não encontrado</h1><p>Já aconteceu ou saiu da agenda. <a href="/#concertos">Ver os próximos concertos</a>.</p>'); return; }
+  $onde = seo_onde($x);
+  $dias = implode(', ', array_map('seo_data', array_slice($x['d'], 0, 6)));
+  $c = '<h1>' . seo_h($x['n']) . '</h1><p>' . $dias . ($x['h'] ? ' · ' . seo_h($x['h']) : '') . '<br>' . seo_h($onde) . '</p>'
+     . ($x['g'] ? '<p>Entrada livre.</p>' : ($x['p'] ? '<p>' . seo_h($x['p']) . '</p>' : ''))
+     . ($x['u'] ? '<p><a href="' . seo_h($x['u']) . '" rel="nofollow">Bilhetes e informação</a></p>' : '');
+  $mus = array_values(array_filter($x['ar'], fn($a) => isset($A[$a])));
+  if ($mus) $c .= '<h2>Músicos</h2><ul>' . implode('', array_map(fn($a) => '<li><a href="/' . seo_h($a) . '">' . seo_h($A[$a]['n']) . '</a></li>', $mus)) . '</ul>';
+  $mais = array_slice(array_filter($L, fn($y, $k) => $k !== $id && $y['t'] === $x['t'], ARRAY_FILTER_USE_BOTH), 0, 10, true);
+  if ($mais) $c .= '<h2>Mais concertos em ' . seo_h($x['cid']) . '</h2><ul>' . implode('', array_map('seo_linha', array_keys($mais), $mais)) . '</ul><p><a href="/terra/' . seo_h($x['t']) . '">Música em ' . seo_h($x['cid']) . '</a></p>';
+  $desc = seo_data($x['d'][0]) . ($x['h'] ? ', ' . $x['h'] : '') . ", $onde." . ($x['g'] ? ' Entrada livre.' : '') . ' Datas, hora, bilhetes e mais concertos perto, no Musitu.';
+  $ev = seo_eventos($id, $x, $A);
+  casca($x['n'] . ' · ' . seo_data($x['d'][0], false) . ' · ' . $x['cid'] . ' · Musitu', $desc, "/concerto/$id", $c, count($ev) === 1 ? $ev[0] : $ev, $ev[0]['image'][0] ?? '');
+}
+
+function pagina_genero($g) {
+  $g = preg_replace('~[^a-z0-9-]~', '', (string)$g);
+  $dados = __DIR__ . '/data';
+  $G = ler_json("$dados/generos.json", []);
+  $nome = $G['f'][$g] ?? null;
+  if (!$nome) { http_response_code(404); casca('Género não encontrado · Musitu', 'Os músicos portugueses por género.', "/genero/$g"); return; }
+  $A = ler_json("$dados/artistas.json", ['artistas' => []])['artistas'] ?? [];
+  $mus = [];
+  foreach ($G['a'] ?? [] as $a => $f) if ($f === $g && isset($A[$a])) $mus[$a] = 2;
+  foreach ($G['m'] ?? [] as $a => $fs) if (in_array($g, $fs, true) && isset($A[$a]) && !isset($mus[$a])) $mus[$a] = 1;
+  $L = seo_dados()['c'];
+  $con = array_slice(array_filter($L, fn($x) => array_intersect($x['ar'], array_keys($mus))), 0, 60, true);
+  $tem = []; foreach ($L as $x) foreach ($x['ar'] as $a) $tem[$a] = 1;
+  uksort($mus, fn($a, $b) => [isset($tem[$b]), $mus[$b], !empty($A[$b]['img'])] <=> [isset($tem[$a]), $mus[$a], !empty($A[$a]['img'])] ?: strcmp($A[$a]['n'], $A[$b]['n']));
+  $c = '<h1>' . seo_h($nome) . '</h1><p>' . count($mus) . ' músicos e bandas portuguesas de ' . seo_h(mb_strtolower($nome)) . ($con ? ' e os próximos concertos' : '') . '.</p>';
+  if ($con) $c .= '<h2>Próximos concertos</h2><ul>' . implode('', array_map('seo_linha', array_keys($con), $con)) . '</ul>';
+  $c .= '<h2>Músicos</h2><ul>' . implode('', array_map(fn($a) => '<li><a href="/' . seo_h($a) . '">' . seo_h($A[$a]['n']) . '</a></li>', array_slice(array_keys($mus), 0, 400))) . '</ul>';
+  $c .= '<p>Outros géneros: ' . implode(' · ', array_map(fn($k, $n) => '<a href="/genero/' . $k . '">' . seo_h($n) . '</a>', array_keys($G['f']), $G['f'])) . '</p>';
+  $ex = implode(', ', array_map(fn($a) => $A[$a]['n'], array_slice(array_keys($mus), 0, 4)));
+  casca("$nome em Portugal: músicos e concertos · Musitu", "$nome português: " . count($mus) . " músicos e bandas, como $ex, e os próximos concertos" . ($con ? ' (' . count($con) . ' marcados)' : '') . '.', "/genero/$g", $c, $con ? seo_lista_ld($con, "Concertos de $nome") : null);
+}
+
+function pagina_terra($t) {
+  $t = preg_replace('~[^a-z0-9-]~', '', (string)$t);
+  $dados = __DIR__ . '/data';
+  $A = ler_json("$dados/artistas.json", ['artistas' => []])['artistas'] ?? [];
+  $x = ler_json("$dados/terras.json", [])[$t] ?? null;
+  $L = seo_dados()['c'];
+  $con = array_filter($L, fn($y) => $y['t'] === $t);
+  if (!$x && !$con) { http_response_code(404); casca('Concelho não encontrado · Musitu', 'Concertos e músicos de Portugal.', "/terra/$t"); return; }
+  $nome = $x['n'] ?? reset($con)['cid'];
+  $mus = array_values(array_filter($x['m'] ?? [], fn($a) => isset($A[$a])));
+  $c = '<h1>Música em ' . seo_h($nome) . '</h1><p>' . ($con ? count($con) . ' concertos marcados' . ($mus ? ' e ' : '') : '') . ($mus ? count($mus) . ' músicos e bandas de ' . seo_h($nome) : '') . '.</p>';
+  if ($con) $c .= '<h2>Próximos concertos em ' . seo_h($nome) . '</h2><ul>' . implode('', array_map('seo_linha', array_keys(array_slice($con, 0, 80, true)), array_slice($con, 0, 80, true))) . '</ul>';
+  if ($mus) { $c .= '<h2>Músicos de ' . seo_h($nome) . '</h2><ul>'; foreach (array_slice($mus, 0, 300) as $a) $c .= '<li><a href="/' . seo_h($a) . '">' . seo_h($A[$a]['n']) . '</a></li>'; $c .= '</ul>'; }
+  $desc = $con ? 'Concertos em ' . $nome . ': ' . count($con) . ' marcados, o próximo a ' . seo_data(reset($con)['d'][0], false) . '. ' . ($mus ? count($mus) . ' músicos e bandas do concelho.' : 'Agenda sempre atualizada.')
+               : 'Músicos, bandas, filarmónicas e coros de ' . $nome . ', e os próximos concertos no concelho.';
+  casca("Concertos em $nome e músicos do concelho · Musitu", $desc, "/terra/$t", $c, $con ? seo_lista_ld(array_slice($con, 0, 80, true), "Concertos em $nome") : null);
+}
+
+// Conteúdo da página inicial para quem a lê sem JavaScript: géneros, terras e próximos concertos.
+function seo_inicio() {
+  $dados = __DIR__ . '/data';
+  $G = ler_json("$dados/generos.json", [])['f'] ?? [];
+  $L = seo_dados()['c'];
+  $ter = []; foreach ($L as $x) $ter[$x['t']] = [$x['cid'], ($ter[$x['t']][1] ?? 0) + 1];
+  uasort($ter, fn($a, $b) => $b[1] <=> $a[1]);
+  $c = '<h1>Musitu · os músicos portugueses e os seus concertos</h1>'
+     . '<h2>Géneros</h2><p>' . implode(' · ', array_map(fn($k, $n) => '<a href="/genero/' . $k . '">' . seo_h($n) . '</a>', array_keys($G), $G)) . '</p>'
+     . '<h2>Concertos por terra</h2><p>' . implode(' · ', array_map(fn($k, $v) => '<a href="/terra/' . $k . '">' . seo_h($v[0]) . '</a>', array_keys(array_slice($ter, 0, 40, true)), array_slice($ter, 0, 40, true))) . '</p>'
+     . '<h2>Próximos concertos</h2><ul>' . implode('', array_map('seo_linha', array_keys(array_slice($L, 0, 40, true)), array_slice($L, 0, 40, true))) . '</ul>';
+  $base = site_base();
+  $ld = ['@context' => 'https://schema.org', '@graph' => [
+    ['@type' => 'WebSite', '@id' => "$base/#site", 'url' => "$base/", 'name' => 'Musitu', 'inLanguage' => 'pt-PT', 'description' => 'O portal dos músicos portugueses e dos seus concertos.'],
+    ['@type' => 'Organization', '@id' => "$base/#org", 'name' => 'Musitu', 'url' => "$base/", 'logo' => "$base/icone-512.png", 'slogan' => 'tu e os teus músicos']]];
+  return [$c, $ld];
+}

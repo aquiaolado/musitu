@@ -366,10 +366,12 @@ function terra(t) {
   $("v-terra").innerHTML = `<div class="vazio">A carregar…</div>`;
   carregaTer().then(T => {
     if (t === "") return terras(T);
-    const x = T[t]; if (!x) { $("v-terra").innerHTML = `<div class="vazio">Ainda não temos músicos registados deste concelho. <a href="#terras">Ver todos os concelhos</a></div>`; return; }
+    // concelho sem músicos registados mas com concertos (páginas /terra/… vindas do Google)
+    const lug = t => norm(t).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""), s0 = !T[t] && Object.values(S).find(s => lug(s.c || s.n) === t);
+    const x = T[t] || (s0 && {n: (s0.c || s0.n).replace(/^./, l => l.toUpperCase()), m: []}); if (!x) { $("v-terra").innerHTML = `<div class="vazio">Ainda não temos músicos registados deste concelho. <a href="#terras">Ver todos os concelhos</a></div>`; return; }
     const mus = (x.m || []).filter(a => A[a]), ativos = mus.filter(a => !A[a].fim), hist = mus.filter(a => A[a].fim);
     const nt = norm(x.n), h = somar(0), lim = somar(90);
-    const conc = unicos(C.flatMap(c => { const s = S[c.l]; if (!s || norm(s.c || "") !== nt) return []; return c.d.filter(d => d >= h && d <= lim).map(d => ({c, s, d, dist: null})); }).sort((p, q) => p.d.localeCompare(q.d)));
+    const conc = unicos(C.flatMap(c => { const s = S[c.l]; if (!s || norm(s.c || s.n || "") !== nt) return []; return c.d.filter(d => d >= h && d <= lim).map(d => ({c, s, d, dist: null})); }).sort((p, q) => p.d.localeCompare(q.d)));
     const daqui = unicos(mus.flatMap(a => proximas(a))).slice(0, 12);
     $("v-terra").innerHTML = `<div class="ficha" style="max-width:1100px"><a class="volta" href="#terras">← Todos os concelhos</a>
     <div class="cab"><div><h1>Música em ${esc(x.n)}</h1><p class="meta">${mus.length} ${mus.length === 1 ? "músico ou banda" : "músicos e bandas"} de ${esc(x.n)}${conc.length ? ` · ${conc.length} ${conc.length === 1 ? "concerto" : "concertos"} no concelho nos próximos 3 meses` : ""}</p></div></div>
@@ -788,9 +790,6 @@ Promise.all([json("data/concelhos.json"), json("data/concertos.json"), json("dat
     porArt = {}; for (const c of C) for (const a of c.ar || []) (porArt[a] ||= []).push(c); }
   ED = de || {};
   for (const [k, v] of Object.entries(A)) if (v.mb) PORMB[v.mb] = k;
-  const curto = location.pathname.replace(/^\/+|\/+$/g, ""), terra = /^terra\/([a-z0-9-]+)$/.exec(curto);
-  if (curto && !location.hash) history.replaceState(null, "", "/" + (terra ? "#t-" + terra[1] : A[curto] ? "#a-" + curto : ""));
-  $("pre")?.remove();
   if (de) {
     const centro = {}; for (const x of Object.values(S)) if (x.lat && x.c) { const k = norm(x.c), q = centro[k] ||= [0, 0, 0, x.dist]; q[0] += x.lat; q[1] += x.lon; q[2]++; }
     for (const [a, e] of Object.entries(de)) {
@@ -813,6 +812,10 @@ Promise.all([json("data/concelhos.json"), json("data/concertos.json"), json("dat
   }
   for (const c of C) { (porSala[c.l] ||= []).push(c); c.id = c.pg || (c.l + "-" + hash(c.n + c.d[0]).toString(36)).replace(/[^a-z0-9-]/gi, ""); }
   concelhos(dco || []);
+  const curto = location.pathname.replace(/^\/+|\/+$/g, ""), terra = /^terra\/([a-z0-9-]+)$/.exec(curto), conc = /^concerto\/([a-zA-Z0-9-]+)$/.exec(curto), gen = /^genero\/[a-z0-9-]+$/.test(curto);
+  if (curto && !location.hash) history.replaceState(null, "", "/" + (terra ? "#t-" + terra[1] : conc ? (C.some(c => c.id === conc[1]) ? "#e-" + conc[1] : "") : A[curto] ? "#a-" + curto : ""));
+  // página de género: fica a lista escrita no servidor por cima da rede, até se mudar de página
+  if (gen && !location.hash && $("pre")) addEventListener("hashchange", () => $("pre")?.remove(), {once: true}); else $("pre")?.remove();
   const dists = [...new Set(Object.values(S).map(s => s.dist).filter(Boolean))].sort((a, b) => a.localeCompare(b, "pt"));
   for (const id of ["dist", "fdist"]) $(id).insertAdjacentHTML("beforeend", dists.map(d => `<option>${esc(d)}</option>`).join(""));
   lerEndereco();

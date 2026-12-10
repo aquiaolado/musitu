@@ -9,18 +9,10 @@ $artistas = ler_json("$dados/artistas.json", ['artistas' => []])['artistas'] ?? 
 $M = ['', 'janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
 $foto = fn($v) => !empty($v['img']) ? 'https://commons.wikimedia.org/wiki/Special:FilePath/' . $v['img'] . '?width=800' : '';
 
-if (isset($_GET['t'])) {
-  $t = preg_replace('~[^a-z0-9-]~', '', (string)$_GET['t']);
-  $terras = ler_json("$dados/terras.json", []);
-  $x = $terras[$t] ?? null;
-  if (!$x) { http_response_code(404); casca('Concelho não encontrado · Musitu', 'Concertos e músicos de Portugal.', "/terra/$t"); exit; }
-  $mus = array_values(array_filter($x['m'] ?? [], fn($a) => isset($artistas[$a])));
-  $c = '<h1>Música em ' . $h($x['n']) . '</h1><p>' . count($mus) . ' músicos e bandas de ' . $h($x['n']) . '.</p><ul>';
-  foreach (array_slice($mus, 0, 300) as $a) $c .= '<li><a href="/' . $h($a) . '">' . $h($artistas[$a]['n']) . '</a></li>';
-  $c .= '</ul>';
-  casca('Música em ' . $x['n'] . ': músicos, bandas e concertos · Musitu', 'Músicos, bandas, filarmónicas e coros de ' . $x['n'] . ', e os próximos concertos no concelho.', "/terra/$t", $c);
-  exit;
-}
+require __DIR__ . '/seo.php';
+if (isset($_GET['t'])) { pagina_terra($_GET['t']); exit; }
+if (isset($_GET['c'])) { pagina_concerto($_GET['c']); exit; }
+if (isset($_GET['g'])) { pagina_genero($_GET['g']); exit; }
 
 $a = preg_replace('~[^a-z0-9-]~', '', (string)($_GET['a'] ?? ''));
 $v = $artistas[$a] ?? null;
@@ -34,21 +26,30 @@ $prox = $lista[0] ?? null;
 $desc = $prox
   ? "Próximo concerto de $n: " . (int)substr($prox['d'], 8) . ' de ' . $M[(int)substr($prox['d'], 5, 2)] . ' em ' . trim($prox['sala'] . ', ' . $prox['cidade'], ', ') . '. ' . count($lista) . ' concertos marcados. Agenda sempre atualizada no Musitu.'
   : (!empty($v['fim']) ? "$n: discos, membros e história, no Musitu, o portal de todos os músicos portugueses." : "Agenda de concertos de $n, sempre atualizada. Segue para saberes quando toca perto de ti.");
-$eventos = [];
+$eventos = []; $feitos = [];
 $c = '<h1>' . $h($n) . '</h1>' . ($bio ? '<p>' . $h($bio) . '</p>' : '');
 if ($lista) {
+  // cada concerto com ligação para a sua página e dados estruturados completos (sala, morada, bilhetes)
+  $meus = array_filter(seo_dados()['c'], fn($y) => in_array($a, $y['ar'], true));
   $c .= '<h2>Próximos concertos</h2><ul>';
   foreach ($lista as $x) {
-    $c .= '<li>' . (int)substr($x['d'], 8) . ' de ' . $M[(int)substr($x['d'], 5, 2)] . ' de ' . substr($x['d'], 0, 4) . ($x['h'] ? ', ' . $h($x['h']) : '') . ' · ' . $h($x['n']) . ' · ' . $h(trim($x['sala'] . ', ' . $x['cidade'], ', ')) . '</li>';
-    $ini = $x['d'] . (preg_match('~^(\d{1,2})h(\d{2})?~', $x['h'], $m) ? sprintf('T%02d:%02d:00', $m[1], $m[2] ?? 0) : '');
+    $id = ''; foreach ($meus as $k => $y) if (in_array($x['d'], $y['d'], true)) { $id = $k; break; }
+    $txt = (int)substr($x['d'], 8) . ' de ' . $M[(int)substr($x['d'], 5, 2)] . ' de ' . substr($x['d'], 0, 4) . ($x['h'] ? ', ' . $h($x['h']) : '') . ' · ' . $h($x['n']);
+    $c .= '<li>' . ($id ? '<a href="/concerto/' . $h($id) . '">' . $txt . '</a>' : $txt) . ' · ' . $h(trim($x['sala'] . ', ' . $x['cidade'], ', ')) . '</li>';
+    if ($id && !isset($feitos[$id])) { $feitos[$id] = 1; foreach (seo_eventos($id, $meus[$id], $artistas) as $e) { unset($e['@context']); $eventos[] = $e; } continue; }
+    $ini = $x['d'] . (preg_match('~^(\d{1,2})h(\d{2})?~', $x['h'], $m) ? (new DateTime(sprintf('%s %02d:%02d', $x['d'], $m[1], $m[2] ?? 0), new DateTimeZone('Europe/Lisbon')))->format('c') : '');
+    if ($id) continue;
     $eventos[] = ['@type' => 'MusicEvent', 'name' => $x['n'], 'startDate' => $ini, 'eventStatus' => 'https://schema.org/EventScheduled',
       'eventAttendanceMode' => 'https://schema.org/OfflineEventAttendanceMode',
       'location' => ['@type' => 'Place', 'name' => $x['sala'] ?: $x['cidade'], 'address' => ['@type' => 'PostalAddress', 'addressLocality' => $x['cidade'], 'addressCountry' => 'PT']],
-      'performer' => ['@type' => 'MusicGroup', 'name' => $n], 'url' => $x['u'] ?: site_base() . "/$a"]
+      'performer' => ['@type' => 'MusicGroup', 'name' => $n, 'url' => site_base() . "/$a"], 'url' => $x['u'] ?: site_base() . "/$a"]
       + ($x['g'] ? ['isAccessibleForFree' => true] : []);
   }
   $c .= '</ul>';
 }
+$G = ler_json("$dados/generos.json", []);
+$gl = array_values(array_unique(array_filter(array_merge([$G['a'][$a] ?? ''], $G['m'][$a] ?? []), fn($k) => isset($G['f'][$k]))));
+if ($gl) $c .= '<p>Géneros: ' . implode(' · ', array_map(fn($k) => '<a href="/genero/' . $k . '">' . $h($G['f'][$k]) . '</a>', $gl)) . '</p>';
 // onde ouvir (data/ouvir.json), concertos passados (data/arquivo.json) e músicos parecidos (data/generos.json)
 $ouv = (ler_json("$dados/ouvir.json", [])[$a] ?? []);
 foreach (['sp', 'bc', 'yt'] as $k) if (!empty($v[$k])) $ouv[$k] = $v[$k];
@@ -99,5 +100,5 @@ if (!empty($gen['a'][$a])) {
 $mesmo = array_values(array_filter([$v['web'] ?? '', !empty($v['ig']) ? 'https://www.instagram.com/' . $v['ig'] : '', !empty($v['fb']) ? 'https://www.facebook.com/' . $v['fb'] : '',
   !empty($v['sp']) ? 'https://open.spotify.com/artist/' . $v['sp'] : '', !empty($v['q']) ? 'https://www.wikidata.org/wiki/' . $v['q'] : '', !empty($v['mb']) ? 'https://musicbrainz.org/artist/' . $v['mb'] : '']));
 $mesmo = array_values(array_unique(array_merge($mesmo, array_values($ouvir))));
-$ld = ['@context' => 'https://schema.org', '@type' => 'MusicGroup', 'name' => $n, 'url' => site_base() . "/$a", 'sameAs' => $mesmo] + ($foto($v) ? ['image' => $foto($v)] : []) + ($bio ? ['description' => $bio] : []) + ($eventos ? ['event' => array_slice($eventos, 0, 30)] : []);
+$ld = ['@context' => 'https://schema.org', '@type' => 'MusicGroup', 'name' => $n, 'url' => site_base() . "/$a", 'sameAs' => $mesmo] + ($foto($v) ? ['image' => $foto($v)] : []) + ($bio ? ['description' => $bio] : []) + ($eventos ? ['event' => array_slice($eventos, 0, 30)] : []) + ($gl ? ['genre' => array_map(fn($k) => $G['f'][$k], $gl)] : []);
 casca("$n · concertos e agenda · Musitu", $desc, "/$a", $c, $ld, $foto($v));
