@@ -197,6 +197,7 @@ dialog h2{margin:0 0 14px;font-size:34px;text-transform:uppercase}
 dialog label{display:block;margin:12px 0 0;font-size:15px;font-weight:600}
 dialog select,dialog input:not([type=checkbox]),dialog textarea{display:block;width:100%;margin-top:4px;min-height:44px;border:1px solid var(--linha);border-radius:10px;background:var(--papel);padding:8px 12px;font-size:16px;font-weight:400}
 dialog .acoes{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.ed .corr{display:grid;gap:4px}.ed .corr select{display:block;margin-top:4px}
 .ed .cl{border:1px solid var(--linha);border-radius:12px;margin:10px 0;display:grid;gap:6px}
 .armadilha{position:absolute;left:-9999px;width:1px;height:1px}
 .aviso{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--tinta);color:var(--papel);padding:10px 18px;border-radius:999px;z-index:2000;font-size:15px;font-weight:600}

@@ -26,6 +26,7 @@ $a = preg_replace('~[^a-z0-9-]~', '', (string)($_GET['a'] ?? ''));
 $v = $artistas[$a] ?? null;
 if (!$v) { http_response_code(404); casca('Página não encontrada · Musitu', 'Os concertos de todos os músicos portugueses.', "/$a"); exit; }
 $ap = ler_json(pasta_privada() . '/aprovadas.json', [])[$a] ?? [];
+if (!empty($ap['sem_foto'])) unset($v['img']);
 $lista = concertos_do_musico($a, $v);
 $bio = $ap['bio'] ?? '';
 $n = $v['n'];

@@ -282,8 +282,9 @@ function ficha(a) {
     <div class="leva-g"><div><b>No telemóvel</b><p>Subscreve e os concertos novos aparecem sozinhos no teu calendário.</p><a class="btn" href="webcal://${location.host}/agenda.php?a=${esc(a)}&f=ics">Subscrever calendário</a></div>
     <div><b>No site da banda</b><p>Cola este código no teu site: a agenda fica sempre atualizada, sem fazeres nada.</p><button class="btn" data-acao="widget-${esc(a)}">Copiar código</button> <a class="ic" href="agenda.php?a=${esc(a)}&f=html" target="_blank" rel="noopener">Ver</a></div>
     <div><b>Endereço curto</b><p>Para a biografia do Instagram ou um cartaz.</p><button class="btn" data-acao="curto-${esc(a)}">${esc(location.host)}/${esc(a)}</button></div></div></section>
-  <section class="leva"><h2>És deste projeto?</h2>${EU.artistas.includes(a) ? `<p class="selo">Estás a gerir esta página (${esc(EU.email)}). As alterações entram logo. <a href="entrar.php?sair">Sair</a></p>` : `<p class="meta">Atualiza a descrição, as ligações e o contacto para contratação, ou acrescenta um concerto. A primeira vez é vista pela equipa; depois podes <a href="#" data-acao="entrar-${esc(a)}">entrar com o teu email</a> e as alterações entram logo.</p>`}
-    <div class="botoes"><button class="btn pri" data-acao="data-${esc(a)}">Acrescentar um concerto</button><button class="btn" id="bedit">Editar esta página</button><button class="btn" onclick="print()">Dossier de imprensa (imprimir ou PDF)</button></div></section>`}</div>`;
+  <section class="leva"><h2>És deste projeto?</h2>${EU.artistas.includes(a) ? `<p class="selo">Estás a gerir esta página (${esc(EU.email)}). As alterações entram logo. <a href="entrar.php?sair">Sair</a></p>` : `<p class="meta">Atualiza a descrição, as ligações e o contacto para contratação, corrige o que estiver errado ou acrescenta um concerto. A primeira vez é vista pela equipa; depois podes <a href="#" data-acao="entrar-${esc(a)}">entrar com o teu email</a> e as alterações entram logo.</p>`}
+    <div class="botoes"><button class="btn pri" data-acao="data-${esc(a)}">Acrescentar um concerto</button><button class="btn" id="bedit">Editar esta página</button><button class="btn" onclick="print()">Dossier de imprensa (imprimir ou PDF)</button></div></section>`}
+  ${v.fim ? `<p class="credito" style="margin-top:40px">Algo errado nesta página? <a href="#" id="bedit">Corrigir</a></p>` : ""}</div>`;
   Promise.all([fetch("seguir.php?a=" + encodeURIComponent(a)).then(r => r.json()).catch(() => ({})), fetch("vistas.php?a=" + encodeURIComponent(a)).then(r => r.json()).catch(() => ({}))]).then(([r, w]) => {
     const t = [r.n ? `${r.n} ${r.n === 1 ? "pessoa segue" : "pessoas seguem"}${r.zonas?.length ? " · sobretudo em " + r.zonas.slice(0, 3).map(z => z[0]).join(", ") : ""}` : "", w.mes > 1 ? `${w.mes} visitas este mês` : ""].filter(Boolean).join(" · ");
     if (t && $("segs")) $("segs").textContent = t; });
@@ -292,7 +293,7 @@ function ficha(a) {
     if (!w?.extract || !$("wbio") || location.hash !== "#a-" + a) return;
     $("wbio").innerHTML = `<p class="bio">${esc(w.extract.length > 700 ? w.extract.slice(0, 680).replace(/\s\S*$/, "") + "…" : w.extract)}</p><p class="credito">Texto da <a href="${esc(w.content_urls?.desktop?.page || "https://pt.wikipedia.org/wiki/" + encodeURIComponent(v.wp))}" target="_blank" rel="noopener">Wikipédia</a> (CC BY-SA). O próprio projeto pode substituí-lo na página.</p>`; }).catch(() => {});
   arquivo(a); discos(a);
-  if ($("bedit")) $("bedit").onclick = () => editar(a);
+  if ($("bedit")) $("bedit").onclick = ev => { ev.preventDefault(); editar(a); };
 }
 function sala(l) {
   const s = S[l]; if (!s) { location.hash = "agenda"; return; }
@@ -316,7 +317,7 @@ function seguidos() {
 
 /* ---------- editar (músicos) ---------- */
 function editar(a) {
-  const v = A[a], d = document.createElement("dialog"); d.className = "ed";
+  const v = A[a], d = document.createElement("dialog"), pr = proximas(a).slice(0, 20); d.className = "ed";
   const linha = i => `<fieldset class="cl"><legend>Concerto ${i + 1}</legend><input type="date" name="d${i}" aria-label="Data"><input name="h${i}" placeholder="Hora (ex.: 21h30)"><input name="sala${i}" placeholder="Sala ou local"><input name="cidade${i}" placeholder="Terra"><input name="p${i}" placeholder="Preço"><label class="chk"><input type="checkbox" name="g${i}"> Entrada livre</label><input name="u${i}" placeholder="Ligação para bilhetes ou mais informação"></fieldset>`;
   d.innerHTML = `<form method="dialog" id="fed"><h2>Editar a página de ${esc(v.n)}</h2>
   <p class="meta">As alterações são vistas pela equipa do Musitu antes de aparecerem. O email não é publicado.</p>
@@ -326,8 +327,12 @@ function editar(a) {
   <h3>Para contratar</h3><p class="meta">Aparece na página para câmaras, festas e programadores te contactarem. Deixa em branco o que não quiseres mostrar.</p>
   <label>Email para contratação<input name="k_email" type="email" value="${esc(ED[a]?.contrato?.email || "")}"></label><label>Telefone<input name="k_tel" value="${esc(ED[a]?.contrato?.tel || "")}"></label>
   <label>Zona onde tocam (ex.: Viseu e todo o Centro)<input name="k_zona" value="${esc(ED[a]?.contrato?.zona || "")}"></label><label>Formação (ex.: quarteto, 4 músicos, 1h30 de concerto)<input name="k_formacao" value="${esc(ED[a]?.contrato?.formacao || "")}"></label>
-  <h3>Acrescentar concertos</h3>${[0, 1, 2].map(linha).join("")}
-  <label>Mais alguma coisa?<textarea name="nota" rows="2" maxlength="600"></textarea></label>
+  <h3>Corrigir</h3><p class="meta">Diz-nos o que está errado nesta página.</p><div class="corr">
+  ${pr.length ? `<p class="meta">Concertos que não são vossos ou foram cancelados:</p>${pr.map((x, i) => `<label>${pd(x.d).getDate()} ${M[pd(x.d).getMonth()]} · ${esc(x.c.n)}${x.s.n ? " · " + esc(x.s.n) : ""}<select name="x${i}"><option value="">Está certo</option><option value="outro">Não é nosso</option><option value="cancelado">Foi cancelado</option></select></label>`).join("")}` : ""}
+  <label>Terra (concelho onde nasceu ou onde a banda se formou)<input name="terra" value="${esc(v.terra || "")}"></label>
+  ${v.img ? `<label class="chk"><input type="checkbox" name="sem_foto"> A fotografia está errada: retirar</label>` : ""}</div>
+  ${v.fim ? "" : `<h3>Acrescentar concertos</h3>${[0, 1, 2].map(linha).join("")}`}
+  <label>Outra correção ou mensagem para a equipa<textarea name="nota" rows="2" maxlength="600"></textarea></label>
   <input name="website" class="armadilha" tabindex="-1" autocomplete="off">
   <p id="ed-msg" class="meta"></p><div class="acoes"><button class="btn pri" value="enviar">Enviar</button><button class="btn" value="cancelar" formnovalidate>Cancelar</button></div></form>`;
   document.body.append(d); d.showModal();
@@ -337,8 +342,9 @@ function editar(a) {
     const f = new FormData(ev.target), lig = {}, concertos = [];
     for (const k of Object.keys(LAB)) { const x = (f.get("l_" + k) || "").trim(); if (x && x !== (v[k] ? URL_[k](v[k]) : "")) lig[k] = x; }
     for (const i of [0, 1, 2]) if (f.get("d" + i) && f.get("sala" + i)) concertos.push({d: f.get("d" + i), h: f.get("h" + i), sala: f.get("sala" + i), cidade: f.get("cidade" + i), p: f.get("p" + i), g: f.get("g" + i) ? 1 : 0, u: f.get("u" + i)});
+    const esconder = pr.map((x, i) => ({d: x.d, sala: x.s.n || "", n: x.c.n, m: f.get("x" + i)})).filter(x => x.m), terra = (f.get("terra") || "").trim();
     const contrato = {}; for (const k of ["email", "tel", "zona", "formacao"]) { const x = (f.get("k_" + k) || "").trim(); if (x && x !== (ED[a]?.contrato?.[k] || "")) contrato[k] = x; }
-    const corpo = {artista: a, nome: v.n, contrato, quem: f.get("quem"), email: f.get("email"), bio: (f.get("bio") || "") === (v.bio || "") ? "" : f.get("bio"), lig, concertos, nota: f.get("nota"), website: f.get("website")};
+    const corpo = {artista: a, nome: v.n, contrato, quem: f.get("quem"), email: f.get("email"), bio: (f.get("bio") || "") === (v.bio || "") ? "" : f.get("bio"), lig, concertos, esconder, terra: terra !== (v.terra || "") ? terra : "", sem_foto: f.get("sem_foto") ? 1 : 0, nota: f.get("nota"), website: f.get("website")};
     $("ed-msg").textContent = "A enviar…";
     fetch("editar.php", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(corpo)}).then(r => r.json())
       .then(r => { if (r.ok && r.aplicado) { aviso("Feito: a página já está atualizada"); setTimeout(() => location.reload(), 900); return; } if (r.ok) ev.target.innerHTML = `<h2>Obrigado!</h2><p>Recebemos as alterações para ${esc(v.n)}. Aparecem no site depois de vistas pela equipa. Depois da primeira aprovação, podes entrar com o teu email e as alterações seguintes entram logo.</p><div class="acoes"><button class="btn pri" value="cancelar">Fechar</button></div>`; else $("ed-msg").textContent = r.erro || "Não foi possível enviar."; })
@@ -675,6 +681,14 @@ Promise.all([json("data/concertos.json"), json("data/artistas.json"), json("data
         S[l] ||= {n: c.sala, c: c.cidade, lat: ce ? ce[0] / ce[2] : null, lon: ce ? ce[1] / ce[2] : null, dist: ce ? ce[3] : "", web: ""};
         if ((porArt[a] || []).some(x => x.d.includes(c.d))) continue;
         const nc = {n: A[a].n, s: "", c: [], l, d: [c.d], h: c.h, p: c.p, g: c.g, a: [a], ar: [a], u: c.u, f: "o próprio músico"}; C.push(nc); (porArt[a] ||= []).push(nc);
+      }
+      // correções do próprio músico: «não é nosso» tira-o da página; «cancelado» tira-o do site
+      if (e.terra) A[a].terra = e.terra; if (e.sem_foto) delete A[a].img;
+      if (e.esconder?.length) {
+        const k = (d, sala) => d + "|" + String(sala || "").trim().toLowerCase(), fora = new Map(e.esconder.map(x => [k(x.d, x.sala), x.m])), canc = new Set();
+        porArt[a] = (porArt[a] || []).filter(c => { const m = c.d.map(d => fora.get(k(d, (S[c.l] || {}).n))).find(Boolean); if (!m) return true;
+          c.ar = (c.ar || []).filter(x => x !== a); if (m === "cancelado" || !c.ar.length && c.f === "o próprio músico") canc.add(c); return false; });
+        if (canc.size) { C = C.filter(c => !canc.has(c)); for (const c of canc) for (const x of c.ar) porArt[x] = (porArt[x] || []).filter(y => y !== c); }
       }
     }
   }

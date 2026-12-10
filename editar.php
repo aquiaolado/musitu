@@ -24,12 +24,18 @@ foreach (array_slice($d['concertos'] ?? [], 0, 10) as $c) {
   $conc[] = ['d' => $data, 'h' => limpa($c['h'] ?? '', 10), 'sala' => limpa($c['sala'], 120), 'cidade' => limpa($c['cidade'] ?? '', 60),
              'p' => limpa($c['p'] ?? '', 40), 'g' => !empty($c['g']) ? 1 : 0, 'u' => url_ok($c['u'] ?? '')];
 }
+// correções: concertos que não são deste músico ou foram cancelados, terra, fotografia errada
+$esconder = [];
+foreach (array_slice($d['esconder'] ?? [], 0, 30) as $c) {
+  $data = preg_match('~^\d{4}-\d{2}-\d{2}$~', $c['d'] ?? '') ? $c['d'] : '';
+  if ($data) $esconder[] = ['d' => $data, 'sala' => limpa($c['sala'] ?? '', 120), 'n' => limpa($c['n'] ?? '', 160), 'm' => ($c['m'] ?? '') === 'cancelado' ? 'cancelado' : 'outro'];
+}
 $k = $d['contrato'] ?? [];
 $contrato = array_filter(['email' => filter_var(trim($k['email'] ?? ''), FILTER_VALIDATE_EMAIL) ?: '', 'tel' => preg_replace('~[^0-9+ ]~', '', limpa($k['tel'] ?? '', 20)),
   'zona' => limpa($k['zona'] ?? '', 60), 'formacao' => limpa($k['formacao'] ?? '', 120), 'nota' => limpa($k['nota'] ?? '', 300)]);
 $prop = ['id' => bin2hex(random_bytes(6)), 'quando' => date('c'), 'artista' => $artista, 'nome' => limpa($d['nome'] ?? '', 120), 'contrato' => $contrato,
          'email' => $email, 'quem' => limpa($d['quem'] ?? '', 120), 'bio' => limpa($d['bio'] ?? '', 1200), 'lig' => $lig,
-         'concertos' => $conc, 'nota' => limpa($d['nota'] ?? '', 600)];
+         'concertos' => $conc, 'esconder' => $esconder, 'terra' => limpa($d['terra'] ?? '', 60), 'sem_foto' => !empty($d['sem_foto']) ? 1 : 0, 'nota' => limpa($d['nota'] ?? '', 600)];
 // quem já teve uma alteração aprovada para este músico e entrou pelo link do email: entra logo
 $quem = sessao_musico();
 if ($quem && confia($artista, $quem)) {
