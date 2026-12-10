@@ -17,7 +17,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Archivo+Narrow:wght@500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css">
-<link rel="stylesheet" href="assets/app.css?v=34">
+<link rel="stylesheet" href="assets/app.css?v=36">
 <link rel="stylesheet" href="assets/rede.css?v=1">
 </head>
 <body>
@@ -54,7 +54,13 @@
 
 <div class="filtros" id="filtros">
   <div class="chips" id="quando" role="group" aria-label="Quando">
-    <button data-v="hoje">Hoje</button><button data-v="amanha">Amanhã</button><button data-v="fds">Fim de semana</button><button data-v="7">Próximos 7 dias</button><button data-v="30">Próximo mês</button><button data-v="tudo">Tudo</button>
+    <button data-v="hoje">Hoje</button><button data-v="amanha">Amanhã</button><button data-v="fds">Fim de semana</button><button data-v="7">Próximos 7 dias</button><button data-v="mes">Este mês</button><button data-v="30">30 dias</button><button data-v="tudo">Tudo</button>
+    <label class="dia-esc" id="ldia"><span id="tdia">Escolher dia</span><input type="date" id="fdia" aria-label="Escolher um dia"></label>
+  </div>
+  <div class="chips onde" role="group" aria-label="Onde">
+    <select id="fdist" aria-label="Distrito"><option value="">Todo o país</option></select>
+    <select id="fconc" aria-label="Concelho" hidden><option value="">Todos os concelhos</option></select>
+    <button id="fperto" aria-pressed="false"><svg><use href="#i-pin"/></svg> Perto de mim</button>
   </div>
   <div class="chips">
     <button id="bgratis" aria-pressed="false">Entrada livre</button>
@@ -95,6 +101,7 @@
     <button class="btn pri largo" id="bperto" value="perto"><svg><use href="#i-pin"/></svg> Usar a minha localização</button>
     <p class="meta" id="dl-msg"></p>
     <label>Ou escolhe um distrito<select id="dist"><option value="">Todo o país</option></select></label>
+    <label id="lconc" hidden>E um concelho<select id="conc"><option value="">Todo o distrito</option></select></label>
     <label>Até que distância?<select id="km"><option value="10">10 km</option><option value="25">25 km</option><option value="50" selected>50 km</option><option value="100">100 km</option></select></label>
     <div class="acoes"><button class="btn pri" value="ok">Ver concertos</button><button class="btn" value="cancelar" formnovalidate>Fechar</button></div>
   </form>
@@ -109,6 +116,6 @@
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
 <script src="assets/rede.js?v=2"></script>
-<script src="assets/app.js?v=37"></script>
+<script src="assets/app.js?v=40"></script>
 </body>
 </html>

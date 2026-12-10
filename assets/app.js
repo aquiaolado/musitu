@@ -32,6 +32,7 @@ function aviso(t) { const d = document.createElement("div"); d.className = "avis
 /* ---------- estado ---------- */
 let C = [], S = {}, A = {}, porArt = {}, porSala = {}, CATS = {}, mapas = {}, dias = 10, limArt = 120;
 const st = Object.assign({quando: "7", gratis: false, estilo: "", local: null}, le("filtros", {}));
+if (/^\d{4}-/.test(st.quando) && st.quando < somar(0)) st.quando = "7";
 let seg = le("seguidos", []);
 const segue = a => seg.includes(a);
 function alternar(a) {
@@ -68,10 +69,11 @@ function janela(q = st.quando) {
   switch (q) {
     case "hoje": return [somar(0), somar(0)];
     case "amanha": return [somar(1), somar(1)];
-    case "fds": { const w = hoje0().getDay(); if (w === 0) return [somar(0), somar(0)]; return [somar(6 - w), somar(7 - w)]; }
+    case "fds": { const w = hoje0().getDay(); if (w === 0) return [somar(0), somar(0)]; if (w >= 5) return [somar(0), somar(7 - w)]; return [somar(5 - w), somar(7 - w)]; }  // sexta a domingo
+    case "mes": { const h = hoje0(); return [somar(0), iso(new Date(h.getFullYear(), h.getMonth() + 1, 0))]; }
     case "7": return [somar(0), somar(6)];
     case "30": return [somar(0), somar(30)];
-    default: return [somar(0), "9999"];
+    default: return /^\d{4}-\d\d-\d\d$/.test(q) ? [q, q] : [somar(0), "9999"];
   }
 }
 function filtrar(o = st) {
@@ -82,6 +84,7 @@ function filtrar(o = st) {
     if (o.estilo && !c.c.includes(o.estilo)) continue;
     let dist = null;
     if (L && L.lat != null) { if (!s.lat) continue; dist = hv([L.lat, L.lon], [s.lat, s.lon]); if (dist > L.km) continue; }
+    else if (L && L.conc) { if (s.conc !== L.conc) continue; }
     else if (L && L.dist && s.dist !== L.dist) continue;
     for (const d of c.d) if (d >= de && d <= ate) out.push({c, s, d, dist});
   }
@@ -131,7 +134,7 @@ const bloco = (t, sub, r, mais) => r.length ? `<section class="bloco"><div class
 const verTudo = (q, t = "Ver tudo") => `<a href="#agenda" data-q="${q}">${t}<svg><use href="#i-seta"/></svg></a>`;
 
 /* ---------- entrada ---------- */
-function zona() { const L = st.local; return !L ? "Portugal" : L.lat != null ? (L.nome || "perto de ti") : L.dist; }
+function zona() { const L = st.local; return !L ? "Portugal" : L.lat != null ? (L.nome || "perto de ti") : L.conc || L.dist; }
 function inicio() {
   const base = o => filtrar(Object.assign({quando: "30", gratis: false, estilo: ""}, o));
   const hoje = base({quando: "hoje"}), fds = base({quando: "fds"}), sem = base({quando: "7"}), gr = base({quando: "30", gratis: true}), mes = base({});
@@ -544,8 +547,46 @@ function partilhar(n, d, s, link) {
 }
 
 /* ---------- localização ---------- */
-function textoLocal() { const L = st.local; if (!L) return "Todo o país"; return L.lat != null ? `${L.nome || "Perto de ti"} · ${L.km} km` : L.dist; }
-function abrirLocal() { $("dl-msg").textContent = ""; $("dist").value = st.local?.dist || ""; $("km").value = st.local?.km || 50; $("dlocal").showModal(); }
+function textoLocal() { const L = st.local; if (!L) return "Todo o país"; return L.lat != null ? `${L.nome || "Perto de ti"} · ${L.km} km` : L.conc || L.dist; }
+function abrirLocal() { $("dl-msg").textContent = ""; $("dist").value = st.local?.dist || ""; opConc($("conc"), $("dist").value, "Todo o distrito"); $("conc").value = st.local?.conc || ""; $("lconc").hidden = !$("dist").value; $("km").value = st.local?.km || 50; $("dlocal").showModal(); }
+/* concelhos: o de cada sala vem do nome da terra ou, se não bater com nenhum, do centro de concelho mais perto */
+let CONC = {};  // concelho → distrito
+const FREG = {Lisboa: "Ajuda,Alcântara,Alvalade,Areeiro,Arroios,Avenidas Novas,Beato,Belém,Benfica,Campo de Ourique,Campolide,Carnide,Estrela,Lumiar,Marvila,Misericórdia,Olivais,Parque das Nações,Penha de França,Santa Clara,Santa Maria Maior,Santo António,São Domingos de Benfica,São Vicente,Campo Grande,Chiado,Baixa,Bairro Alto,Alfama,Graça,Cais do Sodré,Saldanha",
+  Porto: "Bonfim,Campanhã,Paranhos,Ramalde,Aldoar,Foz do Douro,Nevogilde,Lordelo do Ouro,Massarelos,Cedofeita,Santo Ildefonso,Sé,Miragaia,São Nicolau,Vitória,Ribeira,Boavista"};
+let ATIVOS = new Set();  // concelhos com concertos
+function concelhos(lista) {
+  const porNome = {}; for (const [n, lat, lon] of lista) porNome[norm(n)] = [n, lat, lon];
+  const freg = {}; for (const [c, t] of Object.entries(FREG)) for (const f of t.split(",")) freg[norm(f)] = c;
+  const conta = {};
+  for (const s of Object.values(S)) {
+    if (!s) continue;
+    const c = norm(s.c).replace(/\s*\(.*\)$/, ""), n = norm(s.n).split(",").pop().trim();
+    let r = (freg[c] && (!s.dist || s.dist === freg[c]) ? freg[c] : "") || porNome[c]?.[0] || porNome[n]?.[0] || porNome[norm(s.n)]?.[0] || "";
+    if (!r && s.lat) { let md = 1e9; for (const [k, lat, lon] of lista) { const d = hv([s.lat, s.lon], [lat, lon]); if (d < md) { md = d; r = k; } } if (md > 40) r = ""; }
+    s.conc = r;
+    if (r && s.dist) { const o = conta[r] ||= {}; o[s.dist] = (o[s.dist] || 0) + 1; }
+  }
+  for (const [c, o] of Object.entries(conta)) CONC[c] = Object.entries(o).sort((a, b) => b[1] - a[1])[0][0];
+  for (const s of Object.values(S)) if (s && !s.dist && CONC[s.conc]) s.dist = CONC[s.conc];
+  ATIVOS = new Set(Object.entries(S).filter(([l, s]) => s?.conc && porSala[l]).map(([, s]) => s.conc));
+}
+const opConc = (el, dist, todos) => { el.innerHTML = `<option value="">${todos}</option>` + Object.keys(CONC).filter(c => CONC[c] === dist && ATIVOS.has(c)).sort((a, b) => a.localeCompare(b, "pt")).map(c => `<option>${esc(c)}</option>`).join(""); };
+/* endereço partilhável: #agenda?distrito=Porto&concelho=Matosinhos&quando=fds */
+function lerEndereco() {
+  const i = location.hash.indexOf("?"); if (i < 0) return;
+  const p = new URLSearchParams(location.hash.slice(i + 1)), q = p.get("quando"), igual = (a, b) => norm(a) === norm(b);
+  if (q) st.quando = q;
+  const c = p.get("concelho") && Object.keys(CONC).find(k => igual(k, p.get("concelho"))), d = p.get("distrito") && Object.values(CONC).find(k => igual(k, p.get("distrito")));
+  if (c) st.local = {dist: CONC[c], conc: c, km: 50}; else if (d) st.local = {dist: d, km: 50}; else if (p.has("distrito")) st.local = null;
+  guardaFiltros();
+}
+function escreverEndereco() {
+  const v = location.hash.slice(1).split("?")[0]; if (!["agenda", "mapa"].includes(v)) return;
+  const p = new URLSearchParams(); const L = st.local;
+  if (L && L.lat == null && L.dist) { p.set("distrito", L.dist); if (L.conc) p.set("concelho", L.conc); }
+  if (st.quando !== "7") p.set("quando", st.quando);
+  const h = "#" + v + (p.toString() ? "?" + p : ""); if (h !== location.hash) history.replaceState(null, "", h);
+}
 function ligarLocal() {
   $("blocal").onclick = abrirLocal;
   $("bperto").onclick = ev => {
@@ -558,7 +599,7 @@ function ligarLocal() {
   $("dlocal").addEventListener("close", () => {
     if ($("dlocal").returnValue !== "ok") return;
     const dsel = $("dist").value;
-    if (dsel) st.local = {dist: dsel, km: +$("km").value};
+    if (dsel) st.local = {dist: dsel, conc: $("conc").value || undefined, km: +$("km").value};
     else if (st.local && st.local.lat != null) st.local.km = +$("km").value;
     else st.local = null;
     guardaFiltros(); atualizarTopo(); rota();
@@ -566,7 +607,14 @@ function ligarLocal() {
 }
 function atualizarTopo() {
   $("local-txt").textContent = textoLocal();
-  for (const b of $("quando").children) b.setAttribute("aria-pressed", b.dataset.v === st.quando);
+  for (const b of $("quando").querySelectorAll("button")) b.setAttribute("aria-pressed", b.dataset.v === st.quando);
+  const dia = /^\d{4}-/.test(st.quando); $("ldia").toggleAttribute("data-on", dia); $("fdia").value = dia ? st.quando : "";
+  if (dia) { const x = pd(st.quando), r = rotuloDia(st.quando); $("tdia").textContent = `${r === WW[x.getDay()] ? W[x.getDay()] : r}, ${x.getDate()} ${M[x.getMonth()]}`; } else $("tdia").textContent = "Escolher dia";
+  const L = st.local, perto = !!(L && L.lat != null);
+  $("fdist").value = !perto && L?.dist || ""; $("fdist").toggleAttribute("data-on", !perto && !!L?.dist);
+  opConc($("fconc"), $("fdist").value, "Todo o distrito"); $("fconc").hidden = !$("fdist").value; $("fconc").value = !perto && L?.conc || ""; $("fconc").toggleAttribute("data-on", !perto && !!L?.conc);
+  $("fperto").setAttribute("aria-pressed", perto);
+  escreverEndereco();
   $("bgratis").setAttribute("aria-pressed", st.gratis); $("estilo").value = st.estilo;
 }
 
@@ -595,14 +643,21 @@ function generos() {
 
 /* ---------- rotas ---------- */
 function rota() {
-  const h = location.hash.slice(1) || "inicio";
+  const h = location.hash.slice(1).split("?")[0] || "inicio";
   const v = h.startsWith("a-") ? "artista" : h.startsWith("s-") ? "sala" : h.startsWith("e-") ? "evento" : h.startsWith("t-") || h === "terras" ? "terra" : h === "concertos" ? "inicio" : (["agenda", "mapa", "artistas", "seguidos", "contratar"].includes(h) ? h : "generos");
   for (const s of document.querySelectorAll(".vista")) s.hidden = s.id !== "v-" + v;
   for (const a of $("nav").children) a.classList.toggle("on", a.getAttribute("href") === "#" + (v === "artista" || v === "contratar" || v === "terra" ? "artistas" : ["sala", "evento", "agenda", "inicio"].includes(v) ? "concertos" : v === "generos" ? "inicio" : v));
-  $("filtros").hidden = !["agenda", "mapa"].includes(v);
+  $("filtros").hidden = !["agenda", "mapa"].includes(v); escreverEndereco();
   if (v === "generos") generos(); else if (v === "inicio") inicio(); else if (v === "evento") evento(h.slice(2)); else if (v === "agenda") agenda(); else if (v === "mapa") vistaMapa(); else if (v === "artistas") artistas(); else if (v === "seguidos") seguidos(); else if (v === "contratar") contratar(); else if (v === "terra") terra(h === "terras" ? "" : h.slice(2)); else if (v === "artista") ficha(h.slice(2)); else sala(h.slice(2));
 }
 function ligar() {
+  $("fdia").min = somar(0);
+  $("fdia").addEventListener("change", () => { if (!$("fdia").value) return; st.quando = $("fdia").value; dias = 10; guardaFiltros(); atualizarTopo(); rota(); });
+  $("ldia").addEventListener("click", e => { if (e.target === $("fdia")) { try { $("fdia").showPicker(); e.preventDefault(); } catch (x) {} } });
+  $("fdist").onchange = () => { const d = $("fdist").value; st.local = d ? {dist: d, km: 50} : null; dias = 10; guardaFiltros(); atualizarTopo(); rota(); };
+  $("fconc").onchange = () => { st.local = {dist: $("fdist").value, conc: $("fconc").value || undefined, km: 50}; dias = 10; guardaFiltros(); atualizarTopo(); rota(); };
+  $("fperto").onclick = () => { if (st.local?.lat != null) { st.local = null; guardaFiltros(); atualizarTopo(); rota(); } else abrirLocal(); };
+  $("dist").onchange = () => { opConc($("conc"), $("dist").value, "Todo o distrito"); $("lconc").hidden = !$("dist").value; };
   $("quando").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; st.quando = b.dataset.v; dias = 10; guardaFiltros(); atualizarTopo(); rota(); });
   $("bgratis").onclick = () => { st.gratis = !st.gratis; guardaFiltros(); atualizarTopo(); rota(); };
   $("estilo").onchange = () => { st.estilo = $("estilo").value; guardaFiltros(); rota(); };
@@ -626,7 +681,7 @@ function ligar() {
     if (av2.startsWith("data-")) { novaData(av2.slice(5)); return; }
     if (av2.startsWith("entrar-")) { e.preventDefault(); entrar(av2.slice(7)); return; } if (ac) { if (ac.dataset.acao === "alargar") { st.quando = "tudo"; st.gratis = false; st.estilo = ""; guardaFiltros(); atualizarTopo(); rota(); } else abrirLocal(); }
   });
-  addEventListener("hashchange", () => { rota(); scrollTo(0, 0); });
+  addEventListener("hashchange", () => { if (location.hash.includes("?")) { lerEndereco(); atualizarTopo(); } rota(); scrollTo(0, 0); });
   ligarLocal();
 }
 
@@ -637,7 +692,7 @@ new ResizeObserver(medir).observe(document.body); addEventListener("hashchange",
 
 /* ---------- arranque ---------- */
 const json = u => fetch(u, {cache: u.endsWith(".php") ? "no-store" : "default"}).then(r => r.ok ? r.json() : null).catch(() => null);
-Promise.all([json("data/concertos.json"), json("data/artistas.json"), json("data/concertos_musicos.json"), json("edicoes.php"), json("data/concertos_fontes.json")]).then(([dc, da, dm, de, df]) => {
+Promise.all([json("data/concelhos.json"), json("data/concertos.json"), json("data/artistas.json"), json("data/concertos_musicos.json"), json("edicoes.php"), json("data/concertos_fontes.json")]).then(([dco, dc, da, dm, de, df]) => {
   if (!dc || !da) throw 0;
   C = dc.concertos; S = dc.salas; A = da.artistas; CATS = dc.cats;
   // agendas das câmaras e outras fontes: só entram os que o Lagenda ainda não tem (mesmo dia e mesmo nome)
@@ -702,8 +757,10 @@ Promise.all([json("data/concertos.json"), json("data/artistas.json"), json("data
     }
   }
   for (const c of C) { (porSala[c.l] ||= []).push(c); c.id = c.pg || (c.l + "-" + hash(c.n + c.d[0]).toString(36)).replace(/[^a-z0-9-]/gi, ""); }
+  concelhos(dco || []);
   const dists = [...new Set(Object.values(S).map(s => s.dist).filter(Boolean))].sort((a, b) => a.localeCompare(b, "pt"));
-  $("dist").insertAdjacentHTML("beforeend", dists.map(d => `<option>${esc(d)}</option>`).join(""));
+  for (const id of ["dist", "fdist"]) $(id).insertAdjacentHTML("beforeend", dists.map(d => `<option>${esc(d)}</option>`).join(""));
+  lerEndereco();
   $("estilo").insertAdjacentHTML("beforeend", Object.entries(CATS).filter(([k]) => k !== "musica").map(([k, n]) => `<option value="${esc(k)}">${esc(n)}</option>`).join(""));
   // índice de pesquisa: músicos, salas e terras
   const nA = k => (porArt[k] || []).length;

@@ -45,6 +45,11 @@ h1,h2,h3{font-family:var(--cond);font-stretch:68%;font-weight:800;letter-spacing
 .chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
 .chips button,.chips select{flex:none;height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--linha);background:var(--papel);cursor:pointer;font-size:15px;font-weight:600;white-space:nowrap}
 .chips button[aria-pressed=true]{background:var(--tinta);border-color:var(--tinta);color:var(--papel)}
+.chips button svg{width:16px;height:16px;vertical-align:-3px;margin-right:2px}
+.chips select[data-on]{background:var(--tinta);border-color:var(--tinta);color:var(--papel)}
+.dia-esc{flex:none;position:relative;display:flex;align-items:center;height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--linha);font-size:15px;font-weight:600;white-space:nowrap;cursor:pointer}
+.dia-esc[data-on]{background:var(--tinta);border-color:var(--tinta);color:var(--papel)}
+.dia-esc input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}
 #bgratis[aria-pressed=true]{background:var(--livre);border-color:var(--livre);color:#fff}
 
 main{max-width:1320px;margin:0 auto;padding:0 max(3vw,14px) 40px}
