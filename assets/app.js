@@ -690,12 +690,38 @@ function sugerir() {
 /* ---------- página inicial: os músicos em círculos, um por género ---------- */
 let GEN = null;
 function generos() {
-  if ($("v-generos").dataset.feito) return;
+  if ($("v-generos").dataset.feito) return agoraConc();
   (GEN ||= fetch("data/generos.json", {cache: "no-cache"}).then(r => r.ok ? r.json() : {}).catch(() => ({}))).then(g => {
     if ($("v-generos").dataset.feito) return;
     $("v-generos").dataset.feito = 1;
-    Indice.desenhar($("v-generos"), A, g, new Set(Object.keys(porArt).filter(k => porArt[k].length)), s => "#a-" + s);
+    $("v-generos").innerHTML = `<div class="ini ini-${INI}"><div id="ini-gen"></div><aside id="ini-conc" aria-label="Próximos concertos"></aside></div>`;
+    Indice.desenhar($("ini-gen"), A, g, new Set(Object.keys(porArt).filter(k => porArt[k].length)), s => "#a-" + s);
+    agoraConc();
   });
+}
+/* ao lado dos géneros: os próximos concertos (hoje, fim de semana, 7 dias), com a zona escolhida */
+const INI = (/[?&]ini=([abc])/.exec(location.search) || [])[1] || "a";
+let quandoIni = "hoje";
+function agoraConc() {
+  const el = $("ini-conc"); if (!el) return;
+  const base = q => filtrar({quando: q, gratis: false, estilo: ""});
+  let r = base(quandoIni);
+  const N = {hoje: "hoje", fds: "este fim de semana", 7: "nos próximos 7 dias"}, max = INI === "b" ? 14 : 10;
+  const dists = [...new Set(Object.values(S).map(s => s.dist).filter(Boolean))].sort((a, b) => a.localeCompare(b, "pt"));
+  const L = st.local, distSel = L && L.lat == null ? L.dist || "" : "";
+  const dia = d => { const x = pd(d); return quandoIni === "hoje" ? "" : `${rotuloDia(d) === "Amanhã" ? "Amanhã" : W[x.getDay()]} ${x.getDate()}`; };
+  const hora = c => ((/^(\d{1,2}h(\d{2})?)/.exec(c.h || "") || [])[1] || "").replace(/h00$/, "h");
+  const linha = ({c, s, d}) => INI === "b"
+    ? `<a class="pc-cart" href="#e-${esc(c.id)}"><span class="pc-d">${quandoIni === "hoje" ? (hora(c) || "Hoje") : dia(d)}</span><b>${esc(c.n)}</b><span>${esc(s.n)}${s.c && s.c !== s.n ? " · " + esc(s.c) : ""}</span></a>`
+    : `<a class="pc-l" href="#e-${esc(c.id)}">${INI === "c" ? `<span class="pc-f">${capaC(c)}</span>` : ""}<span class="pc-h">${quandoIni === "hoje" ? hora(c) || "·" : dia(d)}</span><span class="pc-t"><b>${esc(c.n)}</b><span>${esc(s.n)}${s.c && s.c !== s.n ? " · " + esc(s.c) : ""}</span></span></a>`;
+  const u = unicos(r);
+  el.innerHTML = `<div class="pc"><h2><span>${u.length}</span> ${u.length === 1 ? "concerto" : "concertos"} ${N[quandoIni]}</h2>
+    <div class="pc-f1">${[["hoje", "Hoje"], ["fds", "Fim de semana"], ["7", "7 dias"]].map(([k, t]) => `<button data-iq="${k}" aria-pressed="${k === quandoIni}">${t}</button>`).join("")}
+    <select id="ini-dist" aria-label="Distrito"><option value="">Todo o país</option>${dists.map(d => `<option${d === distSel ? " selected" : ""}>${esc(d)}</option>`).join("")}</select></div>
+    <div class="pc-lista">${u.slice(0, max).map(linha).join("") || `<p class="pc-vazio">Nada marcado${distSel ? " em " + esc(distSel) : ""}. Experimenta outra data ou todo o país.</p>`}</div>
+    ${u.length ? `<a class="pc-todos" href="#agenda" data-q="${quandoIni}">Ver ${u.length > max ? "todos os " + u.length : "na agenda"}<svg><use href="#i-seta"/></svg></a>` : ""}</div>`;
+  el.querySelector(".pc-f1").onclick = e => { const b = e.target.closest("[data-iq]"); if (b) { quandoIni = b.dataset.iq; agoraConc(); } };
+  $("ini-dist").onchange = e => { st.local = e.target.value ? {dist: e.target.value, km: 50} : null; guardaFiltros(); atualizarTopo(); agoraConc(); };
 }
 
 /* ---------- rotas ---------- */
