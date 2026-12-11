@@ -694,26 +694,23 @@ function generos() {
   (GEN ||= fetch("data/generos.json", {cache: "no-cache"}).then(r => r.ok ? r.json() : {}).catch(() => ({}))).then(g => {
     if ($("v-generos").dataset.feito) return;
     $("v-generos").dataset.feito = 1;
-    $("v-generos").innerHTML = `<div class="ini ini-${INI}"><div id="ini-gen"></div><aside id="ini-conc" aria-label="Próximos concertos"></aside></div>`;
+    $("v-generos").innerHTML = `<div class="ini"><div id="ini-gen"></div><aside id="ini-conc" aria-label="Próximos concertos"></aside></div>`;
     Indice.desenhar($("ini-gen"), A, g, new Set(Object.keys(porArt).filter(k => porArt[k].length)), s => "#a-" + s);
     agoraConc();
   });
 }
 /* ao lado dos géneros: os próximos concertos (hoje, fim de semana, 7 dias), com a zona escolhida */
-const INI = (/[?&]ini=([abc])/.exec(location.search) || [])[1] || "a";
 let quandoIni = "hoje";
 function agoraConc() {
   const el = $("ini-conc"); if (!el) return;
   const base = q => filtrar({quando: q, gratis: false, estilo: ""});
   let r = base(quandoIni);
-  const N = {hoje: "hoje", fds: "este fim de semana", 7: "nos próximos 7 dias"}, max = INI === "b" ? 14 : 10;
+  const N = {hoje: "hoje", fds: "este fim de semana", 7: "nos próximos 7 dias"}, max = 14;
   const dists = [...new Set(Object.values(S).map(s => s.dist).filter(Boolean))].sort((a, b) => a.localeCompare(b, "pt"));
   const L = st.local, distSel = L && L.lat == null ? L.dist || "" : "";
-  const dia = d => { const x = pd(d); return quandoIni === "hoje" ? "" : `${rotuloDia(d) === "Amanhã" ? "Amanhã" : W[x.getDay()]} ${x.getDate()}`; };
+  const dia = d => { const x = pd(d); return quandoIni === "hoje" ? "" : `${rotuloDia(d) === "Amanhã" ? "Amanhã" : W[x.getDay()][0].toUpperCase() + W[x.getDay()].slice(1)} ${x.getDate()}`; };
   const hora = c => ((/^(\d{1,2}h(\d{2})?)/.exec(c.h || "") || [])[1] || "").replace(/h00$/, "h");
-  const linha = ({c, s, d}) => INI === "b"
-    ? `<a class="pc-cart" href="#e-${esc(c.id)}"><span class="pc-d">${quandoIni === "hoje" ? (hora(c) || "Hoje") : dia(d)}</span><b>${esc(c.n)}</b><span>${esc(s.n)}${s.c && s.c !== s.n ? " · " + esc(s.c) : ""}</span></a>`
-    : `<a class="pc-l" href="#e-${esc(c.id)}">${INI === "c" ? `<span class="pc-f">${capaC(c)}</span>` : ""}<span class="pc-h">${quandoIni === "hoje" ? hora(c) || "·" : dia(d)}</span><span class="pc-t"><b>${esc(c.n)}</b><span>${esc(s.n)}${s.c && s.c !== s.n ? " · " + esc(s.c) : ""}</span></span></a>`;
+  const linha = ({c, s, d}) => `<a class="pc-cart" href="#e-${esc(c.id)}"><span class="pc-d">${quandoIni === "hoje" ? (hora(c) || "Hoje") : dia(d)}</span><b>${esc(c.n)}</b><span>${esc(s.n)}${s.c && s.c !== s.n ? " · " + esc(s.c) : ""}</span></a>`;
   const u = unicos(r);
   el.innerHTML = `<div class="pc"><h2><span>${u.length}</span> ${u.length === 1 ? "concerto" : "concertos"} ${N[quandoIni]}</h2>
     <div class="pc-f1">${[["hoje", "Hoje"], ["fds", "Fim de semana"], ["7", "7 dias"]].map(([k, t]) => `<button data-iq="${k}" aria-pressed="${k === quandoIni}">${t}</button>`).join("")}

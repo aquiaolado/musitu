@@ -16,43 +16,23 @@
 .ind-mais{margin-top:18px;border:0;background:none;padding:0;cursor:pointer;font-weight:600;color:var(--palco);font-size:16px}
 .ind-pe{color:var(--suave);font-size:13px;margin:32px 0 0}
 
-/* página inicial: géneros e, ao lado, os próximos concertos */
+/* página inicial: os próximos concertos numa faixa por cima dos géneros */
+.ini{display:flex;flex-direction:column-reverse}
 .ini .ind{max-width:none;margin:0}
+#ini-conc{padding:clamp(4px,1.5vw,16px) 0 28px;border-bottom:1px solid var(--linha);margin-bottom:24px}
+.pc{position:relative}
 .pc h2{font-size:clamp(24px,2.6vw,30px);margin:0;line-height:1}
 .pc h2 span{color:var(--palco)}
 .pc-f1{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 6px}
 .pc-f1 button,.pc-f1 select{border:1px solid var(--linha);background:none;border-radius:999px;padding:5px 12px;font-size:14px;cursor:pointer}
 .pc-f1 button[aria-pressed=true]{background:var(--tinta);color:var(--papel);border-color:var(--tinta)}
-.pc-l{display:flex;gap:14px;align-items:baseline;padding:11px 0;border-bottom:1px solid var(--linha);text-decoration:none}
-.pc-l:hover b{color:var(--palco)}
-.pc-h{flex:none;width:58px;font-weight:700;font-size:14px;color:var(--palco);white-space:nowrap}
-.pc-t{display:flex;flex-direction:column;line-height:1.3}
-.pc-t b{font-weight:600}
-.pc-t span{color:var(--suave);font-size:14px}
+.pc-lista{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:8px 0 4px;scrollbar-width:thin}
+.pc-cart{flex:0 0 210px;scroll-snap-align:start;display:flex;flex-direction:column;gap:3px;padding:14px 16px;border:1px solid var(--linha);border-radius:12px;text-decoration:none;line-height:1.3}
+.pc-cart:hover{border-color:var(--tinta)}
+.pc-d{color:var(--palco);font-weight:700;font-size:14px}
+.pc-cart b{font-weight:600;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.pc-cart span:last-child{color:var(--suave);font-size:14px}
 .pc-vazio{color:var(--suave);font-size:15px}
 .pc-todos{display:inline-flex;align-items:center;gap:6px;margin-top:16px;font-weight:600;color:var(--palco);text-decoration:none}
 .pc-todos svg{width:16px;height:16px}
-/* A: lado a lado, lista de texto */
-.ini-a #ini-conc,.ini-c #ini-conc{margin-top:48px;padding-top:28px;border-top:1px solid var(--linha)}
-@media(min-width:1000px){
-  .ini-a,.ini-c{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:56px;align-items:start}
-  .ini-a #ini-conc,.ini-c #ini-conc{margin:0;padding:clamp(4px,1.5vw,16px) 0 0 40px;border:0;border-left:1px solid var(--linha);position:sticky;top:96px}
-}
-/* B: concertos numa faixa por cima dos géneros */
-.ini-b{display:flex;flex-direction:column-reverse}
-.ini-b #ini-conc{padding:clamp(4px,1.5vw,16px) 0 28px;border-bottom:1px solid var(--linha);margin-bottom:24px}
-.ini-b .pc{position:relative}
-.ini-b .pc-lista{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:8px 0 4px;scrollbar-width:thin}
-.pc-cart{flex:0 0 210px;scroll-snap-align:start;display:flex;flex-direction:column;gap:3px;padding:14px 16px;border:1px solid var(--linha);border-radius:12px;text-decoration:none;line-height:1.3}
-.pc-cart:hover{border-color:var(--tinta)}
-.pc-cart .pc-d{color:var(--palco);font-weight:700;font-size:14px}
-.pc-cart b{font-weight:600;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.pc-cart span:last-child{color:var(--suave);font-size:14px}
-@media(min-width:700px){.ini-b .pc-todos{position:absolute;right:0;top:0;margin:0}}
-/* C: lado a lado, com imagens; no telemóvel os concertos vêm primeiro */
-.ini-c .pc-l{align-items:center}
-.pc-f{flex:none;width:52px;height:52px;border-radius:8px;overflow:hidden;position:relative}
-.pc-f img,.pc-f .sem{width:100%;height:100%;object-fit:cover;display:block}
-.ini-c .pc-h{width:auto;order:3;margin-left:auto;font-size:13px}
-@media(max-width:999px){.ini-c{display:flex;flex-direction:column-reverse}.ini-c #ini-conc{margin:0 0 28px;padding:clamp(4px,1.5vw,16px) 0 24px;border-top:0;border-bottom:1px solid var(--linha)}}
-.pc-t b,.pc-cart b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+@media(min-width:700px){.pc-todos{position:absolute;right:0;top:0;margin:0}}
