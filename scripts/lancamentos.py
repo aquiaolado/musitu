@@ -39,7 +39,7 @@ def grava(n, x):
     os.replace(tmp, os.path.join(DADOS, n))
 
 
-def obter(url, cab=None, timeout=60, tentativas=3):
+def obter(url, cab=None, timeout=60, tentativas=4):
     for i in range(tentativas):
         try:
             req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "application/json", **(cab or {})})
@@ -47,7 +47,7 @@ def obter(url, cab=None, timeout=60, tentativas=3):
                 return json.loads(r.read().decode("utf-8"))
         except urllib.error.HTTPError as e:
             if e.code in (429, 503) and i < tentativas - 1:
-                time.sleep(5 * (i + 1)); continue
+                time.sleep(8 * (i + 1)); continue
             raise
         except Exception:
             if i < tentativas - 1:
@@ -78,15 +78,23 @@ def musicbrainz(art, cache, ini, fim):
     ids = sorted(por_mb)
     diz(f"MusicBrainz: {len(ids)} músicos, de {ini} a {fim}…")
     out, falhas = {}, 0
-    for i in range(0, len(ids), 40):
-        lote = ids[i:i + 40]
+    lotes = [ids[i:i + 40] for i in range(0, len(ids), 40)]
+    tentou = {}
+    while lotes:
+        lote = lotes.pop(0)
         q = f"arid:({' OR '.join(lote)}) AND firstreleasedate:[{ini} TO {fim}]"
         off = 0
         while True:
             try:
                 d = obter("https://musicbrainz.org/ws/2/release-group?fmt=json&limit=100&offset=%d&query=%s" % (off, urllib.parse.quote(q)))
             except Exception as e:
-                falhas += 1; diz(f"  falhou um lote ({e})"); time.sleep(3); break
+                # a MusicBrainz responde 503 quando está ocupada: o lote volta para o fim da fila (até 3 vezes)
+                tentou[lote[0]] = tentou.get(lote[0], 0) + 1
+                if tentou[lote[0]] <= 3 and off == 0:
+                    lotes.append(lote)
+                else:
+                    falhas += 1; diz(f"  falhou um lote ({e})")
+                time.sleep(10); break
             time.sleep(1.1)
             for g in d.get("release-groups", []):
                 dt = g.get("first-release-date", "")
@@ -181,7 +189,8 @@ def main():
     antes = ler("lancamentos.json", {}).get("l", [])
     hoje = date.today()
     # a primeira vez lê um ano para trás; depois só os últimos 60 dias (a MusicBrainz vai recebendo datas atrasadas)
-    atras = DIAS_ATRAS if not antes else int(os.environ.get("LANC_DIAS_DEPOIS", "60"))
+    # aos domingos volta a ler o ano todo (apanha datas acrescentadas tarde e lotes que falharam)
+    atras = DIAS_ATRAS if not antes or hoje.weekday() == 6 else int(os.environ.get("LANC_DIAS_DEPOIS", "60"))
     ini, fim = (hoje - timedelta(days=atras)).isoformat(), (hoje + timedelta(days=DIAS_DEPOIS)).isoformat()
     novos = musicbrainz(art, cache, ini, fim)
     novos.update(discogs(art, cache, ini, fim))
