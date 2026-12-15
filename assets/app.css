@@ -308,3 +308,27 @@ dialog.cal .btn.txt{border:0;width:100%;color:#6e6e76;font-weight:600}
 .galeria figcaption a{display:inline;aspect-ratio:auto;background:none;border-radius:0;color:inherit}
 .galeria figcaption span{display:block;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 @media print{.historia .txt.fechado{max-height:none;-webkit-mask-image:none;mask-image:none}.historia .ler-mais{display:none}.fila.galeria{display:flex;flex-wrap:wrap;overflow:visible}.galeria figure{width:30%}}
+/* lançamentos novos e alinhamentos */
+.lanc h1{font-size:clamp(40px,7vw,72px);margin:12px 0 10px}
+.lanc .sem-res{font-size:19px;margin:0 0 16px}
+.lanc .sem-dia{margin:44px 0 14px;padding-bottom:8px;border-bottom:1px solid var(--linha);font-size:28px}
+.lanc .sem-dia small{font-family:"Outfit",system-ui,sans-serif;font-weight:400;font-size:16px;color:var(--suave);margin-left:6px}
+.discos{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:32px 24px;margin-top:10px}
+.disco{min-width:0;font-size:14px;line-height:1.35}
+.disco .capa-d{position:relative;display:flex;align-items:flex-end;aspect-ratio:1;border-radius:var(--r);overflow:hidden;background:var(--fundo);margin-bottom:10px;text-decoration:none;color:var(--suave);padding:14px;font-family:var(--cond);font-weight:800;font-size:18px;line-height:1.1}
+.disco .capa-d img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.disco .capa-d span{overflow:hidden;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical}
+.disco b{display:block;font-weight:700}
+.disco b a,.disco .quem a{color:inherit;text-decoration:none}
+.disco b a:hover,.disco .quem a:hover{text-decoration:underline}
+.disco .quem{display:block}
+.disco small{display:block;color:var(--suave);margin-top:2px}
+#lanc .discos{grid-template-columns:repeat(auto-fill,minmax(140px,180px))}
+.alin{margin:6px 0 14px;font-size:15px}
+.alin ol,ol.top-mus{margin:6px 0 0;padding-left:28px;columns:2 240px;column-gap:44px}
+.alin ol li,ol.top-mus li{padding:3px 0;break-inside:avoid}
+.alin small,ol.top-mus small{color:var(--suave)}
+.alin .encore{margin:12px 0 0;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--suave)}
+ul.arq li .alin{column-span:all}
+.lk{background:none;border:0;padding:0;margin-left:6px;color:var(--palco2);font:inherit;font-size:14px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+#lanc{margin-bottom:28px}

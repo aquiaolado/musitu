@@ -7,7 +7,7 @@ Ordem: músicos nunca lidos com mais notoriedade primeiro; quem tem alinhamentos
 (7 se tem concertos marcados), quem não tem nada volta ao fim de 120 dias.
 
 Grava data/alinhamentos/NN.json (NN = soma dos códigos das letras do slug % 32, como data/historia)
-  {slug: {n: total no setlist.fm, l: [[data, sala, terra, país, digressão, id, [[encore, [música | [música, original de]]], …]], …]}}
+  {slug: {n: total no setlist.fm, l: [[data, sala, terra, país, digressão, endereço (sem https://www.setlist.fm/setlist/), [[encore, [música | [música, original de]]], …]], …]}}
 e a memória em data/_cache_alinhamentos.json.
 """
 import json, os, time, urllib.error, urllib.request
@@ -73,7 +73,7 @@ def resumo(s):
         if mus:
             sets.append([int(st.get("encore") or 0), mus])
     return [iso, (v.get("name") or "")[:100], (c.get("name") or "")[:60], ((c.get("country") or {}).get("code") or ""),
-            ((s.get("tour") or {}).get("name") or "")[:80], s.get("id", ""), sets]
+            ((s.get("tour") or {}).get("name") or "")[:80], (s.get("url") or "").replace("https://www.setlist.fm/setlist/", ""), sets]
 
 
 def main():

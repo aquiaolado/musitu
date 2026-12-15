@@ -309,7 +309,7 @@ function ficha(a) {
   <p class="meta" id="segs"></p>
   ${contratoHTML(a)}
   ${links ? `<div class="links">${links}</div>` : ""}
-  <section id="ouvir"></section>
+  <section id="ouvir"></section><section id="lanc"></section>
   ${prox ? `<a class="prox" href="#e-${esc(prox.c.id)}"><div class="d"><b>${pd(prox.d).getDate()}</b><span>${M[pd(prox.d).getMonth()]}</span></div><div><small>Próximo concerto · ${rotuloDia(prox.d)}</small><strong>${esc(prox.c.n)}</strong>${esc(prox.s.n)}${prox.s.c ? ", " + esc(prox.s.c) : ""}</div></a>` : ""}
   ${v.fim ? "" : `<h2>${p.length ? `Todos os concertos (${p.length})` : "Sem concertos marcados"}</h2>
   ${p.map(x => bilhete(x, true)).join("") || `<div class="vazio">Quando houver datas novas aparecem aqui.${on ? "" : " Segue para as veres primeiro na tua agenda."}</div>`}`}
@@ -329,7 +329,7 @@ function ficha(a) {
   if (!v.bio && v.wp) fetch("https://pt.wikipedia.org/api/rest_v1/page/summary/" + encodeURIComponent(v.wp.replace(/ /g, "_"))).then(r => r.ok ? r.json() : null).then(w => {
     if (!w?.extract || !$("wbio") || $("wbio").childElementCount || location.hash !== "#a-" + a) return;
     $("wbio").innerHTML = `<p class="bio">${esc(w.extract.length > 700 ? w.extract.slice(0, 680).replace(/\s\S*$/, "") + "…" : w.extract)}</p><p class="credito">Texto da <a href="${esc(w.content_urls?.desktop?.page || "https://pt.wikipedia.org/wiki/" + encodeURIComponent(v.wp))}" target="_blank" rel="noopener">Wikipédia</a> (CC BY-SA). O próprio projeto pode substituí-lo na página.</p>`; }).catch(() => {});
-  ouvir(a); arquivo(a); discos(a); parecidos(a);
+  ouvir(a); lancMusico(a); arquivo(a); discos(a); parecidos(a);
   if ($("bedit")) $("bedit").onclick = ev => { ev.preventDefault(); editar(a); };
   if ($("bminha")) $("bminha").onclick = ev => { ev.preventDefault(); reivindicar(a); };
 }
@@ -533,18 +533,79 @@ function contratar() {
 
 /* ---------- memória: concertos passados, discos e membros ---------- */
 function carregaArq() { return ARQ ? Promise.resolve(ARQ) : fetch("data/arquivo.json", {cache: "no-cache"}).then(r => r.ok ? r.json() : {}).catch(() => ({})).then(x => (ARQ = x)); }
+// concertos passados e alinhamentos do setlist.fm: data/alinhamentos/NN.json (scripts/alinhamentos.py), NN como em data/historia
+const ALP = {};
+function alin(a) { const n = parteH(a); return (ALP[n] ||= fetch(`data/alinhamentos/${n}.json`, {cache: "no-cache"}).then(r => r.ok ? r.json() : {}).catch(() => ({}))).then(x => x[a] || null); }
+let PAIS = null; const pais = c => { try { return (PAIS ||= new Intl.DisplayNames(["pt-PT"], {type: "region"})).of(c); } catch (e) { return c; } };
+const musica = m => Array.isArray(m) ? `${esc(m[0])} <small>(de ${esc(m[1])})</small>` : esc(m);
 function arquivo(a) {
-  carregaArq().then(x => {
+  Promise.all([carregaArq(), alin(a)]).then(([x, sf]) => {
     const h = somar(0), vistos = new Set(), l = [];
     // o arquivo e também os dias que já passaram dos concertos carregados (festivais de vários dias, por exemplo)
     const extra = (porArt[a] || []).flatMap(c => c.d.filter(d => d < h).map(d => [d, S[c.l]?.n || "", S[c.l]?.c || ""]));
-    for (const e of [...(x[a] || []), ...extra]) { const k = e[0] + "|" + norm(e[2] || e[1]); if (e[0] < h && !vistos.has(k)) { vistos.add(k); l.push(e); } }
+    // setlist.fm: [data, sala, terra, país, digressão, id, sets]; o mesmo dia já guardado fica com o alinhamento do setlist.fm
+    const sfl = (sf?.l || []).map(([d, s, t, cc, tour, id, sets]) => [d, s, t + (cc && cc !== "PT" ? ", " + pais(cc) : ""), {tour, id, sets}]);
+    for (const e of sfl) vistos.add(e[0]);
+    for (const e of [...sfl, ...(x[a] || []).filter(e => !vistos.has(e[0])), ...extra.filter(e => !vistos.has(e[0]))]) { const k = e[0] + "|" + norm(e[2] || e[1]); if (e[0] < h && !vistos.has(k)) { vistos.add(k); l.push(e); } }
     l.sort((p, q) => q[0].localeCompare(p[0]));
     if (!l.length || !$("arq") || location.hash !== "#a-" + a) return;
-    const salas = new Set(l.map(e => e[1])).size, li = ([d, s, t]) => `<li><span>${pd(d).getDate()} ${M[pd(d).getMonth()]} ${pd(d).getFullYear()}</span>${esc(s)}${t && t !== s ? `, ${esc(t)}` : ""}</li>`;
-    $("arq").innerHTML = `<h2>Já tocou em</h2><p class="meta">${l.length} ${l.length === 1 ? "concerto" : "concertos"} em ${salas} ${salas === 1 ? "sala" : "salas"} desde que o Musitu começou a guardar.</p>
-    <ul class="arq">${l.slice(0, 12).map(li).join("")}</ul>${l.length > 12 ? `<button class="btn mais-arq" type="button">Ver todos (${l.length})</button>` : ""}`;
-    const b = $("arq").querySelector(".mais-arq"); if (b) b.onclick = () => { $("arq").querySelector("ul").innerHTML = l.map(li).join(""); b.remove(); };
+    const salas = new Set(l.map(e => e[1])).size, li = ([d, s, t, m], i) => `<li><span>${pd(d).getDate()} ${M[pd(d).getMonth()]} ${pd(d).getFullYear()}</span>${esc(s)}${t && t !== s ? `, ${esc(t)}` : ""}${m?.sets?.length ? ` <button class="lk ver-alin" type="button" data-i="${i}">Alinhamento</button>` : ""}</li>`;
+    const comSets = l.filter(e => e[3]?.sets?.length), n = Math.max(sf?.n || 0, l.length);
+    // as músicas mais tocadas nos últimos concertos com alinhamento
+    const conta = {}; for (const e of comSets) for (const m of new Set(e[3].sets.flatMap(([, ms]) => ms.map(x => Array.isArray(x) ? x[0] : x)))) conta[m] = (conta[m] || 0) + 1;
+    const top = Object.entries(conta).filter(([, c]) => c > 1).sort((p, q) => q[1] - p[1]).slice(0, 10);
+    const alinH = e => `<div class="alin"><p class="meta">${pd(e[0]).getDate()} de ${MM[pd(e[0]).getMonth()]} de ${pd(e[0]).getFullYear()} · ${esc(e[1])}${e[2] ? ", " + esc(e[2]) : ""}${e[3].tour ? ` · ${esc(e[3].tour)}` : ""}</p>
+      ${e[3].sets.map(([enc, ms]) => `${enc ? `<p class="encore">Encore</p>` : ""}<ol>${ms.map(m => `<li>${musica(m)}</li>`).join("")}</ol>`).join("")}
+      <p class="credito"><a href="${esc(e[3].id ? "https://www.setlist.fm/setlist/" + e[3].id : "https://www.setlist.fm/")}" target="_blank" rel="noopener">Ver no setlist.fm</a></p></div>`;
+    const ult = comSets[0];
+    $("arq").innerHTML = `${ult ? `<h2>Último alinhamento</h2>${alinH(ult)}` : ""}
+    ${top.length >= 3 ? `<h2>As mais tocadas</h2><p class="meta">Nos últimos ${comSets.length} concertos com alinhamento.</p><ol class="top-mus">${top.map(([m, c]) => `<li>${esc(m)} <small>${c}×</small></li>`).join("")}</ol>` : ""}
+    <h2>Já tocou em</h2><p class="meta">${n} ${n === 1 ? "concerto" : "concertos"}${sf ? (n > l.length ? " registados; aqui os mais recentes" : "") : ` em ${salas} ${salas === 1 ? "sala" : "salas"} desde que o Musitu começou a guardar`}.</p>
+    <ul class="arq">${l.slice(0, 12).map(li).join("")}</ul>${l.length > 12 ? `<button class="btn mais-arq" type="button">Ver todos (${l.length})</button>` : ""}
+    ${sf ? `<p class="credito">Concertos passados e alinhamentos: <a href="https://www.setlist.fm/" target="_blank" rel="noopener">setlist.fm</a>. Falta algum? Qualquer pessoa pode acrescentar lá.</p>` : ""}`;
+    const ul = $("arq").querySelector("ul.arq"), b = $("arq").querySelector(".mais-arq");
+    if (b) b.onclick = () => { ul.innerHTML = l.map(li).join(""); b.remove(); };
+    ul.onclick = e => { const t = e.target.closest(".ver-alin"); if (!t) return; const li = t.closest("li"), ab = li.querySelector(".alin");
+      if (ab) { ab.remove(); return; } li.insertAdjacentHTML("beforeend", alinH(l[+t.dataset.i])); };
+  });
+}
+
+/* ---------- lançamentos novos: data/lancamentos.json (scripts/lancamentos.py; MusicBrainz e Discogs, capas da Cover Art Archive) ---------- */
+let LAN = null, filtroL = "";
+const carregaLan = () => LAN ||= fetch("data/lancamentos.json", {cache: "no-cache"}).then(r => r.ok ? r.json() : {}).catch(() => ({})).then(x => (x.l || []).filter(y => y.a.some(s => A[s])));
+const TIPO_L = {a: "Álbum", e: "EP", s: "Single", o: "Disco"};
+const dataL = d => { const x = pd(d); return `${x.getDate()} ${M[x.getMonth()]}${x.getFullYear() !== new Date().getFullYear() ? " " + x.getFullYear() : ""}`; };
+function discoL(x, semNome) {
+  const meus = x.a.filter(s => A[s]), fonte = x.mb ? `https://musicbrainz.org/release-group/${x.mb}` : `https://www.discogs.com/release/${String(x.dg).slice(1)}`;
+  return `<div class="disco"><a class="capa-d" href="#a-${esc(meus[0])}">${x.c ? `<img src="https://coverartarchive.org/release-group/${esc(x.mb)}/front-250" alt="" loading="lazy" onerror="this.remove()">` : ""}<span>${esc(x.t)}</span></a>
+    <b><a href="${esc(fonte)}" target="_blank" rel="noopener">${esc(x.t)}</a></b>${semNome ? "" : `<span class="quem">${meus.map(s => `<a href="#a-${esc(s)}">${esc(A[s].n)}</a>`).join(", ")}</span>`}
+    <small>${TIPO_L[x.ty] || "Disco"}${x.v ? " ao vivo" : ""} · ${x.d > somar(0) ? "sai a " : ""}${dataL(x.d)}</small></div>`;
+}
+function lancamentos() {
+  carregaLan().then(l => {
+    if (location.hash.slice(1).split("?")[0] !== "lancamentos") return;
+    const h = somar(0), h7 = somar(-7), h30 = somar(-30), meus = new Set(seg);
+    const f = l.filter(x => (!filtroL || (filtroL === "s" ? x.ty === "s" : filtroL === "meus" ? x.a.some(s => meus.has(s)) : x.ty !== "s")));
+    const grupos = [["Para breve", f.filter(x => x.d > h).reverse()], ["Saiu esta semana", f.filter(x => x.d <= h && x.d > h7)], ["Este mês", f.filter(x => x.d <= h7 && x.d > h30)]];
+    const meses = {}; for (const x of f.filter(x => x.d <= h30)) (meses[x.d.slice(0, 7)] ||= []).push(x);
+    for (const m of Object.keys(meses).sort().reverse()) { const [y, mm] = m.split("-"); grupos.push([MM[+mm - 1][0].toUpperCase() + MM[+mm - 1].slice(1) + (+y !== new Date().getFullYear() ? " de " + y : ""), meses[m]]); }
+    const semana = l.filter(x => x.d <= h && x.d > h7).length;
+    $("v-lancamentos").innerHTML = `<div class="ficha lanc"><h1>Lançamentos</h1>
+    <p class="sem-res">${semana ? `<b>${semana}</b> ${semana === 1 ? "disco ou single novo" : "discos e singles novos"} de músicos portugueses esta semana.` : "Os discos e singles novos dos músicos portugueses."}</p>
+    <div class="chips" id="lanc-f">${[["", "Tudo"], ["d", "Álbuns e EPs"], ["s", "Singles"], ["meus", "Os que sigo"]].map(([k, t]) => `<button data-fl="${k}" aria-pressed="${k === filtroL}">${t}</button>`).join("")}</div>
+    ${grupos.filter(g => g[1].length).map(([t, xs]) => `<h2 class="sem-dia">${t} <small>${xs.length}</small></h2><div class="discos">${xs.slice(0, 60).map(x => discoL(x)).join("")}</div>`).join("")
+      || `<div class="vazio">${filtroL === "meus" ? "Nenhum dos músicos que segues lançou nada nestes meses." : "Ainda não há lançamentos nesta lista."}</div>`}
+    <p class="credito" style="margin-top:40px">Datas e títulos da <a href="https://musicbrainz.org/" target="_blank" rel="noopener">MusicBrainz</a> e do Discogs (data provided by Discogs); capas da <a href="https://coverartarchive.org/" target="_blank" rel="noopener">Cover Art Archive</a>. Falta algum disco? Acrescenta-o na MusicBrainz e aparece aqui no dia seguinte.</p></div>`;
+    $("lanc-f").onclick = e => { const b = e.target.closest("[data-fl]"); if (b) { filtroL = b.dataset.fl; lancamentos(); } };
+  });
+}
+// na página do músico: o que saiu nos últimos 120 dias e o que está anunciado
+function lancMusico(a) {
+  carregaLan().then(l => {
+    const el = $("lanc"); if (!el || location.hash !== "#a-" + a) return;
+    const xs = l.filter(x => x.a.includes(a) && x.d > somar(-120)); if (!xs.length) return;
+    el.innerHTML = `<h2>${xs.some(x => x.d <= somar(0)) ? "Lançamento recente" + (xs.length > 1 ? "s" : "") : "Vem aí"}</h2><div class="discos">${xs.map(x => discoL(x, true)).join("")}</div>
+      <p class="meta"><a href="#lancamentos">Todos os lançamentos novos</a></p>`;
   });
 }
 
@@ -908,7 +969,7 @@ function agoraConc() {
     <div class="pc-f1">${[["hoje", "Hoje"], ["fds", "Fim de semana"], ["7", "7 dias"]].map(([k, t]) => `<button data-iq="${k}" aria-pressed="${k === quandoIni}">${t}</button>`).join("")}
     <select id="ini-dist" aria-label="Distrito"><option value="">Todo o país</option>${dists.map(d => `<option${d === distSel ? " selected" : ""}>${esc(d)}</option>`).join("")}</select></div>
     <div class="pc-lista">${u.slice(0, max).map(linha).join("") || `<p class="pc-vazio">Nada marcado${distSel ? " em " + esc(distSel) : ""}. Experimenta outra data ou todo o país.</p>`}</div>
-    <div class="pc-pe">${u.length ? `<a class="pc-todos" href="#agenda" data-q="${quandoIni}">Ver ${u.length > max ? "todos os " + u.length : "na agenda"}<svg><use href="#i-seta"/></svg></a>` : ""}<a class="pc-todos" href="#semana">Esta semana em Portugal<svg><use href="#i-seta"/></svg></a></div></div>`;
+    <div class="pc-pe">${u.length ? `<a class="pc-todos" href="#agenda" data-q="${quandoIni}">Ver ${u.length > max ? "todos os " + u.length : "na agenda"}<svg><use href="#i-seta"/></svg></a>` : ""}<a class="pc-todos" href="#semana">Esta semana em Portugal<svg><use href="#i-seta"/></svg></a><a class="pc-todos" href="#lancamentos">Lançamentos novos<svg><use href="#i-seta"/></svg></a></div></div>`;
   el.querySelector(".pc-f1").onclick = e => { const b = e.target.closest("[data-iq]"); if (b) { quandoIni = b.dataset.iq; agoraConc(); } };
   $("ini-dist").onchange = e => { st.local = e.target.value ? {dist: e.target.value, km: 50} : null; guardaFiltros(); atualizarTopo(); agoraConc(); };
 }
@@ -916,12 +977,12 @@ function agoraConc() {
 /* ---------- rotas ---------- */
 function rota() {
   const h = location.hash.slice(1).split("?")[0] || "inicio";
-  const v = h === "top" || h.startsWith("top-") ? "top" : h.startsWith("a-") ? "artista" : h.startsWith("s-") ? "sala" : h.startsWith("e-") ? "evento" : h.startsWith("t-") || h === "terras" ? "terra" : h === "concertos" ? "inicio" : (["agenda", "mapa", "artistas", "seguidos", "contratar", "semana"].includes(h) ? h : "generos");
+  const v = h === "top" || h.startsWith("top-") ? "top" : h.startsWith("a-") ? "artista" : h.startsWith("s-") ? "sala" : h.startsWith("e-") ? "evento" : h.startsWith("t-") || h === "terras" ? "terra" : h === "concertos" ? "inicio" : (["agenda", "mapa", "artistas", "seguidos", "contratar", "semana", "lancamentos"].includes(h) ? h : "generos");
   if (v === "artista" && !A[h.slice(2)] && AL[h.slice(2)]) return location.replace("#a-" + AL[h.slice(2)]);  // página junta a outra
   for (const s of document.querySelectorAll(".vista")) s.hidden = s.id !== "v-" + v;
-  for (const a of $("nav").children) a.classList.toggle("on", a.getAttribute("href") === "#" + (v === "artista" || v === "contratar" || v === "terra" || v === "top" ? "artistas" : ["sala", "evento", "agenda", "inicio", "semana"].includes(v) ? "concertos" : v === "generos" ? "inicio" : v));
+  for (const a of $("nav").children) a.classList.toggle("on", a.getAttribute("href") === "#" + (v === "artista" || v === "contratar" || v === "terra" || v === "top" || v === "lancamentos" ? "artistas" : ["sala", "evento", "agenda", "inicio", "semana"].includes(v) ? "concertos" : v === "generos" ? "inicio" : v));
   $("filtros").hidden = !["agenda", "mapa"].includes(v); escreverEndereco();
-  if (v === "generos") generos(); else if (v === "inicio") inicio(); else if (v === "evento") evento(h.slice(2)); else if (v === "agenda") agenda(); else if (v === "mapa") vistaMapa(); else if (v === "artistas") artistas(); else if (v === "seguidos") seguidos(); else if (v === "contratar") contratar(); else if (v === "semana") semana(); else if (v === "terra") terra(h === "terras" ? "" : h.slice(2)); else if (v === "artista") ficha(h.slice(2)); else if (v === "top") rankings(h); else sala(h.slice(2));
+  if (v === "generos") generos(); else if (v === "inicio") inicio(); else if (v === "evento") evento(h.slice(2)); else if (v === "agenda") agenda(); else if (v === "mapa") vistaMapa(); else if (v === "artistas") artistas(); else if (v === "seguidos") seguidos(); else if (v === "contratar") contratar(); else if (v === "semana") semana(); else if (v === "lancamentos") lancamentos(); else if (v === "terra") terra(h === "terras" ? "" : h.slice(2)); else if (v === "artista") ficha(h.slice(2)); else if (v === "top") rankings(h); else sala(h.slice(2));
 }
 function ligar() {
   $("fdia").min = somar(0);
@@ -1040,7 +1101,7 @@ Promise.all([json("data/concelhos.json"), json("data/concertos.json"), json("dat
   for (const c of C) { (porSala[c.l] ||= []).push(c); c.id = c.pg || (c.l + "-" + hash(c.n + c.d[0]).toString(36)).replace(/[^a-z0-9-]/gi, ""); }
   concelhos(dco || []);
   const curto = location.pathname.replace(/^\/+|\/+$/g, ""), terra = /^terra\/([a-z0-9-]+)(?:\/\d{4}-\d{2})?$/.exec(curto), conc = /^concerto\/([a-zA-Z0-9-]+)$/.exec(curto), salaU = /^sala\/([a-z0-9-]+)$/.exec(curto), gen = /^genero\/[a-z0-9-]+$/.test(curto);
-  if (curto && !location.hash) history.replaceState(null, "", "/" + (curto === "semana" ? "#semana" : salaU ? (SALAS[salaU[1]] ? "#s-" + salaU[1] : "") : terra ? "#t-" + terra[1] : conc ? (C.some(c => c.id === conc[1]) ? "#e-" + conc[1] : "") : A[curto] ? "#a-" + curto : A[AL[curto]] ? "#a-" + AL[curto] : ""));
+  if (curto && !location.hash) history.replaceState(null, "", "/" + (curto === "semana" ? "#semana" : curto === "lancamentos" ? "#lancamentos" : salaU ? (SALAS[salaU[1]] ? "#s-" + salaU[1] : "") : terra ? "#t-" + terra[1] : conc ? (C.some(c => c.id === conc[1]) ? "#e-" + conc[1] : "") : A[curto] ? "#a-" + curto : A[AL[curto]] ? "#a-" + AL[curto] : ""));
   // página de género: fica a lista escrita no servidor por cima da rede, até se mudar de página
   if (gen && !location.hash && $("pre")) addEventListener("hashchange", () => $("pre")?.remove(), {once: true}); else $("pre")?.remove();
   const dists = [...new Set(Object.values(S).map(s => s.dist).filter(Boolean))].sort((a, b) => a.localeCompare(b, "pt"));

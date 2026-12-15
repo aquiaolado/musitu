@@ -498,3 +498,29 @@ function seo_inicio() {
     ['@type' => 'Organization', '@id' => "$base/#org", 'name' => 'Musitu', 'url' => "$base/", 'logo' => "$base/icone-512.png", 'slogan' => 'tu e os teus músicos']]];
   return [$c, $ld];
 }
+
+// Lançamentos novos (/lancamentos): discos e singles dos músicos portugueses, data/lancamentos.json (scripts/lancamentos.py)
+function pagina_lancamentos() {
+  $A = ler_json(__DIR__ . '/data/artistas.json', ['artistas' => []])['artistas'] ?? [];
+  $l = array_values(array_filter(ler_json(__DIR__ . '/data/lancamentos.json', [])['l'] ?? [], fn($x) => array_filter($x['a'], fn($s) => isset($A[$s]))));
+  $T = ['a' => 'Álbum', 'e' => 'EP', 's' => 'Single', 'o' => 'Disco'];
+  $hoje = date('Y-m-d'); $sem = date('Y-m-d', strtotime('-7 days'));
+  $quem = fn($x) => implode(', ', array_map(fn($s) => '<a href="/' . seo_h($s) . '">' . seo_h($A[$s]['n']) . '</a>', array_filter($x['a'], fn($s) => isset($A[$s]))));
+  $linha = fn($x) => '<li>' . seo_data($x['d']) . ' · ' . $quem($x) . ': ' . seo_h($x['t']) . ' (' . ($T[$x['ty']] ?? 'Disco') . (!empty($x['v']) ? ' ao vivo' : '') . ')</li>';
+  $breve = array_reverse(array_filter($l, fn($x) => $x['d'] > $hoje));
+  $esta = array_filter($l, fn($x) => $x['d'] <= $hoje && $x['d'] > $sem);
+  $antes = array_slice(array_filter($l, fn($x) => $x['d'] <= $sem), 0, 150);
+  $c = '<h1>Lançamentos novos de músicos portugueses</h1><p>' . count($esta) . ' discos e singles saíram esta semana. Datas da MusicBrainz e do Discogs.</p>';
+  if ($breve) $c .= '<h2>Para breve</h2><ul>' . implode('', array_map($linha, $breve)) . '</ul>';
+  if ($esta) $c .= '<h2>Saiu esta semana</h2><ul>' . implode('', array_map($linha, $esta)) . '</ul>';
+  if ($antes) $c .= '<h2>Antes</h2><ul>' . implode('', array_map($linha, $antes)) . '</ul>';
+  $ex = []; foreach (array_merge($esta, $antes) as $x) { $s = $x['a'][0]; if (isset($A[$s]) && count($ex) < 4) $ex[$s] = $A[$s]['n']; }
+  $base = site_base(); $itens = [];
+  foreach (array_slice(array_merge($esta, $antes), 0, 60) as $i => $x) {
+    $s = array_values(array_filter($x['a'], fn($s) => isset($A[$s])))[0];
+    $itens[] = ['@type' => 'ListItem', 'position' => $i + 1, 'item' => ['@type' => 'MusicAlbum', 'name' => $x['t'], 'datePublished' => $x['d'],
+      'byArtist' => ['@type' => 'MusicGroup', 'name' => $A[$s]['n'], 'url' => "$base/$s"]] + (!empty($x['c']) ? ['image' => "https://coverartarchive.org/release-group/{$x['mb']}/front-250"] : [])];
+  }
+  $ld = ['@context' => 'https://schema.org', '@type' => 'ItemList', 'name' => 'Lançamentos novos de músicos portugueses', 'itemListElement' => $itens];
+  casca('Lançamentos novos: discos e singles portugueses desta semana · Musitu', 'Os discos e singles novos dos músicos portugueses' . ($ex ? ', com ' . implode(', ', $ex) . ' e mais' : '') . '. Atualizado todos os dias no Musitu.', '/lancamentos', $c, $ld);
+}

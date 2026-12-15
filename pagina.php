@@ -16,6 +16,7 @@ if (isset($_GET['c'])) { pagina_concerto($_GET['c']); exit; }
 if (isset($_GET['g'])) { pagina_genero($_GET['g']); exit; }
 if (isset($_GET['s'])) { pagina_sala($_GET['s']); exit; }
 if (isset($_GET['w'])) { pagina_semana(); exit; }
+if (isset($_GET['l'])) { pagina_lancamentos(); exit; }
 
 $a = preg_replace('~[^a-z0-9-]~', '', (string)($_GET['a'] ?? ''));
 $v = $artistas[$a] ?? null;
@@ -102,10 +103,28 @@ if ($ouvir) {
   $c .= '</ul>';
 }
 $hoje = date('Y-m-d');
+// lançamentos dos últimos 120 dias e anunciados (data/lancamentos.json)
+$lan = array_filter(ler_json("$dados/lancamentos.json", [])['l'] ?? [], fn($x) => in_array($a, $x['a'], true) && $x['d'] > date('Y-m-d', strtotime('-120 days')));
+if ($lan) {
+  $TL = ['a' => 'Álbum', 'e' => 'EP', 's' => 'Single', 'o' => 'Disco'];
+  $c .= '<h2>Lançamentos recentes</h2><ul>';
+  foreach ($lan as $x) $c .= '<li>' . $h($x['t']) . ' · ' . ($TL[$x['ty']] ?? 'Disco') . ' · ' . ($x['d'] > $hoje ? 'sai a ' : '') . (int)substr($x['d'], 8) . ' de ' . $M[(int)substr($x['d'], 5, 2)] . ' de ' . substr($x['d'], 0, 4) . '</li>';
+  $c .= '</ul><p><a href="/lancamentos">Todos os lançamentos novos</a></p>';
+}
 $arq = ler_json("$dados/arquivo.json", []);
 $passados = []; $vistos = [];
+// concertos passados do setlist.fm (data/alinhamentos/NN.json), com o último alinhamento
+$sf = ler_json(sprintf('%s/alinhamentos/%02d.json', $dados, array_sum(array_map('ord', str_split($a))) % 32), [])[$a] ?? [];
+foreach ($sf['l'] ?? [] as $e) { $vistos[$e[0] . '|' . mb_strtolower($e[2] ?: $e[1])] = 1; $passados[] = [$e[0], $e[1], $e[2]]; }
+$ult = current(array_filter($sf['l'] ?? [], fn($e) => !empty($e[6])));
+if ($ult) {
+  $c .= '<h2>Último alinhamento</h2><p>' . (int)substr($ult[0], 8) . ' de ' . $M[(int)substr($ult[0], 5, 2)] . ' de ' . substr($ult[0], 0, 4) . ' · ' . $h(trim($ult[1] . ', ' . $ult[2], ', ')) . '</p><ol>';
+  foreach ($ult[6] as [$enc, $ms]) foreach ($ms as $m) $c .= '<li>' . $h(is_array($m) ? $m[0] . ' (de ' . $m[1] . ')' : $m) . '</li>';
+  $c .= '</ol><p><small>Alinhamentos: <a href="https://www.setlist.fm/" rel="noopener">setlist.fm</a></small></p>';
+}
 foreach ($arq[$a] ?? [] as $e) { $k = $e[0] . '|' . mb_strtolower($e[2] ?: $e[1]); if ($e[0] < $hoje && !isset($vistos[$k])) { $vistos[$k] = 1; $passados[] = $e; } }
 if ($passados) {
+  usort($passados, fn($x, $y) => strcmp($y[0], $x[0]));
   $c .= '<h2>Já tocou em</h2><ul>';
   foreach (array_slice($passados, 0, 30) as [$d, $sala, $terra])
     $c .= '<li>' . (int)substr($d, 8) . ' de ' . $M[(int)substr($d, 5, 2)] . ' de ' . substr($d, 0, 4) . ' · ' . $h(trim($sala . ($terra && $terra !== $sala ? ", $terra" : ''), ', ')) . '</li>';
