@@ -787,7 +787,8 @@ def gravar_saida(salas, fontes, cache):
         if loc.get("gerado", "") >= (date.today() - timedelta(days=4)).isoformat():
             sl.update(loc.get("salas", {}))
             ja = {(x["d"][0], norm(x["n"])[:40]) for x in conc}
-            novos = [x for x in loc.get("concertos", []) if x["d"][0] >= HOJE and x.get("l") in sl and (x["d"][0], norm(x["n"])[:40]) not in ja]
+            novos = [x for x in loc.get("concertos", []) if x["d"][0] >= HOJE and x.get("l") in sl and (x["d"][0], norm(x["n"])[:40]) not in ja
+                     and not titulo_mau(x["n"]) and not NAO_INICIO.search(norm(x["n"]))]
             conc += novos
             diz(f"Computador local: {len(novos)} concertos (lidos a {loc.get('gerado')})")
     except FileNotFoundError:
