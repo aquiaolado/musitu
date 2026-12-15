@@ -55,3 +55,10 @@
 .top li a{text-decoration:none;font-weight:600;flex:1}.top li a:hover{color:var(--palco)}
 .top li span{color:var(--suave);font-size:15px;white-space:nowrap}
 .top-cab .btn{flex:none}
+/* «Perto de mim» na faixa da página inicial */
+.pc h2 small{font-size:15px;font-weight:400;color:var(--suave);margin-left:4px;white-space:nowrap}
+.pc-f1 .pc-perto{display:inline-flex;align-items:center;gap:5px}
+.pc-perto svg{width:15px;height:15px}
+.pc-f1 .pc-perto[aria-pressed=true]{background:var(--palco);border-color:var(--palco);color:#fff}
+.pc-alargar{border:0;background:none;padding:0;font:inherit;font-weight:600;color:var(--palco);cursor:pointer}
+@media(max-width:1199px){.pc h2 small{display:block;margin:6px 0 0}}

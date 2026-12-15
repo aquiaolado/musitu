@@ -1,16 +1,26 @@
 {
+  "id": "/",
   "name": "Musitu · tu e os teus músicos",
   "short_name": "Musitu",
   "description": "Os concertos de todos os músicos portugueses, perto de ti.",
   "lang": "pt-PT",
+  "dir": "ltr",
   "start_url": "/#inicio",
   "scope": "/",
   "display": "standalone",
+  "orientation": "portrait",
   "background_color": "#ffffff",
   "theme_color": "#111111",
+  "categories": ["music", "entertainment", "events"],
   "icons": [
-    {"src": "/icone-192.png", "sizes": "192x192", "type": "image/png"},
-    {"src": "/icone-512.png", "sizes": "512x512", "type": "image/png"},
-    {"src": "/icone-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+    {"src": "/icone-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "/icone-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "/icone-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"},
+    {"src": "/icone-badge.png", "sizes": "96x96", "type": "image/png", "purpose": "monochrome"}
+  ],
+  "shortcuts": [
+    {"name": "Perto de mim", "short_name": "Perto de mim", "url": "/#perto", "icons": [{"src": "/icone-192.png", "sizes": "192x192"}]},
+    {"name": "Esta semana em Portugal", "short_name": "Esta semana", "url": "/#semana", "icons": [{"src": "/icone-192.png", "sizes": "192x192"}]},
+    {"name": "Os meus músicos", "short_name": "Os meus", "url": "/#seguidos", "icons": [{"src": "/icone-192.png", "sizes": "192x192"}]}
   ]
 }

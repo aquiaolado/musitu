@@ -332,3 +332,4 @@ dialog.cal .btn.txt{border:0;width:100%;color:#6e6e76;font-weight:600}
 ul.arq li .alin{column-span:all}
 .lk{background:none;border:0;padding:0;margin-left:6px;color:var(--palco2);font:inherit;font-size:14px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 #lanc{margin-bottom:28px}
+.passos{padding-left:22px;line-height:1.6}.passos li{margin:6px 0}

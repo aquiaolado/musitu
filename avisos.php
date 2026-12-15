@@ -54,6 +54,8 @@ function avisos_do_dia($forcar = false) {
   $al = ler_json($f, []);
   $seguidos = [];
   foreach ($al as $x) if (!empty($x['ok'])) foreach ($x['a'] as $a) if (isset($art[$a])) $seguidos[$a] = 1;
+  require_once __DIR__ . '/notificar.php'; // e quem tem notificações ligadas no telemóvel ou computador
+  foreach (pu_seguidos() as $a => $_) if (isset($art[$a])) $seguidos[$a] = 1;
 
   // concertos novos de cada músico seguido
   $fv = "$p/avisados.json"; $vistos = ler_json($fv, []); $novos = []; $estreias = 0;
@@ -95,6 +97,7 @@ function avisos_do_dia($forcar = false) {
     }
     unset($x); gravar_json($f, $al);
     $log .= "; $n emails enviados";
+    $log .= '; ' . pu_avisos_novos($novos, $art) . ' notificações';
   }
   flock($fl, LOCK_UN);
   file_put_contents("$p/avisos.log", $log . "\n", FILE_APPEND);

@@ -38,7 +38,7 @@ const segue = a => seg.includes(a);
 function alternar(a) {
   seg = segue(a) ? seg.filter(x => x !== a) : [...seg, a]; guarda("seguidos", seg); aviso(segue(a) ? `A seguir ${A[a].n}` : `Deixaste de seguir ${A[a].n}`);
   fetch("seguir.php", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({a, id: meuId(), on: segue(a) ? 1 : 0, dist: distLocal()})}).catch(() => {});
-  sincAvisos({a, on: segue(a) ? 1 : 0});
+  sincAvisos({a, on: segue(a) ? 1 : 0}); pushPedir({acao: "seguir", a, on: segue(a) ? 1 : 0});
   rota();
 }
 /* identificador anónimo deste navegador, só para não contar a mesma pessoa duas vezes */
@@ -304,7 +304,7 @@ function ficha(a) {
   ${v.terra ? `<p class="meta">De <a href="#t-${esc(slugT(v.terra))}">${esc(v.terra)}</a></p>` : ""}<p class="meta" id="factos"></p>
   ${ED[a]?.editado && !ED[a]?.verificado ? `<p class="selo">✓ Página atualizada pelo próprio projeto · ${pd(ED[a].editado).getDate()} ${M[pd(ED[a].editado).getMonth()]} ${pd(ED[a].editado).getFullYear()}</p>` : ""}
   <div class="botoes"><button class="btn ${on ? "on" : "pri"}" data-seg="${esc(a)}"><svg><use href="#i-cor"/></svg>${on ? "A seguir" : "Seguir"}</button>
-  ${v.fim ? "" : `<button class="btn" data-acao="email-${esc(a)}"><svg><use href="#i-sino"/></svg>Avisa-me por email</button>`}
+  ${v.fim ? "" : `${pushPossivel() && !(le("push", "") && on) ? `<button class="btn" data-acao="push-${esc(a)}"><svg><use href="#i-sino"/></svg>Notificar-me</button>` : ""}<button class="btn" data-acao="email-${esc(a)}"><svg><use href="#i-sino"/></svg>Avisa-me por email</button>`}
   <button class="btn" data-part="${esc(v.n)} no Musitu||| ${esc(location.origin + "/" + a)}"><svg><use href="#i-part"/></svg>Partilhar</button></div>
   <p class="meta" id="segs"></p>
   ${contratoHTML(a)}
@@ -372,7 +372,8 @@ function seguidos() {
   if (!lista.length) { $("v-seguidos").innerHTML = `<div class="ficha"><div class="cab"><h1>Os teus músicos</h1></div><div class="vazio">Ainda não segues ninguém. Procura um músico e carrega em «Seguir»: os concertos dele aparecem aqui e no topo da agenda.<br><a class="btn pri" href="#artistas">Encontrar músicos</a></div></div>`; return; }
   const r = lista.flatMap(proximas).sort((x, y) => x.d.localeCompare(y.d));
   $("v-seguidos").innerHTML = `<div class="ficha"><div class="cab"><h1>Os teus músicos</h1></div><div class="grelha">${lista.map(a => cartao(a, `${proximas(a).length || "Sem"} ${proximas(a).length === 1 ? "concerto" : "concertos"}`)).join("")}</div>
-  <div class="convite" style="margin-top:40px"><div><h2>Avisos por email</h2><p>Recebe um email quando algum destes músicos anunciar um concerto.</p></div><button class="btn pri" data-acao="email-*">Quero receber avisos</button></div>
+  ${convitePush()}
+  <div class="convite" style="margin-top:40px"><div><h2>Avisos por email</h2><p>Recebe um email quando algum destes músicos anunciar um concerto.</p></div><button class="btn${pushPossivel() ? "" : " pri"}" data-acao="email-*">Quero receber avisos</button></div>
   <h2>Próximos concertos</h2>${r.map(x => bilhete(x, true)).join("") || `<div class="vazio">Nenhum dos músicos que segues tem concertos marcados por agora.</div>`}</div>`;
 }
 
@@ -960,22 +961,88 @@ function agoraConc() {
   let r = base(quandoIni);
   const N = {hoje: "hoje", fds: "este fim de semana", 7: "nos próximos 7 dias"}, max = 14;
   const dists = [...new Set(Object.values(S).map(s => s.dist).filter(Boolean))].sort((a, b) => a.localeCompare(b, "pt"));
-  const L = st.local, distSel = L && L.lat == null ? L.dist || "" : "";
+  const L = st.local, distSel = L && L.lat == null ? L.dist || "" : "", perto = !!(L && L.lat != null);
   const dia = d => { const x = pd(d); return quandoIni === "hoje" ? "" : `${rotuloDia(d) === "Amanhã" ? "Amanhã" : W[x.getDay()][0].toUpperCase() + W[x.getDay()].slice(1)} ${x.getDate()}`; };
   const hora = c => ((/^(\d{1,2}h(\d{2})?)/.exec(c.h || "") || [])[1] || "").replace(/h00$/, "h");
-  const linha = ({c, s, d}) => `<a class="pc-cart" href="#e-${esc(c.id)}"><span class="pc-d">${quandoIni === "hoje" ? (hora(c) || "Hoje") : dia(d)}</span><b>${esc(c.n)}</b><span>${esc(s.n)}${s.c && s.c !== s.n ? " · " + esc(s.c) : ""}</span></a>`;
+  const linha = ({c, s, d, dist}) => `<a class="pc-cart" href="#e-${esc(c.id)}"><span class="pc-d">${quandoIni === "hoje" ? (hora(c) || "Hoje") : dia(d)}</span><b>${esc(c.n)}</b><span>${esc(s.n)}${s.c && s.c !== s.n ? " · " + esc(s.c) : ""}${dist != null ? ` · ${dist < 1 ? "aqui" : Math.round(dist) + " km"}` : ""}</span></a>`;
+  if (perto && quandoIni === "hoje") r = r.sort((a, b) => a.dist - b.dist);  // hoje: o mais perto primeiro
   const u = unicos(r);
-  el.innerHTML = `<div class="pc"><h2><span>${u.length}</span> ${u.length === 1 ? "concerto" : "concertos"} ${N[quandoIni]}</h2>
+  const mais = perto && L.km < 150 ? Math.min(150, L.km < 50 ? 50 : L.km * 2) : 0;
+  el.innerHTML = `<div class="pc"><h2><span>${u.length}</span> ${u.length === 1 ? "concerto" : "concertos"} ${N[quandoIni]}${perto ? ` <small>a menos de ${L.km} km de ti</small>` : ""}</h2>
     <div class="pc-f1">${[["hoje", "Hoje"], ["fds", "Fim de semana"], ["7", "7 dias"]].map(([k, t]) => `<button data-iq="${k}" aria-pressed="${k === quandoIni}">${t}</button>`).join("")}
-    <select id="ini-dist" aria-label="Distrito"><option value="">Todo o país</option>${dists.map(d => `<option${d === distSel ? " selected" : ""}>${esc(d)}</option>`).join("")}</select></div>
-    <div class="pc-lista">${u.slice(0, max).map(linha).join("") || `<p class="pc-vazio">Nada marcado${distSel ? " em " + esc(distSel) : ""}. Experimenta outra data ou todo o país.</p>`}</div>
+    <button id="ini-perto" class="pc-perto" aria-pressed="${perto}"><svg><use href="#i-pin"/></svg>Perto de mim</button>
+    <select id="ini-dist" aria-label="Distrito"><option value="">${perto ? "Escolher distrito" : "Todo o país"}</option>${dists.map(d => `<option${d === distSel ? " selected" : ""}>${esc(d)}</option>`).join("")}</select></div>
+    <div class="pc-lista">${u.slice(0, max).map(linha).join("") || `<p class="pc-vazio">Nada marcado${perto ? ` a menos de ${L.km} km` : distSel ? " em " + esc(distSel) : ""}. ${mais ? `<button class="pc-alargar" data-km="${mais}">Ver até ${mais} km</button>` : "Experimenta outra data ou todo o país."}</p>`}</div>
     <div class="pc-pe">${u.length ? `<a class="pc-todos" href="#agenda" data-q="${quandoIni}">Ver ${u.length > max ? "todos os " + u.length : "na agenda"}<svg><use href="#i-seta"/></svg></a>` : ""}<a class="pc-todos" href="#semana">Esta semana em Portugal<svg><use href="#i-seta"/></svg></a><a class="pc-todos" href="#lancamentos">Lançamentos novos<svg><use href="#i-seta"/></svg></a></div></div>`;
   el.querySelector(".pc-f1").onclick = e => { const b = e.target.closest("[data-iq]"); if (b) { quandoIni = b.dataset.iq; agoraConc(); } };
   $("ini-dist").onchange = e => { st.local = e.target.value ? {dist: e.target.value, km: 50} : null; guardaFiltros(); atualizarTopo(); agoraConc(); };
+  $("ini-perto").onclick = () => { if (perto) { st.local = null; guarda("perto-auto", "nao"); guardaFiltros(); atualizarTopo(); agoraConc(); } else { $("ini-perto").textContent = "A procurar…"; guarda("perto-auto", ""); pedirPerto(30, agoraConc, agoraConc); } };
+  el.querySelector(".pc-alargar")?.addEventListener("click", e => { st.local.km = +e.target.dataset.km; guardaFiltros(); atualizarTopo(); agoraConc(); });
+}
+/* «Perto de mim»: pede a localização (só quando se toca no botão) */
+function pedirPerto(km, ok, falhou) {
+  if (!navigator.geolocation) { aviso("Este navegador não indica a localização. Escolhe um distrito."); return falhou?.(); }
+  navigator.geolocation.getCurrentPosition(p => { st.local = {lat: p.coords.latitude, lon: p.coords.longitude, km, nome: "Perto de ti"}; guardaFiltros(); atualizarTopo(); ok?.(); },
+    () => { aviso("Não foi possível saber onde estás. Escolhe um distrito."); falhou?.(); }, {timeout: 10000, maximumAge: 6e5});
+}
+/* quem já deu a localização ao site antes: a faixa abre logo com o que há perto */
+function pertoSozinho() {
+  if (st.local || le("perto-auto", "") === "nao" || !navigator.permissions) return;
+  navigator.permissions.query({name: "geolocation"}).then(r => { if (r.state === "granted" && !st.local) pedirPerto(30, agoraConc); }).catch(() => {});
+}
+
+/* ---------- aplicação: instalar no ecrã inicial e notificações sem email ---------- */
+const IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1;
+const INSTALADA = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+let pedidoInstalar = null;
+addEventListener("beforeinstallprompt", e => { e.preventDefault(); pedidoInstalar = e; mostrarInstalar(); });
+addEventListener("appinstalled", () => { pedidoInstalar = null; guarda("instalada", 1); mostrarInstalar(); });
+function mostrarInstalar() { const b = $("binstalar"); if (b) b.hidden = INSTALADA || le("instalada", 0) || !(pedidoInstalar || IOS); }
+function instalar() {
+  if (pedidoInstalar) { pedidoInstalar.prompt(); pedidoInstalar.userChoice.finally(() => { pedidoInstalar = null; mostrarInstalar(); }); return; }
+  const d = document.createElement("dialog"); d.className = "folha";
+  d.innerHTML = `<form method="dialog"><h2>Instalar o Musitu</h2>${IOS
+    ? `<ol class="passos"><li>No Safari, toca em <b>Partilhar</b> (o quadrado com a seta para cima).</li><li>Escolhe <b>Adicionar ao ecrã principal</b>.</li><li>Abre o Musitu a partir do ícone. Aí já podes ligar as notificações.</li></ol>`
+    : `<p class="meta">No menu do navegador, escolhe <b>Instalar aplicação</b> ou <b>Adicionar ao ecrã principal</b>.</p>`}
+    <div class="acoes"><button class="btn pri" value="x">Percebi</button></div></form>`;
+  document.body.append(d); d.showModal(); d.addEventListener("close", () => d.remove());
+}
+// no iPhone as notificações só funcionam com o Musitu instalado no ecrã principal
+const pushPossivel = () => "serviceWorker" in navigator && "PushManager" in window && "Notification" in window && (location.protocol === "https:" || location.hostname === "localhost") || IOS && !INSTALADA;
+function convitePush() {
+  if (!pushPossivel()) return "";
+  const ligado = le("push", "") && Notification.permission === "granted";
+  const txt = IOS && !INSTALADA ? "No iPhone, instala primeiro o Musitu no ecrã principal. Depois liga aqui as notificações." : ligado ? "Estão ligadas neste aparelho. Os músicos que seguires a partir de agora entram também." : "Recebe uma notificação neste aparelho quando algum destes músicos anunciar um concerto. Sem email.";
+  return `<div class="convite" style="margin-top:40px"><div><h2>Notificações</h2><p>${txt}</p></div>${IOS && !INSTALADA ? `<button class="btn pri" data-acao="instalar">Como instalar</button>` : ligado ? `<button class="btn" data-acao="push-fora">Desligar</button>` : `<button class="btn pri" data-acao="push-*">Ligar notificações</button>`}</div>`;
+}
+const pushPedir = corpo => { const e = le("push", ""); if (!e) return Promise.resolve({}); return fetch("push.php", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({e, ...corpo})}).then(r => r.json()).then(r => { if (r.fim) guarda("push", ""); return r; }).catch(() => ({})); };
+const b64 = s => Uint8Array.from(atob((s + "===".slice((s.length + 3) % 4)).replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0));
+async function ligarPush() {
+  if (IOS && !INSTALADA) return instalar();
+  if (!("PushManager" in window)) return aviso("Este navegador não mostra notificações. Usa os avisos por email.");
+  if (!seg.filter(x => A[x]).length) return aviso("Segue primeiro um músico");
+  try {
+    if (await Notification.requestPermission() !== "granted") return aviso("As notificações estão bloqueadas nas definições do navegador.");
+    aviso("A ligar…");
+    const reg = await navigator.serviceWorker.register("/sw.js").then(() => navigator.serviceWorker.ready);
+    const {k} = await fetch("push.php?chave").then(r => r.json());
+    let sub = await reg.pushManager.getSubscription();
+    if (sub && sub.options?.applicationServerKey && btoa(String.fromCharCode(...new Uint8Array(sub.options.applicationServerKey))) !== btoa(String.fromCharCode(...b64(k)))) { await sub.unsubscribe(); sub = null; }
+    sub ||= await reg.pushManager.subscribe({userVisibleOnly: true, applicationServerKey: b64(k)});
+    const r = await fetch("push.php", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({acao: "ligar", sub: sub.toJSON(), a: seg.filter(x => A[x]), z: distLocal()})}).then(r => r.json());
+    if (!r.ok) throw new Error(r.erro || "");
+    guarda("push", sub.endpoint); aviso("Notificações ligadas"); rota();
+  } catch (x) { aviso(x.message || "Não foi possível ligar as notificações. Tenta outra vez."); }
+}
+async function desligarPush() {
+  await pushPedir({acao: "desligar"}); guarda("push", "");
+  try { const s = await (await navigator.serviceWorker.ready).pushManager.getSubscription(); await s?.unsubscribe(); } catch (x) {}
+  aviso("Notificações desligadas"); rota();
 }
 
 /* ---------- rotas ---------- */
 function rota() {
+  if (location.hash === "#perto") { history.replaceState(null, "", "#agenda"); rota(); return pedirPerto(st.local?.lat != null ? st.local.km : 30, rota); }
   const h = location.hash.slice(1).split("?")[0] || "inicio";
   const v = h === "top" || h.startsWith("top-") ? "top" : h.startsWith("a-") ? "artista" : h.startsWith("s-") ? "sala" : h.startsWith("e-") ? "evento" : h.startsWith("t-") || h === "terras" ? "terra" : h === "concertos" ? "inicio" : (["agenda", "mapa", "artistas", "seguidos", "contratar", "semana", "lancamentos"].includes(h) ? h : "generos");
   if (v === "artista" && !A[h.slice(2)] && AL[h.slice(2)]) return location.replace("#a-" + AL[h.slice(2)]);  // página junta a outra
@@ -1010,6 +1077,9 @@ function ligar() {
     const q = e.target.closest("[data-q]"); if (q) { const k = q.dataset.q; st.gratis = k === "gratis"; st.estilo = ""; st.quando = k === "gratis" ? "30" : k; dias = 10; guardaFiltros(); atualizarTopo(); }
     const ac = e.target.closest("[data-acao]");
     const av2 = ac?.dataset.acao || "";
+    if (av2.startsWith("push-")) { const x = av2.slice(5); if (x !== "*" && A[x] && !segue(x)) alternar(x); ligarPush(); return; }
+    if (av2 === "push-fora") { desligarPush(); return; }
+    if (av2 === "instalar") { e.preventDefault(); instalar(); return; }
     if (av2.startsWith("email-")) { pedirAvisos(av2.slice(6) === "*" ? seg.filter(x => A[x]) : [av2.slice(6)]); return; }
     if (av2.startsWith("widget-")) { const x = av2.slice(7); copiar(`<iframe src="${location.origin}/agenda.php?a=${x}&f=html" title="Concertos de ${A[x].n}" style="width:100%;max-width:560px;height:420px;border:0"></iframe>`, "Código copiado. Cola-o no teu site."); return; }
     if (av2.startsWith("curto-")) { copiar(`${location.origin}/${av2.slice(6)}`, "Endereço copiado"); return; }
@@ -1101,7 +1171,7 @@ Promise.all([json("data/concelhos.json"), json("data/concertos.json"), json("dat
   for (const c of C) { (porSala[c.l] ||= []).push(c); c.id = c.pg || (c.l + "-" + hash(c.n + c.d[0]).toString(36)).replace(/[^a-z0-9-]/gi, ""); }
   concelhos(dco || []);
   const curto = location.pathname.replace(/^\/+|\/+$/g, ""), terra = /^terra\/([a-z0-9-]+)(?:\/\d{4}-\d{2})?$/.exec(curto), conc = /^concerto\/([a-zA-Z0-9-]+)$/.exec(curto), salaU = /^sala\/([a-z0-9-]+)$/.exec(curto), gen = /^genero\/[a-z0-9-]+$/.test(curto);
-  if (curto && !location.hash) history.replaceState(null, "", "/" + (curto === "semana" ? "#semana" : curto === "lancamentos" ? "#lancamentos" : salaU ? (SALAS[salaU[1]] ? "#s-" + salaU[1] : "") : terra ? "#t-" + terra[1] : conc ? (C.some(c => c.id === conc[1]) ? "#e-" + conc[1] : "") : A[curto] ? "#a-" + curto : A[AL[curto]] ? "#a-" + AL[curto] : ""));
+  if (curto && !location.hash) history.replaceState(null, "", "/" + (curto === "semana" ? "#semana" : curto === "perto" ? "#perto" : curto === "lancamentos" ? "#lancamentos" : salaU ? (SALAS[salaU[1]] ? "#s-" + salaU[1] : "") : terra ? "#t-" + terra[1] : conc ? (C.some(c => c.id === conc[1]) ? "#e-" + conc[1] : "") : A[curto] ? "#a-" + curto : A[AL[curto]] ? "#a-" + AL[curto] : ""));
   // página de género: fica a lista escrita no servidor por cima da rede, até se mudar de página
   if (gen && !location.hash && $("pre")) addEventListener("hashchange", () => $("pre")?.remove(), {once: true}); else $("pre")?.remove();
   const dists = [...new Set(Object.values(S).map(s => s.dist).filter(Boolean))].sort((a, b) => a.localeCompare(b, "pt"));
@@ -1113,7 +1183,7 @@ Promise.all([json("data/concelhos.json"), json("data/concertos.json"), json("dat
   idxBusca = [...Object.entries(A).map(([k, v]) => ({k: norm(v.n), n: v.n, t: nA(k) ? `músico · ${nA(k)} concertos` : v.fim ? "histórico" : "músico", h: `#a-${k}`, peso: nA(k) * 10 + (v.fim ? 0 : 1)})),
     ...Object.entries(S).filter(([l]) => porSala[l]).map(([l, s]) => ({k: norm(s.n + " " + (s.c || "")), n: s.n, t: `sala · ${s.c || ""}`, h: `#s-${l}`, peso: porSala[l].length}))];
   const g = pd(dc.gerado); $("gerado").textContent = `Dados atualizados a ${g.getDate()} de ${MM[g.getMonth()]} de ${g.getFullYear()}.`;
-  ligar(); atualizarTopo(); rota();
+  ligar(); atualizarTopo(); rota(); mostrarInstalar(); pertoSozinho();
   if (!le("viu-local", false) && !st.local && ["#concertos", "#agenda"].includes(location.hash)) { guarda("viu-local", true); setTimeout(abrirLocal, 600); }
 }).catch(() => { $("v-inicio").innerHTML = $("l-agenda").innerHTML = `<div class="vazio">Não foi possível carregar os concertos. Tenta recarregar a página.</div>`; });
 }
