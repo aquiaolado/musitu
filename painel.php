@@ -111,6 +111,17 @@ if ($lista) {
 } else $c .= '<p class="m">Ainda não há concertos marcados. Põe o primeiro aqui em baixo.</p>';
 $c .= '<p class="m">Os concertos chegam sozinhos das bilheteiras, salas, câmaras e do teu site, todos os dias. Se faltar algum, põe-no aqui.</p>';
 
+// ---- recado aos seguidores (recado.php; aparece na página, em «Os teus músicos» e como notificação) ----
+$rec = array_reverse(ler_json(pasta_privada() . '/recados.json', [])[$a] ?? []);
+$c .= '<h2>Recado a quem te segue</h2><p class="m">Aparece na tua página, em «Os teus músicos» de quem te segue e como notificação no telemóvel de quem ligou os avisos. Até dois por dia.</p>'
+   . '<form class="novo" id="frec" style="grid-template-columns:1fr"><textarea name="t" maxlength="400" rows="3" required placeholder="Ex.: Disco novo em março, ou Faltam 30 bilhetes para Braga" style="font:inherit;border:1px solid #e6e4e0;border-radius:10px;padding:10px 12px"></textarea>'
+   . '<select name="z" style="min-height:44px;border:1px solid #e6e4e0;border-radius:10px;padding:0 12px"><option value="">Toda a gente que te segue</option>'
+   . implode('', array_map(fn($d) => '<option>' . $h($d) . '</option>', av_distritos())) . '</select><div><button class="sim">Enviar recado</button> <span class="m" id="mrec"></span></div></form>'
+   . ($rec ? '<ul>' . implode('', array_map(fn($r) => '<li><span><small>' . $h(substr($r['d'], 0, 10)) . ($r['z'] ? ' · ' . $h($r['z']) : '') . '</small><br>' . $h($r['t']) . '</span></li>', array_slice($rec, 0, 5))) . '</ul>' : '')
+   . '<script>document.getElementById("frec").onsubmit=function(e){e.preventDefault();var f=new FormData(this),m=document.getElementById("mrec");m.textContent="A enviar…";'
+   . 'fetch("/recado.php",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({a:' . json_encode($a) . ',t:f.get("t"),z:f.get("z")})}).then(function(r){return r.json()})'
+   . '.then(function(r){if(r.erro){m.textContent=r.erro;return}location.reload()}).catch(function(){m.textContent="Não foi possível. Tenta outra vez."})};</script>';
+
 $c .= '<h2>Pôr um concerto</h2><form method="post" class="novo"><input type="hidden" name="k" value="' . $csrf . '"><input type="hidden" name="a" value="' . $h($a) . '"><input type="hidden" name="acao" value="novo">'
    . '<input type="date" name="d" min="' . date('Y-m-d') . '" required aria-label="Data"><input name="h" placeholder="Hora (ex.: 21h30)" aria-label="Hora"><input name="sala" placeholder="Sala ou local" required aria-label="Sala">'
    . '<input name="cidade" placeholder="Terra" aria-label="Terra"><input name="p" placeholder="Preço (ex.: 10 €)" aria-label="Preço"><label class="c"><input type="checkbox" name="g" value="1"> Entrada livre</label>'
