@@ -22,6 +22,7 @@ UA = "Musitu/1.0 (https://musitu.pt; historia dos musicos) python-urllib"
 MINUTOS = float(os.environ.get("HISTORIA_MINUTOS", "40"))
 SO = [s for s in os.environ.get("HISTORIA_SO", "").split(",") if s]
 RELER_DIAS = 45
+SEM_OV = os.environ.get("SEM_OPENVERSE") == "1"
 PARTES = 32
 ANO_HOJE = date.today().year
 
@@ -269,8 +270,8 @@ def fotografias(cat, nome, principal):
     palavras = [w for w in norm(nome).split() if w not in PALAVRAS_NAO and len(w) > 1] or norm(nome).split()
 
     def tem_nome(t):
-        nt = " " + norm(t) + " "
-        return all(f" {w} " in nt for w in palavras)
+        nt = norm(t).replace(" ", "")
+        return all(w in nt for w in palavras)
 
     def junta(paginas, ano_cat=None, prioridade=0, filtrar=False):
         for pg in paginas:
@@ -297,7 +298,7 @@ def fotografias(cat, nome, principal):
     if cat:
         junta(ficheiros_cat(cat), filtrar=True)
         for sc in subcategorias(cat, nome):
-            junta(ficheiros_cat(sc, 150), ano_cat=ano_de(sc), prioridade=0)
+            junta(ficheiros_cat(sc, 150), ano_cat=ano_de(sc), prioridade=0, filtrar=True)
     por_ano = {}
     for c in sorted(cand, key=lambda c: (-c["p"], not c["au"], -c["px"])):
         if len(por_ano.setdefault(c["a"], [])) < FOTOS_ANO:
@@ -315,6 +316,47 @@ def fotografias(cat, nome, principal):
             r = r[:FOTOS_MAX]; break
         r.pop(dup[0])
     return [[c["f"], c["a"], c["au"], c["l"], c["lu"]] for c in r]
+
+
+# ---------- Openverse (fotografias com licença livre do Flickr e de outros arquivos) ----------
+OV_MAX = int(os.environ.get("OPENVERSE_MAX", "150"))   # pedidos por corrida (o Openverse limita pedidos anónimos por dia)
+OV_LIC = {"by", "by-sa", "cc0", "pdm"}
+MUSICA = re.compile(r"concert|concerto|live|ao vivo|band|banda|festival|music|musica|gig|stage|palco|tour|show|fado|rock|jazz|hip ?hop|rap|metal|punk|dj|singer|cantor|cantora|fadista|guitar|guitarra", re.I)
+_ov = {"n": 0, "pausa": 0.0}
+
+
+def openverse(nome):
+    """Fotografias com o nome exato no título; nomes de uma só palavra precisam também de uma palavra de música."""
+    if _ov["n"] >= OV_MAX:
+        return None  # sem orçamento hoje: fica o que já havia
+    n = norm(nome)
+    if len(n) < 4:
+        return []
+    espera = 4.0 - (time.time() - _ov["pausa"])
+    if espera > 0:
+        time.sleep(espera)
+    _ov["pausa"] = time.time(); _ov["n"] += 1
+    d = obter("https://api.openverse.org/v1/images/?" + urllib.parse.urlencode(
+        {"q": f'"{nome}"', "license": ",".join(sorted(OV_LIC)), "category": "photograph", "page_size": "40", "mature": "false"}), timeout=40, tentativas=2)
+    r = []
+    uma = len(n.split()) == 1
+    for x in d.get("results") or []:
+        if (x.get("provider") or "") in ("wikimedia", "wikimedia_commons") or x.get("license") not in OV_LIC:
+            continue
+        tit = x.get("title") or ""
+        tags = " ".join(t.get("name", "") for t in x.get("tags") or [])
+        if not re.search(rf"(^| ){re.escape(n)}( |$)", norm(tit)):
+            continue
+        if uma and not MUSICA.search(norm(tit + " " + tags)):
+            continue
+        if (x.get("width") or 800) < 400:
+            continue
+        lic = ("CC0" if x["license"] == "cc0" else "Domínio público" if x["license"] == "pdm" else f'CC {x["license"].upper()} {x.get("license_version") or ""}'.strip())
+        r.append([x.get("url"), ano_de(tit) or ano_de(tags), limpa(x.get("creator"), 80), lic, x.get("license_url") or "",
+                  x.get("foreign_landing_url") or "", limpa(tit, 120)])
+        if len(r) >= 6:
+            break
+    return [y for y in r if y[0] and y[5]]
 
 
 # ---------- tudo junto ----------
@@ -390,6 +432,12 @@ def main():
             if x.get("_cat") or img:
                 f = fotografias(x.get("_cat"), v.get("n", ""), img)
                 if f: r["f"] = f
+            if len(r.get("f", [])) < 3 and not SEM_OV:
+                o = openverse(v.get("n", ""))
+                if o is None and hist.get(s, {}).get("o"):
+                    r["o"] = hist[s]["o"]
+                elif o:
+                    r["o"] = o
             if r and x.get("g"):
                 r["g"] = 1
             if r:

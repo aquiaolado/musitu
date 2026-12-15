@@ -582,12 +582,22 @@ function historia(a) {
       if (txt.scrollHeight <= txt.clientHeight + 40) { txt.classList.remove("fechado"); b.remove(); }
       else b.onclick = () => { txt.classList.remove("fechado"); b.remove(); };
     }
-    if (h.f?.length && $("fotos")) {
-      const anos = [...new Set(h.f.map(f => f[1]))];
-      $("fotos").innerHTML = `<h2>Ao longo dos anos</h2><p class="meta">${anos.length > 1 ? `De ${anos[0]} a ${anos[anos.length - 1]}, em ${h.f.length} fotografias.` : `${h.f.length === 1 ? "Uma fotografia" : h.f.length + " fotografias"} de ${anos[0]}.`}</p>
-      <div class="fila galeria">${h.f.map(([f, ano, au, lic, lu]) => `<figure><a href="https://commons.wikimedia.org/wiki/File:${esc(encodeURIComponent(f.replace(/ /g, "_")))}" target="_blank" rel="noopener"><img src="${esc(FOTO_C(f, 480))}" alt="${esc(v.n)} em ${ano}" loading="lazy" onerror="this.closest('figure').remove()"></a>
-        <figcaption><b>${ano}</b><span>${au ? esc(au) + " · " : ""}${lu ? `<a href="${esc(lu)}" target="_blank" rel="noopener">${esc(lic)}</a>` : esc(lic)}</span></figcaption></figure>`).join("")}</div>
-      <p class="credito">Fotografias da <a href="https://commons.wikimedia.org/" target="_blank" rel="noopener">Wikimedia Commons</a>, com o autor e a licença de cada uma. Tens fotografias tuas? Podes partilhá-las lá.</p>`;
+    // fotografias: Wikimedia Commons (f) e Openverse (o: Flickr e outros arquivos com licença livre), cada uma com autor e licença
+    const fs = [...(h.f || []).map(([f, ano, au, lic, lu]) => ({src: FOTO_C(f, 480), pag: "https://commons.wikimedia.org/wiki/File:" + encodeURIComponent(f.replace(/ /g, "_")), ano, au, lic, lu, fonte: "Wikimedia Commons"})),
+      ...(h.o || []).map(([src, ano, au, lic, lu, pag]) => ({src, pag, ano, au, lic, lu, fonte: /flickr/.test(pag) ? "Flickr" : (() => { try { return new URL(pag).hostname.replace(/^www\./, ""); } catch (e) { return "Openverse"; } })()}))]
+      .sort((x, y) => (x.ano || 9999) - (y.ano || 9999));
+    if (!v.img && h.o?.length && document.querySelector(".capa .ft")) {
+      const o = fs.find(x => x.fonte !== "Wikimedia Commons");
+      document.querySelector(".capa .ft").innerHTML = `<img src="${esc(o.src)}" alt="" onerror="this.remove()">`;
+      document.querySelector(".capa .ft").insertAdjacentHTML("afterend", `<div class="credito">Fotografia: ${o.au ? esc(o.au) + " · " : ""}<a href="${esc(o.pag)}" target="_blank" rel="noopener">${esc(o.fonte)}</a> · ${esc(o.lic)}</div>`);
+    }
+    if (fs.length && $("fotos")) {
+      const anos = [...new Set(fs.map(f => f.ano).filter(Boolean))], fontes = [...new Set(fs.map(f => f.fonte))];
+      const resumo = anos.length > 1 ? `De ${anos[0]} a ${anos[anos.length - 1]}, em ${fs.length} fotografias.` : anos.length ? `${fs.length === 1 ? "Uma fotografia" : fs.length + " fotografias"} de ${anos[0]}.` : `${fs.length === 1 ? "Uma fotografia" : fs.length + " fotografias"}.`;
+      $("fotos").innerHTML = `<h2>${anos.length > 1 ? "Ao longo dos anos" : "Fotografias"}</h2><p class="meta">${resumo}</p>
+      <div class="fila galeria">${fs.map(x => `<figure><a href="${esc(x.pag)}" target="_blank" rel="noopener"><img src="${esc(x.src)}" alt="${esc(v.n)}${x.ano ? " em " + x.ano : ""}" loading="lazy" onerror="this.closest('figure').remove()"></a>
+        <figcaption><b>${x.ano || "Sem data"}</b><span>${x.au ? esc(x.au) + " · " : ""}${x.lu ? `<a href="${esc(x.lu)}" target="_blank" rel="noopener">${esc(x.lic)}</a>` : esc(x.lic)}${x.fonte !== "Wikimedia Commons" ? " · " + esc(x.fonte) : ""}</span></figcaption></figure>`).join("")}</div>
+      <p class="credito">Fotografias da ${fontes.map(f => f === "Wikimedia Commons" ? `<a href="https://commons.wikimedia.org/" target="_blank" rel="noopener">Wikimedia Commons</a>` : esc(f)).join(" e de ")}${h.o?.length ? ` (encontradas no <a href="https://openverse.org/" target="_blank" rel="noopener">Openverse</a>)` : ""}, com o autor e a licença de cada uma. Tens fotografias tuas? Podes partilhá-las na Wikimedia Commons.</p>`;
     }
   });
 }

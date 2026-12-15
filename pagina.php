@@ -75,6 +75,11 @@ if (!empty($hi['f'])) {
   foreach ($hi['f'] as [$f, $ano, $au, $lic, $lu])
     $c .= '<figure><a href="https://commons.wikimedia.org/wiki/File:' . $h(rawurlencode(str_replace(' ', '_', $f))) . '" rel="noopener"><img src="https://commons.wikimedia.org/wiki/Special:FilePath/' . $h(rawurlencode($f)) . '?width=480" alt="' . $h("$n em $ano") . '" loading="lazy" width="480"></a><figcaption>' . (int)$ano . ($au ? ' · ' . $h($au) : '') . ' · ' . $h($lic) . ' · Wikimedia Commons</figcaption></figure>';
 }
+if (!empty($hi['o'])) {
+  if (empty($hi['f'])) $c .= '<h2>Fotografias</h2>';
+  foreach ($hi['o'] as [$src, $ano, $au, $lic, $lu, $pag])
+    $c .= '<figure><a href="' . $h($pag) . '" rel="noopener"><img src="' . $h($src) . '" alt="' . $h($n . ($ano ? " em $ano" : '')) . '" loading="lazy"></a><figcaption>' . ($ano ? (int)$ano . ' · ' : '') . ($au ? $h($au) . ' · ' : '') . $h($lic) . '</figcaption></figure>';
+}
 if (!empty($hi['m'])) {
   $c .= '<h2>Membros</h2><ul>';
   foreach ($hi['m'] as [$mn, $mq, $mi, $mf]) $c .= '<li>' . $h($mn) . (($mi || $mf) ? ' (' . implode('–', array_filter([$mi, $mf])) . ')' : '') . '</li>';
@@ -134,4 +139,4 @@ $mesmo = array_values(array_filter([$v['web'] ?? '', !empty($v['ig']) ? 'https:/
   !empty($v['sp']) ? 'https://open.spotify.com/artist/' . $v['sp'] : '', !empty($v['q']) ? 'https://www.wikidata.org/wiki/' . $v['q'] : '', !empty($v['mb']) ? 'https://musicbrainz.org/artist/' . $v['mb'] : '']));
 $mesmo = array_values(array_unique(array_merge($mesmo, array_values($ouvir))));
 $ld = ['@context' => 'https://schema.org', '@type' => 'MusicGroup', 'name' => $n, 'url' => site_base() . "/$a", 'sameAs' => $mesmo] + ($foto($v) ? ['image' => $foto($v)] : []) + ($bio ? ['description' => $bio] : (!empty($hi['t'][0]) ? ['description' => $hi['t'][0]] : [])) + (!empty($hi['ini']) ? ['foundingDate' => (string)$hi['ini']] : []) + (!empty($hi['f']) ? ['image' => array_values(array_filter(array_merge([$foto($v)], array_map(fn($x) => 'https://commons.wikimedia.org/wiki/Special:FilePath/' . rawurlencode($x[0]) . '?width=800', array_slice($hi['f'], -3)))))] : []) + ($eventos ? ['event' => array_slice($eventos, 0, 30)] : []) + ($gl ? ['genre' => array_map(fn($k) => $G['f'][$k], $gl)] : []);
-casca($titulo, $desc, "/$a", $c, $ld, $foto($v));
+casca($titulo, $desc, "/$a", $c, $ld, $foto($v) ?: ($hi['o'][0][0] ?? ''));
