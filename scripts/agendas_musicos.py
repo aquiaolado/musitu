@@ -81,6 +81,37 @@ def texto(x):
     return str(x or "")
 
 
+def precos_bilhetes(ofs, b=""):
+    """Preço e estado dos bilhetes a partir das ofertas schema.org (Offer/AggregateOffer).
+    Devolve (texto, estado, mínimo): «12 €» ou «desde 12 €» quando há vários preços; estado «esgotado»
+    (todas as ofertas SoldOut) ou «ultimos» (LimitedAvailability); mínimo 0 quer dizer entrada livre.
+    Preços de 9999 € ou mais são marcadores das bilheteiras, não preços."""
+    vals, estados = [], []
+    for o in ofs:
+        for k in ("price", "lowPrice", "highPrice"):
+            try:
+                v = float(str(o.get(k, "")).replace(",", ".").replace("€", "").strip())
+            except ValueError:
+                continue
+            if 0 <= v < 9999:
+                vals.append(v)
+        a = str(o.get("availability", "")).rsplit("/", 1)[-1].lower()
+        if a:
+            estados.append(a)
+    if not b and estados and all(a in ("soldout", "outofstock") for a in estados):
+        b = "esgotado"
+    elif not b and any(a == "limitedavailability" for a in estados):
+        b = "ultimos"
+    if not vals:
+        return "", b, None
+    pos = [v for v in vals if v > 0]
+    if not pos:
+        return "", b, 0.0
+    lo = min(pos)
+    txt = (f"{lo:.0f}" if lo == int(lo) else f"{lo:.2f}".replace(".", ",")) + " €"
+    return ("desde " + txt if max(pos) > lo else txt), b, lo
+
+
 def evento(e, cidades, hoje, limite):
     d = str(e.get("startDate", ""))[:10]
     if not re.match(r"\d{4}-\d{2}-\d{2}$", d) or d < hoje or d > limite:
@@ -116,16 +147,16 @@ def evento(e, cidades, hoje, limite):
         lat, lon = cidades[cid]
     if lat is None:
         return None
-    of = e.get("offers") or {}
-    if isinstance(of, list):
-        of = of[0] if of else {}
-    preco = str(of.get("price", "")) if isinstance(of, dict) else ""
-    gratis = 1 if preco in ("0", "0.0", "0.00") or re.search(r"grat|livre|free", norm(str(e.get("isAccessibleForFree", "")) + " " + str(e.get("name", "")))) else 0
+    ofs = e.get("offers") or {}
+    ofs = [o for o in (ofs if isinstance(ofs, list) else [ofs]) if isinstance(o, dict)]
+    of = ofs[0] if ofs else {}
+    preco, bilhetes, minimo = precos_bilhetes(ofs, e.get("_b", ""))
+    gratis = 1 if minimo == 0 or re.search(r"grat|livre|free", norm(str(e.get("isAccessibleForFree", "")) + " " + str(e.get("name", "")))) else 0
     if str(e.get("isAccessibleForFree", "")).lower() == "true":
         gratis = 1
     return {"n": str(e.get("name") or "")[:160], "d": d, "h": f"{h.group(1)}h{h.group(2)}" if h and h.group(1) != "00" else "",
             "sala": texto(loc.get("name"))[:120] or (terra or "")[:80], "cidade": (terra or cid or "").strip()[:60],
-            "lat": round(lat, 5), "lon": round(lon, 5), "p": (f"{preco} €" if preco and not gratis else ""), "g": gratis,
+            "lat": round(lat, 5), "lon": round(lon, 5), "p": "" if gratis else preco, "g": gratis, "b": "" if gratis else bilhetes,
             "u": str(e.get("url") or of.get("url", "") if isinstance(of, dict) else e.get("url") or "")[:300]}
 
 
@@ -214,7 +245,7 @@ def main():
                 perto = min((v2 for v2 in salas.values() if v2.get("lat")), key=lambda v2: (v2["lat"] - x["lat"]) ** 2 + (v2["lon"] - x["lon"]) ** 2, default={})
                 sl[k] = {"n": x["sala"] or x["cidade"], "c": x["cidade"] or perto.get("c", ""), "lat": x["lat"], "lon": x["lon"],
                          "dist": perto.get("dist", ""), "web": "", "mor": ""}
-            conc.append({"n": x["n"] or A[s]["n"], "s": "", "c": [], "l": k, "d": [x["d"]], "h": x["h"], "p": x["p"], "g": x["g"],
+            conc.append({"n": x["n"] or A[s]["n"], "s": "", "c": [], "l": k, "d": [x["d"]], "h": x["h"], "p": x["p"], "g": x["g"], **({"b": x["b"]} if x.get("b") else {}),
                          "a": [s], "i": "", "pg": "", "u": x["u"], "f": "site do músico"})
     with open(os.path.join(DADOS, "_cache_sites.json"), "w", encoding="utf-8") as f:
         json.dump(cache, f, ensure_ascii=False, separators=(",", ":"))

@@ -25,7 +25,7 @@ function seo_dados() {
   $dados = __DIR__ . '/data';
   $fx = ["$dados/concertos.json", "$dados/concertos_fontes.json", "$dados/concertos_musicos.json", "$dados/artistas.json"];
   $fx[] = pasta_privada() . '/aprovadas.json';  // correções dos músicos («cancelado», «não é nosso»)
-  $chave = md5(implode('|', array_map(fn($f) => @filemtime($f) . ':' . @filesize($f), $fx)) . '|' . date('Y-m-d') . '|v7');
+  $chave = md5(implode('|', array_map(fn($f) => @filemtime($f) . ':' . @filesize($f), $fx)) . '|' . date('Y-m-d') . '|v8');
   $cache = pasta_privada() . '/seo_cache.json';
   $D = ler_json($cache, []);
   if (($D['k'] ?? '') === $chave) return $D;
@@ -86,7 +86,7 @@ function seo_dados() {
        . ($ar ? implode('+', $ar) : substr(preg_replace('~[^a-z0-9]~', '', seo_norm($c['n'])), 0, 18));
     if (isset($visto[$k])) {  // fica o que tem imagem, preço ou página do Lagenda, como na aplicação
       $o = $visto[$k]; $m = fn($z) => [!empty($z['i']), !empty($z['p']), !empty($z['pg'])];
-      if ($m($c) > $m($C[$o])) { unset($lista[$C[$o]['_id'] ?? '']); $C[$o] = $c; $c['_o'] = $o; } else continue;
+      if ($m($c) > $m($C[$o])) { unset($lista[$C[$o]['_id'] ?? '']); $c['b'] = ($c['b'] ?? '') ?: ($C[$o]['b'] ?? ''); $C[$o] = $c; $c['_o'] = $o; } else { if (!empty($c['b']) && ($id0 = $C[$o]['_id'] ?? '') && isset($lista[$id0]) && !$lista[$id0]['b']) $lista[$id0]['b'] = $c['b']; continue; }
     } else $visto[$k] = $i;
     $fut = array_values(array_filter($c['d'], fn($d) => $d >= $hoje));
     if (!$fut || !$s) continue;
@@ -95,7 +95,7 @@ function seo_dados() {
     $terra = $s['c'] ?: $s['n'];
     if ($terra === mb_strtolower($terra)) $terra = mb_convert_case($terra, MB_CASE_TITLE);
     $terra = preg_replace_callback('~ (De|Da|Do|Dos|Das|E) ~u', fn($m) => ' ' . mb_strtolower($m[1]) . ' ', $terra);
-    $lista[$id] = ['n' => $c['n'], 'd' => $fut, 'h' => $c['h'] ?? '', 'p' => $c['p'] ?? '', 'g' => !empty($c['g']), 'i' => $c['i'] ?? '',
+    $lista[$id] = ['n' => $c['n'], 'd' => $fut, 'h' => $c['h'] ?? '', 'p' => $c['p'] ?? '', 'g' => !empty($c['g']), 'b' => empty($c['g']) ? ($c['b'] ?? '') : '', 'i' => $c['i'] ?? '',
       'u' => ($c['u'] ?? '') ?: (($c['pg'] ?? '') ? "https://lagenda.pt/e/{$c['pg']}.html" : ''), 'ar' => $c['ar'], 'cat' => $c['c'] ?? [],
       'sala' => $s['n'] ?? '', 'cid' => $terra, 't' => seo_slug($terra), 'dist' => $s['dist'] ?? '',
       'lat' => $s['lat'] ?? null, 'lon' => $s['lon'] ?? null, 'web' => $s['web'] ?? '', 'mor' => $s['mor'] ?? '',
@@ -194,7 +194,7 @@ function seo_juntar(&$L) {
       elseif (!$px !== !$py) [$fica, $sai] = $px ? [$ids[$i], $ids[$j]] : [$ids[$j], $ids[$i]];
       else [$fica, $sai] = $melhor($y) > $melhor($x) ? [$ids[$j], $ids[$i]] : [$ids[$i], $ids[$j]];
       $L[$fica]['ar'] = array_values(array_unique(array_merge($L[$fica]['ar'], $L[$sai]['ar'])));
-      foreach (['i', 'p', 'h', 'u'] as $k) if (empty($L[$fica][$k]) && !empty($L[$sai][$k])) $L[$fica][$k] = $L[$sai][$k];
+      foreach (['i', 'p', 'h', 'u', 'b'] as $k) if (empty($L[$fica][$k]) && !empty($L[$sai][$k])) $L[$fica][$k] = $L[$sai][$k];
       unset($L[$sai]);
     }
   }
@@ -215,9 +215,10 @@ function seo_eventos($id, $x, $A) {
     'address' => array_filter(['@type' => 'PostalAddress', 'streetAddress' => $x['mor'], 'addressLocality' => $x['cid'], 'addressRegion' => $x['dist'], 'addressCountry' => 'PT'])]
     + ($x['lat'] ? ['geo' => ['@type' => 'GeoCoordinates', 'latitude' => $x['lat'], 'longitude' => $x['lon']]] : []);
   $artistas = array_map(fn($a) => ['@type' => 'MusicGroup', 'name' => $A[$a]['n'], 'url' => "$base/$a"], array_values(array_filter($x['ar'], fn($a) => isset($A[$a]))));
-  $preco = preg_match('~(\d+(?:[.,]\d{1,2})?)\s*(€|eur)~iu', $x['p'], $m) || preg_match('~(?:€|eur)\s*(\d+(?:[.,]\d{1,2})?)~iu', $x['p'], $m) ? str_replace(',', '.', $m[1]) : null;
+  $preco = preco_minimo($x['p']);
   $oferta = $x['g'] ? ['@type' => 'Offer', 'price' => 0, 'priceCurrency' => 'EUR', 'url' => $x['u'] ?: "$base/concerto/$id"]
-    : ($preco !== null || $x['u'] ? array_filter(['@type' => 'Offer', 'price' => $preco, 'priceCurrency' => $preco !== null ? 'EUR' : null, 'url' => $x['u']], fn($v) => $v !== null && $v !== '') : null);
+    : ($preco !== null || $x['u'] ? array_filter(['@type' => 'Offer', 'price' => $preco, 'priceCurrency' => $preco !== null ? 'EUR' : null, 'url' => $x['u'],
+        'availability' => ($x['b'] ?? '') === 'esgotado' ? 'https://schema.org/SoldOut' : (($x['b'] ?? '') === 'ultimos' ? 'https://schema.org/LimitedAvailability' : null)], fn($v) => $v !== null && $v !== '') : null);
   $desc = $x['n'] . ' em ' . seo_onde($x) . ($x['g'] ? '. Entrada livre.' : '.');
   $ev = [];
   foreach ($blocos as [$i, $f]) {
@@ -279,7 +280,7 @@ function pagina_concerto($id) {
   [$gcal, $ics] = seo_cal($x['n'], $x['d'][0], $x['h'], $onde, $x['u']);
   $c = '<h1>' . seo_h($x['n']) . '</h1><p>' . $dias . ($x['h'] ? ' · ' . seo_h($x['h']) : '') . '<br>'
      . ($x['ss'] ? '<a href="/sala/' . seo_h($x['ss']) . '">' . seo_h($x['sala']) . '</a>' . (seo_norm($x['sala']) !== seo_norm($x['cid']) ? ', ' . seo_h($x['cid']) : '') : seo_h($onde)) . '</p>'
-     . ($x['g'] ? '<p>Entrada livre.</p>' : ($x['p'] ? '<p>' . seo_h($x['p']) . '</p>' : ''))
+     . ($x['g'] ? '<p>Entrada livre.</p>' : (($x['b'] || $x['p']) ? '<p>' . implode(' · ', array_filter([estado_bilhetes($x['b']), seo_h(preco_curto($x['p']))])) . '</p>' : ''))
      . ($x['u'] ? '<p><a href="' . seo_h($x['u']) . '" rel="nofollow">Bilhetes e informação</a></p>' : '')
      . '<p>Adicionar ao calendário: <a href="' . seo_h($gcal) . '" rel="nofollow">Google Calendar</a> · <a href="' . seo_h($ics) . '" rel="nofollow">Apple, Outlook e outros (.ics)</a></p>';
   if ($fs = seo_festival_de($id)) $c .= '<p>Faz parte do festival <a href="/festival/' . $fs . '">' . seo_h(seo_fest_lista()[$fs]['n']) . '</a>.</p>';
@@ -290,7 +291,7 @@ function pagina_concerto($id) {
   // o que se pesquisa: «nome + terra», «nome + bilhetes», «nome + data»
   $nm = $mus ? implode(', ', array_map(fn($a) => $A[$a]['n'], array_slice($mus, 0, 2))) : '';
   $desc = ($x['g'] ? 'Entrada livre. ' : '') . seo_data($x['d'][0]) . (count($x['d']) > 1 ? ' (e mais ' . (count($x['d']) - 1) . (count($x['d']) > 2 ? ' datas)' : ' data)') : '') . ($x['h'] ? ', ' . $x['h'] : '') . ", $onde."
-        . ($nm && mb_stripos($x['n'], $nm) === false ? " Com $nm." : '') . ($x['p'] && !$x['g'] ? ' ' . rtrim(mb_substr($x['p'], 0, 40), '. ') . '.' : '')
+        . ($nm && mb_stripos($x['n'], $nm) === false ? " Com $nm." : '') . (!$x['g'] && $x['b'] ? ' ' . estado_bilhetes($x['b']) . '.' : '') . ($x['p'] && !$x['g'] ? ' ' . ucfirst(rtrim(mb_substr(preco_curto($x['p']), 0, 40), '. ')) . '.' : '')
         . ($x['u'] ? ' Hora, bilhetes e mais concertos ' . seo_em($x['cid']) . '.' : ' Hora, morada e mais concertos ' . seo_em($x['cid']) . '.');
   $ev = seo_eventos($id, $x, $A);
   $tit = mb_strlen($x['n']) > 55 ? rtrim(mb_substr($x['n'], 0, 52)) . '…' : $x['n']; $tit = seo_titulo($tit);

@@ -67,14 +67,14 @@ function concertos_do_musico($a, $art) {
         if ($dia < $hoje) continue;
         $k = $dia . '|' . mb_strtolower(mb_substr(($s['n'] ?? '') ?: $c['n'], 0, 20));
         $lista[$k] = ['d' => $dia, 'h' => $c['h'] ?? '', 'n' => $c['n'], 'sala' => $s['n'] ?? '', 'cidade' => $s['c'] ?? '', 'dist' => $s['dist'] ?? '',
-                      'g' => !empty($c['g']), 'p' => $c['p'] ?? '', 'u' => $c['u'] ?? (($c['pg'] ?? '') ? "https://lagenda.pt/e/{$c['pg']}.html" : '')];
+                      'g' => !empty($c['g']), 'p' => $c['p'] ?? '', 'b' => $c['b'] ?? '', 'f' => ($c['f'] ?? '') ?: 'Lagenda', 'u' => $c['u'] ?? (($c['pg'] ?? '') ? "https://lagenda.pt/e/{$c['pg']}.html" : '')];
       }
     }
   }
   $ap = ($cache['aprovadas'] ??= ler_json(pasta_privada() . '/aprovadas.json', []))[$a] ?? [];
   foreach ($ap['concertos'] ?? [] as $c) {
     if ($c['d'] < $hoje) continue;
-    $lista[$c['d'] . '|' . mb_strtolower(mb_substr($c['sala'], 0, 20))] = ['d' => $c['d'], 'h' => $c['h'], 'n' => $nome, 'sala' => $c['sala'], 'cidade' => $c['cidade'], 'g' => !empty($c['g']), 'p' => $c['p'], 'u' => $c['u']];
+    $lista[$c['d'] . '|' . mb_strtolower(mb_substr($c['sala'], 0, 20))] = ['d' => $c['d'], 'h' => $c['h'], 'n' => $nome, 'sala' => $c['sala'], 'cidade' => $c['cidade'], 'g' => !empty($c['g']), 'p' => $c['p'], 'u' => $c['u'], 'f' => 'o próprio músico'];
   }
   // concertos que o próprio músico disse que não são dele ou foram cancelados
   $fora = array_map(fn($c) => chave_esconder($c['d'], $c['sala']), $ap['esconder'] ?? []);
@@ -83,6 +83,24 @@ function concertos_do_musico($a, $art) {
   $lista = array_values($lista);
   return $lista;
 }
+
+// Preço mais barato de um texto de preço, igual a preco() em assets/app.js: «15 a 30 €» → «desde 15 €».
+function preco_numeros($p) {
+  $p = trim((string)$p);
+  if ($p === '' || mb_strlen($p) > 40 || !preg_match('~€|eur~iu', $p)) return [];
+  $p = preg_replace('~\d{1,2}/\d{1,2}(/\d{2,4})?|\d{1,2}\.\d{1,2}\.\d{2,4}~', ' ', $p);
+  preg_match_all('~\d+(?:[.,]\d{1,2})?~', $p, $m);
+  return array_values(array_filter(array_map(fn($n) => (float)str_replace(',', '.', $n), $m[0]), fn($n) => $n > 0 && $n < 9999));
+}
+function preco_minimo($p) { $ns = preco_numeros($p); return $ns ? (string)min($ns) : null; }
+function preco_curto($p) {
+  $p = trim((string)$p); if ($p === '' || stripos($p, 'desde ') === 0) return $p;
+  $ns = preco_numeros($p); if (!$ns) return $p;
+  $lo = min($ns); $t = ($lo == (int)$lo ? (string)(int)$lo : str_replace('.', ',', sprintf('%.2f', $lo))) . ' €';
+  return max($ns) > $lo ? "desde $t" : $t;
+}
+// Estado dos bilhetes, só quando a bilheteira o diz: «esgotado» ou «ultimos».
+function estado_bilhetes($b) { return $b === 'esgotado' ? 'Esgotado' : ($b === 'ultimos' ? 'Últimos bilhetes' : ''); }
 
 function chave_esconder($d, $sala) { return $d . '|' . mb_strtolower(trim((string)$sala)); }
 
@@ -157,7 +175,7 @@ function enviar_link_entrar($em, $a, $intro = '') {
   $fp = fopen("$f.lock", 'c'); flock($fp, LOCK_EX);
   $s = array_filter(ler_json($f, []), fn($x) => $x['exp'] > time());
   $s[$t] = ['email' => strtolower($em), 'exp' => time() + 60 * 86400]; gravar_json($f, $s); flock($fp, LOCK_UN);
-  return enviar_email($em, 'Entrar no Musitu', "Olá,\n\n" . ($intro ?: 'Para entrares e atualizares a página no Musitu, abre esta ligação') . " (vale 60 dias neste navegador):\n" . site_base() . "/entrar.php?t=$t&a=$a\n\nSe não foste tu, ignora esta mensagem.\n\nMusitu · tu e os teus músicos");
+  return enviar_email($em, 'Entrar no Musitu', "Olá,\n\n" . ($intro ?: 'Para entrares no teu painel do Musitu (seguidores, visitas, pôr concertos e atualizar a página), abre esta ligação') . " (vale 60 dias neste navegador):\n" . site_base() . "/entrar.php?t=$t&a=$a\n\nSe não foste tu, ignora esta mensagem.\n\nMusitu · tu e os teus músicos");
 }
 // Géneros (data/generos.json) com o género principal escolhido pelos próprios músicos nas páginas verificadas ou aprovadas.
 function ler_generos() {

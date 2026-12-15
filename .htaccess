@@ -27,6 +27,6 @@ RewriteRule ^([a-z0-9-]+)/$ /$1 [R=301,L]
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME} !-d
 RewriteRule ^([a-z0-9-]+)$ pagina.php?a=$1 [L,QSA]
-<FilesMatch "^(casca|comum|seo|notificar|avisos)\.php$">
+<FilesMatch "^(casca|comum|seo|notificar|avisos|semanal)\.php$">
   Require all denied
 </FilesMatch>

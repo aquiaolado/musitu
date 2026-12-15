@@ -13,7 +13,7 @@ páginas de cada evento que pareça um concerto. Fica só o que é música.
 É incremental: um site com concertos é relido todos os dias; os outros de 7 em 7 dias.
 Grava data/concertos_fontes.json, que o site junta à agenda.
 """
-import concurrent.futures as cf, hashlib, json, os, re, sys, time, urllib.parse
+import calendar, concurrent.futures as cf, hashlib, json, os, re, sys, time, urllib.parse
 from datetime import date, timedelta
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -155,6 +155,53 @@ def sessoes_ticketline(hp):
     return out
 
 
+def esgotados_na_pagina(h, base):
+    """Endereços dos eventos marcados «Esgotado» numa lista de cartões (BOL: <div class="item-montra"> com label-esgotado)."""
+    out = set()
+    for bloco in re.split(r'<div class="item-montra', h)[1:]:
+        if "label-esgotado" in bloco[:4000]:
+            m = re.search(r'href="([^"]*/Comprar/Bilhetes/[^"]+)"', bloco)
+            if m:
+                out.add(junta(base, m[1]).rstrip("/"))
+    return out
+
+
+def marcar_esgotados(h, base, evs):
+    esg = esgotados_na_pagina(h, base)
+    if esg:
+        for e in evs:
+            if str(e.get("url", "")).rstrip("/") in esg:
+                e["_b"] = "esgotado"
+    return evs
+
+
+def bilhetes_ticketline(hp):
+    """Preço mais baixo e esgotado de cada sessão, a partir do calendário (JSON) da página de um evento da Ticketline:
+    {instante unix: (preço mínimo ou None, "esgotado" ou "")}. Só conta como esgotado a marca da própria Ticketline
+    (dynamicFlagList com code «soldout» ou primaryBlockingFlag), não o número de lugares."""
+    out = {}
+    m = re.search(r'data-name="calendar-data">\s*(.*?)\s*</script>', hp, re.S)
+    if not m:
+        return out
+    try:
+        sess = json.loads(m[1])
+    except Exception:
+        return out
+    for x in sess if isinstance(sess, list) else []:
+        try:
+            t = int((x.get("id") or {}).get("datetime") or x.get("startDate"))
+        except Exception:
+            continue
+        try:
+            preco = float(x.get("lowestPrice"))
+        except Exception:
+            preco = None
+        flags = " ".join(str(f.get("code", "")) + " " + str(f.get("name", "")) for f in x.get("dynamicFlagList") or [] if isinstance(f, dict))
+        flags += " " + str(x.get("primaryBlockingFlag") or "")
+        out[t] = (preco if preco and preco < 9999 else None, "esgotado" if re.search(r"sold_?out|esgotad", flags, re.I) else "")
+    return out
+
+
 def ticketline(fonte, cidades, salas, cache_f):
     """Ticketline: a pesquisa por mês (/pesquisa/?month=&year=&page=) tem microdados de cada evento, com a categoria.
     Ficam os de «Música» (não os de «Musical»). A terra vem da página do evento, sessão a sessão: uma digressão
@@ -181,11 +228,12 @@ def ticketline(fonte, cidades, salas, cache_f):
     for e in {e["url"] or e["name"] + e["startDate"]: e for e in brutos}.values():
         sala = e["location"]["name"]
         terra = memo.get(sala) or por_sala.get(norm(sala), "")
-        sess = []
+        sess, bil = [], {}
         if e["url"] and abertas < 200 and time.time() - t0 < 1200 and ("," in sala or not terra):
             abertas += 1
             try:
-                sess = sessoes_ticketline(obter(e["url"], timeout=20)[0])
+                hp = obter(e["url"], timeout=20)[0]
+                sess, bil = sessoes_ticketline(hp), bilhetes_ticketline(hp)
             except Exception:
                 sess = []
             for _, s_, t_ in sess:
@@ -203,6 +251,18 @@ def ticketline(fonte, cidades, salas, cache_f):
                 t_ = " ".join(w if w in ("de", "do", "da", "dos", "das", "e") else w.capitalize() for w in t_.lower().split())
             x = dict(e, startDate=quando, location={"name": s_, "address": {"addressLocality": t_, "addressCountry": "PT"}})
             x["@type"] = "MusicEvent"
+            # preço e esgotado da sessão (o instante da sessão está em UTC no endereço; quando vem da pesquisa, a mais próxima)
+            if bil:
+                try:
+                    alvo = calendar.timegm(time.strptime(quando[:16], "%Y-%m-%dT%H:%M")) if "T" in quando else calendar.timegm(time.strptime(quando[:10] + "T20:00", "%Y-%m-%dT%H:%M"))
+                except Exception:
+                    alvo = None
+                k = min(bil, key=lambda t: abs(t - alvo)) if alvo else None
+                if k is not None and abs(k - alvo) < 36 * 3600:
+                    preco, b = bil[k]
+                    x["offers"] = {"price": preco if preco is not None else "", "availability": "https://schema.org/SoldOut" if b else ""}
+                    if b:
+                        x["_b"] = b
             out.append(x)
     diz(f"Ticketline: {len(brutos)} eventos de música lidos, {abertas} páginas de eventos abertas, {len(out)} sessões")
     return out
@@ -574,7 +634,7 @@ def _ler(chave, fonte, cidades, limite):
     except Exception as e:
         return chave, None, f"site: {type(e).__name__}"
     raiz = "{0.scheme}://{0.netloc}".format(urllib.parse.urlparse(final))
-    brutos = list(jsonld(html))
+    brutos = marcar_esgotados(html, final, list(jsonld(html)))
     # agenda: ligações com «agenda/eventos/programação» no endereço ou no texto
     p = Ligacoes()
     try:
@@ -609,7 +669,7 @@ def _ler(chave, fonte, cidades, limite):
             h = obter(u)[0]
         except Exception:
             continue
-        ach = jsonld(h) or microdados(h, u)
+        ach = marcar_esgotados(h, u, jsonld(h)) or microdados(h, u)
         brutos += ach
         if not ach:
             lidos = agenda_texto(h, u, terra) or eventos_por_ligacoes(h, u, terra)
@@ -779,7 +839,7 @@ def gravar_saida(salas, fontes, cache):
                 perto = min((s for s in salas.values() if s.get("lat")), key=lambda s: (s["lat"] - x["lat"]) ** 2 + (s["lon"] - x["lon"]) ** 2, default={})
                 sl[sk] = {"n": x["sala"] or x["cidade"], "c": x["cidade"] or perto.get("c", ""), "lat": x["lat"], "lon": x["lon"],
                           "dist": perto.get("dist", ""), "web": "", "mor": ""}
-            conc.append({"n": x["n"], "s": "", "c": [], "l": sk, "d": [x["d"]], "h": x["h"], "p": x["p"], "g": x["g"],
+            conc.append({"n": x["n"], "s": "", "c": [], "l": sk, "d": [x["d"]], "h": x["h"], "p": x["p"], "g": x["g"], **({"b": x["b"]} if x.get("b") else {}),
                          "a": [], "i": x.get("i", ""), "pg": "", "u": x["u"], "f": origem})
     # concertos lidos no computador do Paulo (sites que bloqueiam o GitHub: Viral Agenda, AgendaLx, Resident Advisor…)
     try:

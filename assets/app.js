@@ -94,6 +94,18 @@ function filtrar(o = st) {
 }
 
 /* ---------- bilhete ---------- */
+// preço mais barato: «15 a 30 €» → «desde 15 €»; «12 €» fica; texto sem números fica como vem
+function preco(c) {
+  if (c.g) return "Entrada livre";
+  const p = String(c.p || "").trim(); if (!p || /^desde /i.test(p)) return p;
+  if (!/€|eur/i.test(p) || p.length > 40) return p;
+  const ns = [...p.replace(/\d{1,2}\/\d{1,2}(\/\d{2,4})?|\d{1,2}\.\d{1,2}\.\d{2,4}/g, " ").matchAll(/\d+(?:[.,]\d{1,2})?/g)].map(m => parseFloat(m[0].replace(",", "."))).filter(n => n > 0 && n < 9999);
+  if (!ns.length) return p;
+  const lo = Math.min(...ns), t = (Number.isInteger(lo) ? String(lo) : lo.toFixed(2).replace(".", ",")) + " €";
+  return ns.some(n => n > lo) ? "desde " + t : t;
+}
+// «Esgotado» ou «Últimos bilhetes», só quando a bilheteira o diz
+const estadoB = c => c.g ? "" : c.b === "esgotado" ? `<span class="tag esg">Esgotado</span>` : c.b === "ultimos" ? `<span class="tag esg">Últimos bilhetes</span>` : "";
 function rotuloDia(d) { const x = pd(d), dif = Math.round((x - hoje0()) / 864e5); return dif === 0 ? "Hoje" : dif === 1 ? "Amanhã" : WW[x.getDay()]; }
 function bilhete({c, s, d, dist}, semData) {
   const link = c.u || s.web || (c.pg ? `https://lagenda.pt/e/${c.pg}.html` : "");
@@ -106,7 +118,7 @@ function bilhete({c, s, d, dist}, semData) {
   <div><h3><a href="#e-${esc(c.id)}">${esc(c.n)}</a></h3>${c.s && c.s !== c.n ? `<div class="meta">${esc(c.s)}</div>` : ""}${nota ? `<div class="meta">${esc(nota)}</div>` : ""}
   <a class="sala" href="#s-${esc(c.l)}"><svg><use href="#i-pin"/></svg>${esc(s.n)}${s.c && s.c !== s.n ? ", " + esc(s.c) : ""}${dist != null ? ` · ${dist < 1 ? "<1" : Math.round(dist)} km` : ""}</a>
   <div class="linha2">
-    <span class="tag ${c.g ? "livre" : ""}">${c.g ? "Entrada livre" : esc(c.p || "Preço por confirmar")}</span>
+    ${estadoB(c)}<span class="tag ${c.g ? "livre" : ""}">${esc(preco(c) || "Preço por confirmar")}</span>
     ${arts.map(a => `<a class="art ${segue(a) ? "seg" : ""}" href="#a-${esc(a)}">${segue(a) ? `<svg><use href="#i-cor"/></svg>` : ""}${esc(A[a].n)}</a>`).join("")}
     <span class="acoes-t">
       <button class="ic" data-cal="${esc(c.l)}|${esc(d)}|${esc(c.n)}" title="Adicionar ao calendário" aria-label="Adicionar ao calendário"><svg><use href="#i-cal"/></svg></button>
@@ -130,7 +142,7 @@ function cartaz({c, s, d, dist}) {
   <p class="quando">${rotuloDia(d)}, ${x.getDate()} ${M[x.getMonth()]}${mh ? " · " + esc(mh[1]) : ""}</p>
   <h3>${esc(c.n)}</h3>${on ? `<p class="q">Segues este músico</p>` : ""}
   <p>${esc(s.n)}${s.c && s.c !== s.n ? " · " + esc(s.c) : ""}${dist != null ? ` · ${dist < 1 ? "<1" : Math.round(dist)} km` : ""}</p>
-  <p class="${c.g ? "gr" : ""}">${c.g ? "Entrada livre" : esc(c.p || "")}</p></a>`;
+  <p class="${c.g ? "gr" : ""}">${c.b === "esgotado" && !c.g ? `<b class="esg">Esgotado</b> · ` : c.b === "ultimos" && !c.g ? `<b class="esg">Últimos bilhetes</b> · ` : ""}${esc(preco(c))}</p></a>`;
 }
 const bloco = (t, sub, r, mais) => r.length ? `<section class="bloco"><div class="bloco-cab"><div><h2>${t}</h2>${sub ? `<p>${sub}</p>` : ""}</div>${mais || ""}</div><div class="fila">${r.map(cartaz).join("")}</div></section>` : "";
 const verTudo = (q, t = "Ver tudo") => `<a href="#agenda" data-q="${q}">${t}<svg><use href="#i-seta"/></svg></a>`;
@@ -182,7 +194,7 @@ function evento(id) {
     <div class="ev-quando">${WW[x.getDay()]}, ${x.getDate()} de ${MM[x.getMonth()]}${hr ? " · " + esc(hr) : ""}</div>
     <h1>${esc(c.n)}</h1>
     <div class="ev-onde"><a class="sala" href="#s-${esc(c.l)}"><svg><use href="#i-pin"/></svg>${esc(s.n)}${s.c && s.c !== s.n ? ", " + esc(s.c) : ""}</a>${dist != null ? ` · ${Math.round(dist)} km` : ""}</div>
-    <span class="tag ${c.g ? "livre" : ""}">${c.g ? "Entrada livre" : esc(c.p || "Preço por confirmar")}</span>
+    ${estadoB(c)}<span class="tag ${c.g ? "livre" : ""}">${esc(preco(c) || "Preço por confirmar")}</span>
     <div class="botoes" style="margin-top:16px">${link ? `<a class="btn palco" href="${esc(link)}" target="_blank" rel="noopener">${c.g ? "Mais informação" : "Bilhetes e informação"}</a>` : ""}
       <button class="btn" data-cal="${esc(c.l)}|${esc(d)}|${esc(c.n)}"><svg><use href="#i-cal"/></svg>Lembrar-me</button>
       <button class="btn" data-part="${esc(c.n)}|${esc(d)}|${esc(s.n)}|${esc(location.origin + "/concerto/" + c.id)}"><svg><use href="#i-part"/></svg>Partilhar</button></div>
@@ -318,7 +330,7 @@ function ficha(a) {
     <div class="leva-g"><div><b>No telemóvel</b><p>Subscreve e os concertos novos aparecem sozinhos no teu calendário.</p><a class="btn" href="webcal://${location.host}/agenda.php?a=${esc(a)}&f=ics">Subscrever calendário</a></div>
     <div><b>No site da banda</b><p>Cola este código no teu site: a agenda fica sempre atualizada, sem fazeres nada.</p><button class="btn" data-acao="widget-${esc(a)}">Copiar código</button> <a class="ic" href="agenda.php?a=${esc(a)}&f=html" target="_blank" rel="noopener">Ver</a></div>
     <div><b>Endereço curto</b><p>Para a biografia do Instagram ou um cartaz.</p><button class="btn" data-acao="curto-${esc(a)}">${esc(location.host)}/${esc(a)}</button></div></div></section>
-  <section class="leva"><h2>És deste projeto?</h2>${EU.artistas.includes(a) ? `<p class="selo">Estás a gerir esta página (${esc(EU.email)}). As alterações entram logo. <a href="entrar.php?sair">Sair</a></p>` : ED[a]?.verificado ? `<p class="meta">Esta página é gerida pelo próprio projeto. Se fazes parte dele, <a href="#" data-acao="entrar-${esc(a)}">entra com o teu email</a>.</p>` : `<p class="meta">Diz-nos que esta página é tua: depois de confirmarmos, ganha o selo «Verificado» e passas a geri-la sozinho, sem esperar por aprovação. Já tiveste uma alteração aprovada? <a href="#" data-acao="entrar-${esc(a)}">Entra com o teu email</a>.</p>`}
+  <section class="leva"><h2>És deste projeto?</h2>${EU.artistas.includes(a) ? `<p class="selo">Estás a gerir esta página (${esc(EU.email)}). As alterações entram logo. <a href="painel.php?a=${esc(a)}">Abrir o painel</a> (seguidores, visitas e pôr concertos) · <a href="entrar.php?sair">Sair</a></p>` : ED[a]?.verificado ? `<p class="meta">Esta página é gerida pelo próprio projeto. Se fazes parte dele, <a href="#" data-acao="entrar-${esc(a)}">entra com o teu email</a>.</p>` : `<p class="meta">Diz-nos que esta página é tua: depois de confirmarmos, ganha o selo «Verificado» e passas a geri-la sozinho, sem esperar por aprovação. Já tiveste uma alteração aprovada? <a href="#" data-acao="entrar-${esc(a)}">Entra com o teu email</a>.</p>`}
     <div class="botoes">${EU.artistas.includes(a) ? "" : `<button class="btn pri" id="bminha">Esta página é minha</button>`}<button class="btn${EU.artistas.includes(a) ? " pri" : ""}" data-acao="data-${esc(a)}">Acrescentar um concerto</button><button class="btn" id="bedit">Editar esta página</button><button class="btn" onclick="print()">Dossier de imprensa (imprimir ou PDF)</button></div></section>`}
   ${v.fim ? `<p class="credito" style="margin-top:40px">Algo errado nesta página? <a href="#" id="bedit">Corrigir</a></p>` : ""}</div>`;
   Promise.all([fetch("seguir.php?a=" + encodeURIComponent(a)).then(r => r.json()).catch(() => ({})), fetch("vistas.php?a=" + encodeURIComponent(a)).then(r => r.json()).catch(() => ({}))]).then(([r, w]) => {
@@ -364,8 +376,23 @@ function semana() {
   <div class="botoes"><select id="sem-dist" class="btn" aria-label="Distrito"><option value="">Todo o país</option>${dists.map(d => `<option${d === dist ? " selected" : ""}>${esc(d)}</option>`).join("")}</select>
     <button class="btn" data-part="Esta semana ${dist ? "em " + esc(dist) : "em Portugal"}||${r.length} concertos, ${inter}|${location.origin}/semana"><svg><use href="#i-part"/></svg>Partilhar</button></div>
   ${dias.map(g => { const x = pd(g.d); return `<h2 class="sem-dia">${rotuloDia(g.d) === WW[x.getDay()] ? WW[x.getDay()][0].toUpperCase() + WW[x.getDay()].slice(1) : rotuloDia(g.d)}, ${x.getDate()} de ${MM[x.getMonth()]} <small>${g.l.length}</small></h2>${g.l.map(y => bilhete(y)).join("")}`; }).join("")
-    || `<div class="vazio">Nada marcado esta semana${dist ? " em " + esc(dist) : ""}.</div>`}</div>`;
+    || `<div class="vazio">Nada marcado esta semana${dist ? " em " + esc(dist) : ""}.</div>`}<div id="sem-nl"></div></div>`;
+  newsletterForm(dist);
   $("sem-dist").onchange = e => { st.local = e.target.value ? {dist: e.target.value, km: 50} : null; guardaFiltros(); atualizarTopo(); semana(); };
+}
+/* newsletter «Esta semana em Portugal»: só aparece quando o envio já está pronto (newsletter.php?estado) */
+let NL = null;
+function newsletterForm(dist) {
+  const caixa = $("sem-nl"); if (!caixa) return;
+  (NL ||= fetch("newsletter.php?estado").then(r => r.json()).catch(() => ({}))).then(e => {
+    if (!e.pronta || !$("sem-nl")) return;
+    caixa.innerHTML = `<form class="nl"><h2>Recebe a semana por email</h2><p class="meta">Às quintas-feiras, os concertos dos sete dias seguintes${dist ? " no distrito de " + esc(dist) : " em Portugal"}. Só para quem pede; sais num clique.</p>
+      <div class="nl-l"><input type="email" name="email" placeholder="O teu email" required aria-label="O teu email"><input name="website" tabindex="-1" autocomplete="off" class="armadilha" aria-hidden="true"><button class="btn pri">Subscrever</button></div><p class="meta" id="nl-msg" role="status"></p></form>`;
+    caixa.querySelector("form").onsubmit = ev => { ev.preventDefault(); const f = new FormData(ev.target);
+      fetch("newsletter.php", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({email: f.get("email"), z: dist, website: f.get("website")})}).then(r => r.json())
+        .then(r => { if (r.ok) ev.target.innerHTML = r.ja ? `<h2>Já estás inscrito</h2><p class="meta">Recebes a semana às quintas-feiras.</p>` : `<h2>Vê o teu email</h2><p class="meta">Enviámos uma ligação para confirmares (vê também no spam). Sem confirmação não enviamos nada.</p>`; else $("nl-msg").textContent = r.erro || "Não foi possível enviar."; })
+        .catch(() => { $("nl-msg").textContent = "Não foi possível enviar."; }); };
+  });
 }
 function seguidos() {
   const lista = seg.filter(a => A[a]);
@@ -1192,7 +1219,7 @@ Promise.all([json("data/concelhos.json"), json("data/concertos.json"), json("dat
   // o mesmo concerto vindo de fontes ou páginas diferentes: mesmo dia, mesma sala e mesmos músicos (ou mesmo nome) → fica um só
   { const visto = new Map(), chave = c => { const s = S[c.l] || {}; return [c.d.join(","), norm(s.n || "").replace(/[^a-z0-9]/g, "").slice(0, 10) || norm(s.c || ""), c.ar.length ? [...c.ar].sort().join("+") : norm(c.n).replace(/[^a-z0-9]/g, "").slice(0, 18)].join("|"); };
     const melhor = (x, y) => (!!y.i - !!x.i) || (!!y.p - !!x.p) || (!!y.pg - !!x.pg);
-    C = C.filter(c => { const k = chave(c), o = visto.get(k); if (!o) { visto.set(k, c); return true; } if (melhor(o, c) > 0) { Object.assign(o, c); } return false; });
+    C = C.filter(c => { const k = chave(c), o = visto.get(k); if (!o) { visto.set(k, c); return true; } if (melhor(o, c) > 0) { const b = o.b || c.b, p = o.p; Object.assign(o, c); if (b) o.b = b; if (!o.p) o.p = p; } else { if (!o.b && c.b) o.b = c.b; if (!o.p && c.p) o.p = c.p; } return false; });
     // segunda passagem: o mesmo dia e a mesma terra, com títulos que partilham as palavras que contam
     // («Macy Gray» e «Macy Gray - Braga»; «Gala Fado Solidário» e «Gala Solidária de Fado»).
     // Um título genérico («Concerto de Natal») só se junta a outro da mesma sala.
@@ -1222,7 +1249,7 @@ Promise.all([json("data/concelhos.json"), json("data/concertos.json"), json("dat
         : comuns(px, py) >= 2 && comuns(px, py) / Math.min(px.length, py.length) >= 0.6;
       if (!mesmos) continue;
       const [fica, sai] = x.d.length !== y.d.length ? [lo, cu] : !px.length !== !py.length ? (px.length ? [x, y] : [y, x]) : melhor(x, y) > 0 ? [y, x] : [x, y];  // fica o que tem mais datas, ou o título com conteúdo
-      fica.ar = [...new Set([...fica.ar, ...sai.ar])]; for (const k of ["i", "p", "h", "pg"]) if (!fica[k] && sai[k]) fica[k] = sai[k]; fora.add(sai);
+      fica.ar = [...new Set([...fica.ar, ...sai.ar])]; for (const k of ["i", "p", "h", "pg", "b"]) if (!fica[k] && sai[k]) fica[k] = sai[k]; fora.add(sai);
     }
     C = C.filter(c => !fora.has(c));
     porArt = {}; for (const c of C) for (const a of c.ar || []) (porArt[a] ||= []).push(c); }

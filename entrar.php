@@ -18,7 +18,7 @@ if (isset($_GET['t'])) {
   $s = ler_json($f, []);
   if (strlen($t) === 48 && isset($s[$t]) && $s[$t]['exp'] > time()) {
     setcookie('musitu_m', $t, ['expires' => $s[$t]['exp'], 'path' => '/', 'secure' => true, 'httponly' => true, 'samesite' => 'Lax']);
-    header('Location: /#a-' . $a); exit;
+    header('Location: /painel.php' . ($a ? "?a=$a" : '')); exit;  // entra logo no painel
   }
   header('Content-Type: text/html; charset=utf-8');
   exit('<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex"><p style="font:18px system-ui;margin:15vh auto;max-width:520px">Este link já não é válido. Pede outro na página do teu projeto. <a href="/">Voltar ao Musitu</a></p>');

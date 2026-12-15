@@ -14,6 +14,13 @@ if (!empty($_SESSION['ok']) && isset($_POST['email_gestao'])) {
   if ($cfg['email_gestao'] && isset($_POST['teste'])) $msg = enviar_email($cfg['email_gestao'], 'Musitu: teste dos avisos de pedidos', "Este é um email de teste.\n\nA partir de agora recebes aqui um aviso sempre que um músico pedir uma correção ou acrescentar um concerto.\n\n" . site_base() . "/gestao.php\n\nMusitu") ? 'Email de teste enviado. Vê na caixa de entrada (e no spam).' : 'O servidor não conseguiu enviar o email.';
   file_put_contents("$p/avisos.log", date('Y-m-d H:i') . ": teste do aviso de pedidos: " . ($msg ?: 'guardado') . "\n", FILE_APPEND);
 }
+// newsletter: enviar a desta semana só para o email de gestão, para ver como fica
+if (!empty($_SESSION['ok']) && isset($_POST['teste_newsletter'])) {
+  require_once __DIR__ . '/semanal.php';
+  $em = $cfg['email_gestao'] ?? '';
+  if ($em) { $c = nl_conteudo(''); [$t, $hh] = nl_email($c, '', '', site_base() . '/newsletter.php?ver'); $msg = nl_enviar($em, '[teste] ' . nl_assunto($c, ''), $t, $hh) ? "Newsletter de teste enviada para $em." : 'O servidor não conseguiu enviar o email.'; }
+  else $msg = 'Primeiro escreve o email de gestão em «Avisos de pedidos novos».';
+}
 // retirar o selo «verificado» (e quem gere a página deixa de poder alterar sem aprovação)
 if (!empty($_SESSION['ok']) && isset($_POST['retirar_selo'])) {
   $a = preg_replace('~[^a-z0-9-]~', '', $_POST['retirar_selo']);
@@ -45,6 +52,11 @@ if (!empty($_SESSION['ok']) && isset($_POST['acao'], $_POST['id'])) {
 <?php else:
 $fs = glob("$p/pendentes/*.json"); usort($fs, fn($a, $b) => filemtime($a) <=> filemtime($b));
 echo '<p class="m">' . (count($fs) ? '<span class="r">' . count($fs) . ' à espera</span>' : 'Nada à espera') . ' · ' . count(ler_json("$p/alertas.json", [])) . ' pessoas com avisos por email · <a href="?sair">Sair</a></p>';
+$NL = ler_json("$p/newsletter.json", []); $nlok = count(array_filter($NL, fn($x) => !empty($x['ok'])));
+echo '<p class="m">Newsletter «Esta semana»: ' . $nlok . ' confirmados' . (count($NL) > $nlok ? ' (+' . (count($NL) - $nlok) . ' por confirmar)' : '') . ' · '
+  . (remetente() === 'noreply@musitu.pt' ? 'envia às quintas depois das 11h' : '<span class="r">parada até existir a caixa noreply@musitu.pt</span> (formulário escondido)')
+  . ' · <a href="/newsletter.php?ver" target="_blank">ver a desta semana</a> · <form method="post" style="display:inline"><button name="teste_newsletter" value="1" style="min-height:32px;padding:0 12px">Enviar-me um teste</button></form></p>';
+if (is_file("$p/newsletter.log")) echo '<p class="m">Última newsletter: ' . h(implode(' | ', array_slice(file("$p/newsletter.log", FILE_IGNORE_NEW_LINES), -1))) . '</p>';
 if (is_file("$p/avisos.log")) echo '<p class="m">Últimos avisos: ' . h(implode(' | ', array_slice(file("$p/avisos.log", FILE_IGNORE_NEW_LINES), -3))) . '</p>';
 $ARTS = ler_json(__DIR__ . '/data/artistas.json', [])['artistas'] ?? []; $GEN = ler_json(__DIR__ . '/data/generos.json', [])['f'] ?? [];
 $dominio = fn($u) => preg_replace('~^www\.~', '', strtolower(parse_url(preg_match('~^https?://~', (string)$u) ? $u : "https://$u", PHP_URL_HOST) ?: ''));

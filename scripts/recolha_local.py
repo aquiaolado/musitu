@@ -268,7 +268,7 @@ def gravar(por_fonte, salas_musitu):
                 perto = min(perto_de, key=lambda s: (s["lat"] - x["lat"]) ** 2 + (s["lon"] - x["lon"]) ** 2, default={})
                 sl[sk] = {"n": x["sala"] or x["cidade"], "c": x["cidade"] or perto.get("c", ""), "lat": x["lat"], "lon": x["lon"],
                           "dist": perto.get("dist", ""), "web": "", "mor": ""}
-            conc.append({"n": x["n"], "s": "", "c": [], "l": sk, "d": [x["d"]], "h": x["h"], "p": x["p"], "g": x["g"],
+            conc.append({"n": x["n"], "s": "", "c": [], "l": sk, "d": [x["d"]], "h": x["h"], "p": x["p"], "g": x["g"], **({"b": x["b"]} if x.get("b") else {}),
                          "a": [], "i": x.get("i", ""), "pg": "", "u": x["u"], "f": nome_fonte})
     conc.sort(key=lambda c: (c["d"][0], c["h"]))
     json.dump({"gerado": HOJE, "salas": sl, "concertos": conc}, open(SAIDA, "w", encoding="utf-8"),
