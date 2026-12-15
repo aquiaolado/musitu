@@ -3,7 +3,7 @@
 // Mostra quantas pessoas seguem o projeto e de onde, quantas recebem avisos por email e quantas visitas teve a página;
 // deixa pôr concertos à mão e tirar os que não são do projeto ou foram cancelados. As alterações entram logo
 // (como em editar.php para emails de confiança) e o Paulo recebe o aviso habitual.
-require __DIR__ . '/comum.php';
+require __DIR__ . '/pro_comum.php';
 header('Cache-Control: no-store');
 $p = pasta_privada();
 $h = fn($s) => htmlspecialchars((string)$s, ENT_QUOTES, 'UTF-8');
@@ -53,6 +53,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && hash_equals($csrf, (string)($_POST[
   } elseif ($acao === 'outro' || $acao === 'cancelado') {
     $d = preg_match('~^\d{4}-\d{2}-\d{2}$~', $_POST['d'] ?? '') ? $_POST['d'] : '';
     if ($d) $prop['esconder'][] = ['d' => $d, 'sala' => limpa($_POST['sala'] ?? '', 120), 'n' => limpa($_POST['n'] ?? '', 160), 'm' => $acao];
+  } elseif ($acao === 'contrato') {
+    // contacto para programadores (dossiê): entra logo, substitui o anterior (campos vazios apagam)
+    $k = ['email' => filter_var(trim($_POST['email'] ?? ''), FILTER_VALIDATE_EMAIL) ?: '', 'tel' => preg_replace('~[^0-9+ ]~', '', limpa($_POST['tel'] ?? '', 20)),
+          'agencia' => limpa($_POST['agencia'] ?? '', 120), 'zona' => limpa($_POST['zona'] ?? '', 60), 'formacao' => limpa($_POST['formacao'] ?? '', 120),
+          'duracao' => limpa($_POST['duracao'] ?? '', 60), 'disponivel' => limpa($_POST['disponivel'] ?? '', 160), 'cache' => limpa($_POST['cache'] ?? '', 120),
+          'rider' => url_ok($_POST['rider'] ?? '')];
+    $k = array_filter($k) + ['publico' => !empty($_POST['publico']) ? 1 : 0];
+    $fp = fopen("$p/aprovadas.json.lock", 'c'); flock($fp, LOCK_EX);
+    $apx = ler_json("$p/aprovadas.json", []);
+    $apx[$a]['contrato'] = $k; $apx[$a]['editado'] = date('Y-m-d');
+    gravar_json("$p/aprovadas.json", $apx); flock($fp, LOCK_UN);
+    $hist = ler_json("$p/historico.json", []); $hist[] = $prop + ['contrato' => $k, 'decisao' => 'automática']; gravar_json("$p/historico.json", $hist);
+    header('Location: painel.php?a=' . $a . '&feito=contrato#programadores');
+    if (function_exists('fastcgi_finish_request')) fastcgi_finish_request();
+    avisar_gestao(['contrato' => $k] + $prop, true); exit;
   } elseif ($acao === 'retirar') {
     // concerto posto à mão: sai da lista
     $fp = fopen("$p/aprovadas.json.lock", 'c'); flock($fp, LOCK_EX);
@@ -71,6 +86,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && hash_equals($csrf, (string)($_POST[
   }
 }
 if (($_GET['feito'] ?? '') === 'novo') $msg = '<p class="ok">Concerto acrescentado. Já está na página e na agenda.</p>';
+if (($_GET['feito'] ?? '') === 'contrato') $msg = '<p class="ok">Contacto para programadores guardado. Já está no teu dossiê.</p>';
 if (($_GET['feito'] ?? '') === 'tirado') $msg = '<p class="ok">Feito: esse concerto já não aparece na página.</p>';
 
 // ---- números ----
@@ -93,11 +109,11 @@ $c .= '<div class="n"><div><b>' . count($seg) . '</b><span>' . (count($seg) === 
    . '<div><b>' . $avisos . '</b><span>' . ($avisos === 1 ? 'recebe' : 'recebem') . ' email quando anuncias concertos</span></div>'
    . '<div><b>' . (int)($vis[date('Y-m')] ?? 0) . '</b><span>visitas à página este mês</span></div>'
    . '<div><b>' . count($lista) . '</b><span>' . (count($lista) === 1 ? 'concerto marcado' : 'concertos marcados') . '</span></div></div>';
-if ($zonas) $c .= '<p class="zs">De onde são quem te segue: ' . implode(' · ', array_map(fn($z, $n) => $h($z) . ' ' . $n, array_keys(array_slice($zonas, 0, 6, true)), array_slice($zonas, 0, 6, true))) . '</p>';
 if (count($meses) > 1) $c .= '<p class="zs">Visitas por mês: ' . implode(' · ', array_map(fn($k, $n) => $M[(int)substr($k, 5)] . ' ' . $n, array_keys(array_slice($meses, 0, 6, true)), array_slice($meses, 0, 6, true))) . ' · desde o início ' . (int)($vis['t'] ?? 0) . '</p>';
 
 $f = fn($acao, $x, $txt) => '<form method="post" style="display:inline"><input type="hidden" name="k" value="' . $csrf . '"><input type="hidden" name="a" value="' . $h($a) . '"><input type="hidden" name="acao" value="' . $acao . '">'
   . '<input type="hidden" name="d" value="' . $h($x['d']) . '"><input type="hidden" name="sala" value="' . $h($x['sala']) . '"><input type="hidden" name="n" value="' . $h($x['n']) . '"><button>' . $txt . '</button></form>';
+require __DIR__ . '/painel_fas.php';
 $c .= '<h2>Próximos concertos</h2>';
 if ($lista) {
   $c .= '<ul>';
@@ -127,6 +143,7 @@ $c .= '<h2>Pôr um concerto</h2><form method="post" class="novo"><input type="hi
    . '<input name="cidade" placeholder="Terra" aria-label="Terra"><input name="p" placeholder="Preço (ex.: 10 €)" aria-label="Preço"><label class="c"><input type="checkbox" name="g" value="1"> Entrada livre</label>'
    . '<input name="u" type="url" placeholder="Ligação para bilhetes" aria-label="Ligação para bilhetes" style="grid-column:1/-1"><div><button class="sim">Pôr na agenda</button></div></form>';
 
+require __DIR__ . '/painel_prog.php';
 $base = site_base();
 $c .= '<h2>Levar a agenda contigo</h2><p class="m">Caixa com os teus concertos para pôr no site da banda (atualiza-se sozinha):</p>'
    . '<code>' . $h('<iframe src="' . $base . '/agenda.php?a=' . $a . '&f=html" style="width:100%;height:420px;border:0" title="Concertos de ' . $v['n'] . '"></iframe>') . '</code>'

@@ -25,6 +25,9 @@ RewriteRule ^festival/([a-z0-9-]+)/?$ pagina.php?f=$1 [L,QSA]
 RewriteRule ^semana/?$ pagina.php?w=1 [L,QSA]
 RewriteRule ^lancamentos/?$ pagina.php?l=1 [L,QSA]
 RewriteRule ^perto/?$ index.php [L,QSA]
+# área para programadores (programadores.php) e dossiê de imprensa de cada músico (dossie.php)
+RewriteRule ^programadores/?$ programadores.php [L,QSA]
+RewriteRule ^([a-z0-9-]+)/dossie/?$ dossie.php?a=$1 [L,QSA]
 # versão simples em inglês para visitantes (en.php): /en, /en/lisbon, /en/fado, /en/fado/lisbon, /en/concert/<id>
 RewriteRule ^en/?$ en.php [L,QSA]
 RewriteRule ^en/fado/?$ en.php?fado=1 [L,QSA]
@@ -36,7 +39,7 @@ RewriteRule ^([a-z0-9-]+)/$ /$1 [R=301,L]
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME} !-d
 RewriteRule ^([a-z0-9-]+)$ pagina.php?a=$1 [L,QSA]
-<FilesMatch "^(casca|comum|seo|notificar|avisos|semanal)\.php$">
+<FilesMatch "^(casca|comum|seo|notificar|avisos|semanal|pro_comum|painel_fas|painel_prog)\.php$">
   Require all denied
 </FilesMatch>
 # Rapidez: comprimir o texto (páginas, JS, CSS, dados) e guardar imagens e letras no navegador.

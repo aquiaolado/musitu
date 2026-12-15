@@ -35,9 +35,10 @@ function remetente() {
   }
   return $r = !empty($c['ok']) ? 'noreply@musitu.pt' : 'noreply@lagenda.pt';
 }
-function enviar_email($para, $assunto, $texto, $extra = '') {
+function enviar_email($para, $assunto, $texto, $extra = '', $responder = '') {
   $de = remetente();
-  $cab = "From: Musitu <$de>\r\nReply-To: $de\r\nContent-Type: text/plain; charset=UTF-8\r\nContent-Transfer-Encoding: 8bit" . $extra;
+  $responder = filter_var($responder, FILTER_VALIDATE_EMAIL) ?: $de;  // pedidos de programadores: a resposta vai para quem perguntou
+  $cab = "From: Musitu <$de>\r\nReply-To: $responder\r\nContent-Type: text/plain; charset=UTF-8\r\nContent-Transfer-Encoding: 8bit" . $extra;
   return @mail($para, '=?UTF-8?B?' . base64_encode($assunto) . '?=', $texto, $cab, $de === 'noreply@musitu.pt' ? "-f$de" : '');
 }
 // Avisos diários a quem subscreveu (ver avisos.php).

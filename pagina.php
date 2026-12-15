@@ -91,6 +91,7 @@ if (!empty($hi['m'])) {
 }
 $fes = seo_festivais_do($a);
 if ($fes) $c .= '<h2>Festivais</h2><ul>' . implode('', array_map(fn($k, $x) => '<li><a href="/festival/' . $h($k) . '">' . $h($x[0] . ' ' . $x[1]) . '</a> · ' . $h($x[2]) . '</li>', array_keys($fes), $fes)) . '</ul>';
+if (empty($v['fim'])) $c .= '<p><a href="/' . $h($a) . '/dossie">Dossiê de imprensa e contacto para programadores</a></p>';
 $G = ler_generos();
 $gl = array_values(array_unique(array_filter(array_merge([$G['a'][$a] ?? ''], $G['m'][$a] ?? []), fn($k) => isset($G['f'][$k]))));
 if ($gl) $c .= '<p>Géneros: ' . implode(' · ', array_map(fn($k) => '<a href="/genero/' . $k . '">' . $h($G['f'][$k]) . '</a>', $gl)) . '</p>';

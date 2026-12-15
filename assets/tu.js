@@ -149,7 +149,7 @@ function encher(onde) {
     for (const x of d.querySelectorAll("[data-tab]")) x.setAttribute("aria-selected", x === b); $("tu-tg").hidden = b.dataset.tab !== "g"; $("tu-to").hidden = b.dataset.tab !== "o"; };
   // seguir sem mudar de página (alternar() de app.js volta a desenhar a página por trás: só no fim)
   const segAqui = a => { const on = !U.segue(a); const s = U.seg; if (on) s.push(a); else s.splice(s.indexOf(a), 1); U.guarda("seguidos", s);
-    fetch("seguir.php", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({a, id: U.meuId(), on: on ? 1 : 0, dist: U.distLocal()})}).catch(() => {});
+    fetch("seguir.php", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({a, id: U.meuId(), on: on ? 1 : 0, dist: U.distLocal(), conc: U.st.local?.conc || ""})}).catch(() => {});
     U.sincAvisos({a, on: on ? 1 : 0}); U.pushPedir({acao: "seguir", a, on: on ? 1 : 0}); return on; };
   const cartoes = l => l.map(a => `<button type="button" class="tu-c ${U.segue(a) ? "on" : ""}" data-a="${e(a)}" aria-pressed="${U.segue(a)}"><span class="ft">${U.retrato(a)}</span><b>${e(U.A[a].n)}</b></button>`).join("");
   d.addEventListener("click", ev => { const b = ev.target.closest(".tu-c"); if (!b) return; const on = segAqui(b.dataset.a); b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); });

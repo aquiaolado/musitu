@@ -1,6 +1,6 @@
 <?php
 // Conta quem segue cada músico e em que zona (sem guardar quem é a pessoa).
-//   POST {a, id, on, dist}  → regista ou retira
+//   POST {a, id, on, dist, conc}  → regista ou retira (conc: concelho, se a pessoa o escolheu)
 //   GET ?a=slug              → {n, zonas:[[distrito, n], …]}
 require __DIR__ . '/comum.php';
 header('Content-Type: application/json; charset=utf-8');
@@ -21,6 +21,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   if (!empty($d['on'])) $s[$a][$id] = limpa($d['dist'] ?? '', 40); else unset($s[$a][$id]);
   if (empty($s[$a])) unset($s[$a]);
   gravar_json($f, $s);
+  // concelho, quando a pessoa o escolheu (mapa de fãs no painel do músico)
+  $fc = "$p/seguidores_conc.json"; $sc = ler_json($fc, []); $cc = limpa($d['conc'] ?? '', 60);
+  if (!empty($d['on']) && $cc !== '') $sc[$a][$id] = $cc; else unset($sc[$a][$id]);
+  if (empty($sc[$a])) unset($sc[$a]);
+  gravar_json($fc, $sc);
   flock($fp, LOCK_UN);
   exit('{"ok":true}');
 }

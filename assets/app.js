@@ -37,7 +37,7 @@ let seg = le("seguidos", []);
 const segue = a => seg.includes(a);
 function alternar(a) {
   seg = segue(a) ? seg.filter(x => x !== a) : [...seg, a]; guarda("seguidos", seg); aviso(segue(a) ? `A seguir ${A[a].n}` : `Deixaste de seguir ${A[a].n}`);
-  fetch("seguir.php", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({a, id: meuId(), on: segue(a) ? 1 : 0, dist: distLocal()})}).catch(() => {});
+  fetch("seguir.php", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({a, id: meuId(), on: segue(a) ? 1 : 0, dist: distLocal(), conc: st.local?.conc || ""})}).catch(() => {});
   sincAvisos({a, on: segue(a) ? 1 : 0}); pushPedir({acao: "seguir", a, on: segue(a) ? 1 : 0});
   rota();
 }
@@ -548,9 +548,11 @@ function terras(T) {
 
 /* ---------- para contratar ---------- */
 function contratoHTML(a) {
-  const k = ED[a]?.contrato; if (!k || !(k.email || k.tel)) return "";
+  // dossiê para programadores (/nome/dossie): sempre; email e telefone só se o músico os quis à vista, senão o formulário do dossiê
+  if (A[a]?.fim) return "";
+  const k = ED[a]?.contrato || {}, form = k.form || ED[a]?.verificado;
   return `<div class="contrato"><b>Para contratar</b>${k.formacao ? `<p>${esc(k.formacao)}</p>` : ""}${k.zona ? `<p class="meta">Zona: ${esc(k.zona)}</p>` : ""}
-  <div class="botoes">${k.email ? `<a class="btn pri" href="mailto:${esc(k.email)}?subject=${encodeURIComponent("Contratação · " + A[a].n + " (via Musitu)")}">Enviar email</a>` : ""}${k.tel ? `<a class="btn" href="tel:${esc(k.tel.replace(/ /g, ""))}">${esc(k.tel)}</a>` : ""}</div></div>`;
+  <div class="botoes">${k.email ? `<a class="btn pri" href="mailto:${esc(k.email)}?subject=${encodeURIComponent("Contratação · " + A[a].n + " (via Musitu)")}">Enviar email</a>` : form ? `<a class="btn pri" href="/${esc(a)}/dossie#contacto">Contactar</a>` : ""}${k.tel ? `<a class="btn" href="tel:${esc(k.tel.replace(/ /g, ""))}">${esc(k.tel)}</a>` : ""}<a class="btn" href="/${esc(a)}/dossie">Dossiê de imprensa</a></div></div>`;
 }
 /* região e estilos de cada músico, tirados dos concertos (atuais e passados) */
 function perfil(a) {
@@ -1179,6 +1181,7 @@ function rota() {
   for (const s of document.querySelectorAll(".vista")) s.hidden = s.id !== "v-" + v;
   for (const a of $("nav").children) a.classList.toggle("on", a.getAttribute("href") === "#" + (v === "artista" || v === "contratar" || v === "terra" || v === "top" || v === "lancamentos" ? "artistas" : ["sala", "evento", "agenda", "inicio", "semana", "festivais", "festival"].includes(v) ? "concertos" : v === "generos" ? "inicio" : v));
   $("filtros").hidden = !["agenda", "mapa"].includes(v); escreverEndereco();
+  if (v === "contratar") { location.replace("/programadores"); return; }
   if (v === "generos") generos(); else if (v === "inicio") inicio(); else if (v === "evento") evento(h.slice(2)); else if (v === "agenda") agenda(); else if (v === "mapa") vistaMapa(); else if (v === "artistas") artistas(); else if (v === "seguidos") seguidos(); else if (v === "contratar") contratar(); else if (v === "semana") semana(); else if (v === "festivais") festivais(); else if (v === "festival") festival(h.slice(2)); else if (v === "lancamentos") lancamentos(); else if (v === "terra") terra(h === "terras" ? "" : h.slice(2)); else if (v === "artista") ficha(h.slice(2)); else if (v === "top") rankings(h); else sala(h.slice(2));
   if (v === "seguidos" && !LIGOK) carregaLig().then(() => { if (location.hash.startsWith("#seguidos")) rota(); });  // «Apoia os teus» precisa das ligações (Bandcamp)
   try { window.Tu?.vista(v, h); } catch (e) { console.error(e); }
