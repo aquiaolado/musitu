@@ -34,7 +34,7 @@ if not OV_TOKEN and os.environ.get("OPENVERSE_CLIENT_ID") and os.environ.get("OP
             OV_TOKEN = json.loads(_r.read().decode()).get("access_token", "")
     except Exception as _e:
         print(f"Openverse: não deu a chave ({_e})", flush=True)
-SEM_OV = not OV_TOKEN
+SEM_OV = not OV_TOKEN or OV_MAX <= 0
 PARTES = 32
 ANO_HOJE = date.today().year
 
@@ -335,7 +335,9 @@ def fotografias(cat, nome, principal):
 
 
 # ---------- Openverse (fotografias com licença livre do Flickr e de outros arquivos) ----------
-OV_MAX = int(os.environ.get("OPENVERSE_MAX", "2500"))   # pedidos por corrida (o Openverse limita pedidos anónimos por dia)
+# 15 dez 2026: testado em 1521 músicos sem fotografia: 79 «encontrados», quase todos outras coisas com o mesmo nome
+# (pequenos-almoços, processadores, políticos). Desligado: só com OPENVERSE_MAX > 0 e com muito cuidado.
+OV_MAX = int(os.environ.get("OPENVERSE_MAX", "0"))   # pedidos por corrida (o Openverse limita pedidos anónimos por dia)
 OV_LIC = {"by", "by-sa", "cc0", "pdm"}
 MUSICA = re.compile(r"concert|concerto|live|ao vivo|band|banda|festival|music|musica|gig|stage|palco|tour|show|fado|rock|jazz|hip ?hop|rap|metal|punk|dj|singer|cantor|cantora|fadista|guitar|guitarra", re.I)
 _ov = {"n": 0, "pausa": 0.0}
