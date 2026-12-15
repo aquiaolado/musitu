@@ -223,7 +223,7 @@ function pagina_concerto($id) {
 function pagina_genero($g) {
   $g = preg_replace('~[^a-z0-9-]~', '', (string)$g);
   $dados = __DIR__ . '/data';
-  $G = ler_json("$dados/generos.json", []);
+  $G = ler_generos();
   $nome = $G['f'][$g] ?? null;
   if (!$nome) { http_response_code(404); casca('Género não encontrado · Musitu', 'Os músicos portugueses por género.', "/genero/$g"); return; }
   $A = ler_json("$dados/artistas.json", ['artistas' => []])['artistas'] ?? [];

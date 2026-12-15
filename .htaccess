@@ -10,6 +10,8 @@ RewriteRule ^(.*)$ https://musitu.pt/$1 [R=301,L]
 RewriteRule ^robots\.txt$ robots.php [L]
 RewriteRule ^sitemap\.xml$ sitemap.php [L]
 RewriteRule ^index\.html$ index.php [L]
+# géneros com a escolha dos próprios músicos (generos.php junta-a a data/generos.json)
+RewriteRule ^data/generos\.json$ generos.php [L]
 RewriteRule ^terra/([a-z0-9-]+)/?$ pagina.php?t=$1 [L,QSA]
 RewriteRule ^concerto/([a-zA-Z0-9-]+)/?$ pagina.php?c=$1 [L,QSA]
 RewriteRule ^genero/([a-z0-9-]+)/?$ pagina.php?g=$1 [L,QSA]

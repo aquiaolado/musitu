@@ -270,10 +270,10 @@ function ficha(a) {
   const links = ["web", "ig", "fb"].filter(k => v[k]).map(k => `<a href="${esc(URL_[k](v[k]))}" target="_blank" rel="noopener">${LAB[k]}</a>`).join("");
   $("v-artista").innerHTML = `<div class="ficha"><a class="volta" href="#artistas">← Músicos</a>
   <div class="capa"><div><div class="ft">${retrato(a)}</div>${v.img ? `<div class="credito">Fotografia: <a href="https://commons.wikimedia.org/wiki/File:${esc(v.img)}" target="_blank" rel="noopener">Wikimedia Commons</a></div>` : ""}</div>
-  <div><h1>${esc(v.n)}</h1>${v.fim ? `<p class="meta">Já não está em atividade. Fica aqui pela história e pela música que deixou.</p>` : p.length ? `<p class="meta">${p.length} ${p.length === 1 ? "concerto marcado" : "concertos marcados"}</p>` : ""}</div></div>
+  <div><h1>${esc(v.n)}${ED[a]?.verificado ? `<span class="verif" title="Página gerida pelo próprio projeto"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7"/></svg>Verificado</span>` : ""}</h1>${v.fim ? `<p class="meta">Já não está em atividade. Fica aqui pela história e pela música que deixou.</p>` : p.length ? `<p class="meta">${p.length} ${p.length === 1 ? "concerto marcado" : "concertos marcados"}</p>` : ""}</div></div>
   ${v.bio ? `<p class="bio">${esc(v.bio)}</p>` : `<div id="wbio"></div>`}
   ${v.terra ? `<p class="meta">De <a href="#t-${esc(slugT(v.terra))}">${esc(v.terra)}</a></p>` : ""}
-  ${ED[a]?.editado ? `<p class="selo">✓ Página atualizada pelo próprio projeto · ${pd(ED[a].editado).getDate()} ${M[pd(ED[a].editado).getMonth()]} ${pd(ED[a].editado).getFullYear()}</p>` : ""}
+  ${ED[a]?.editado && !ED[a]?.verificado ? `<p class="selo">✓ Página atualizada pelo próprio projeto · ${pd(ED[a].editado).getDate()} ${M[pd(ED[a].editado).getMonth()]} ${pd(ED[a].editado).getFullYear()}</p>` : ""}
   <div class="botoes"><button class="btn ${on ? "on" : "pri"}" data-seg="${esc(a)}"><svg><use href="#i-cor"/></svg>${on ? "A seguir" : "Seguir"}</button>
   ${v.fim ? "" : `<button class="btn" data-acao="email-${esc(a)}"><svg><use href="#i-sino"/></svg>Avisa-me por email</button>`}
   <button class="btn" data-part="${esc(v.n)} no Musitu||| ${esc(location.origin + "/" + a)}"><svg><use href="#i-part"/></svg>Partilhar</button></div>
@@ -289,8 +289,8 @@ function ficha(a) {
     <div class="leva-g"><div><b>No telemóvel</b><p>Subscreve e os concertos novos aparecem sozinhos no teu calendário.</p><a class="btn" href="webcal://${location.host}/agenda.php?a=${esc(a)}&f=ics">Subscrever calendário</a></div>
     <div><b>No site da banda</b><p>Cola este código no teu site: a agenda fica sempre atualizada, sem fazeres nada.</p><button class="btn" data-acao="widget-${esc(a)}">Copiar código</button> <a class="ic" href="agenda.php?a=${esc(a)}&f=html" target="_blank" rel="noopener">Ver</a></div>
     <div><b>Endereço curto</b><p>Para a biografia do Instagram ou um cartaz.</p><button class="btn" data-acao="curto-${esc(a)}">${esc(location.host)}/${esc(a)}</button></div></div></section>
-  <section class="leva"><h2>És deste projeto?</h2>${EU.artistas.includes(a) ? `<p class="selo">Estás a gerir esta página (${esc(EU.email)}). As alterações entram logo. <a href="entrar.php?sair">Sair</a></p>` : `<p class="meta">Atualiza a descrição, as ligações e o contacto para contratação, corrige o que estiver errado ou acrescenta um concerto. A primeira vez é vista pela equipa; depois podes <a href="#" data-acao="entrar-${esc(a)}">entrar com o teu email</a> e as alterações entram logo.</p>`}
-    <div class="botoes"><button class="btn pri" data-acao="data-${esc(a)}">Acrescentar um concerto</button><button class="btn" id="bedit">Editar esta página</button><button class="btn" onclick="print()">Dossier de imprensa (imprimir ou PDF)</button></div></section>`}
+  <section class="leva"><h2>És deste projeto?</h2>${EU.artistas.includes(a) ? `<p class="selo">Estás a gerir esta página (${esc(EU.email)}). As alterações entram logo. <a href="entrar.php?sair">Sair</a></p>` : ED[a]?.verificado ? `<p class="meta">Esta página é gerida pelo próprio projeto. Se fazes parte dele, <a href="#" data-acao="entrar-${esc(a)}">entra com o teu email</a>.</p>` : `<p class="meta">Diz-nos que esta página é tua: depois de confirmarmos, ganha o selo «Verificado» e passas a geri-la sozinho, sem esperar por aprovação. Já tiveste uma alteração aprovada? <a href="#" data-acao="entrar-${esc(a)}">Entra com o teu email</a>.</p>`}
+    <div class="botoes">${EU.artistas.includes(a) ? "" : `<button class="btn pri" id="bminha">Esta página é minha</button>`}<button class="btn${EU.artistas.includes(a) ? " pri" : ""}" data-acao="data-${esc(a)}">Acrescentar um concerto</button><button class="btn" id="bedit">Editar esta página</button><button class="btn" onclick="print()">Dossier de imprensa (imprimir ou PDF)</button></div></section>`}
   ${v.fim ? `<p class="credito" style="margin-top:40px">Algo errado nesta página? <a href="#" id="bedit">Corrigir</a></p>` : ""}</div>`;
   Promise.all([fetch("seguir.php?a=" + encodeURIComponent(a)).then(r => r.json()).catch(() => ({})), fetch("vistas.php?a=" + encodeURIComponent(a)).then(r => r.json()).catch(() => ({}))]).then(([r, w]) => {
     const t = [r.n ? `${r.n} ${r.n === 1 ? "pessoa segue" : "pessoas seguem"}${r.zonas?.length ? " · sobretudo em " + r.zonas.slice(0, 3).map(z => z[0]).join(", ") : ""}` : "", w.mes > 1 ? `${w.mes} visitas este mês` : ""].filter(Boolean).join(" · ");
@@ -301,6 +301,7 @@ function ficha(a) {
     $("wbio").innerHTML = `<p class="bio">${esc(w.extract.length > 700 ? w.extract.slice(0, 680).replace(/\s\S*$/, "") + "…" : w.extract)}</p><p class="credito">Texto da <a href="${esc(w.content_urls?.desktop?.page || "https://pt.wikipedia.org/wiki/" + encodeURIComponent(v.wp))}" target="_blank" rel="noopener">Wikipédia</a> (CC BY-SA). O próprio projeto pode substituí-lo na página.</p>`; }).catch(() => {});
   ouvir(a); arquivo(a); discos(a); parecidos(a);
   if ($("bedit")) $("bedit").onclick = ev => { ev.preventDefault(); editar(a); };
+  if ($("bminha")) $("bminha").onclick = ev => { ev.preventDefault(); reivindicar(a); };
 }
 function sala(l) {
   const s = S[l]; if (!s) { location.hash = "agenda"; return; }
@@ -322,6 +323,38 @@ function seguidos() {
   <h2>Próximos concertos</h2>${r.map(x => bilhete(x, true)).join("") || `<div class="vazio">Nenhum dos músicos que segues tem concertos marcados por agora.</div>`}</div>`;
 }
 
+/* ---------- «Esta página é minha»: o músico pede a página e, confirmado, ganha o selo «Verificado» ---------- */
+const carregaGen = () => GEN ||= fetch("data/generos.json", {cache: "no-cache"}).then(r => r.ok ? r.json() : {}).catch(() => ({}));
+function opcoesGenero(d, a) {
+  carregaGen().then(g => { const sel = d.querySelector(".sel-gen"); if (!sel || !g.f) return;
+    sel.insertAdjacentHTML("beforeend", Object.entries(g.f).sort((x, y) => x[1].localeCompare(y[1], "pt")).map(([k, n]) => `<option value="${esc(k)}">${esc(n)}${g.a?.[a] === k ? " (atual)" : ""}</option>`).join("")); });
+}
+function reivindicar(a) {
+  const v = A[a], d = document.createElement("dialog"); d.className = "ed";
+  d.innerHTML = `<form method="dialog" id="frv"><h2>Esta página é minha</h2>
+  <p class="meta">Confirmamos que fazes parte de ${esc(v.n)} e respondemos por email. Depois a página fica com o selo «Verificado» e as tuas alterações entram logo, sem esperar. O teu email não é publicado.</p>
+  <label>O teu nome<input name="quem" required></label><label>O teu email<input name="email" type="email" required></label>
+  <label>Quem és<select name="papel"><option>Sou do projeto</option><option>Agência ou management</option><option>Editora</option><option>Outro</option></select></label>
+  <label>Onde podemos confirmar? (o site, Instagram ou Facebook oficial onde aparece este email, ou outra forma)<input name="prova" placeholder="https://"></label>
+  <label>Género principal<select name="genero" class="sel-gen"><option value="">Como está</option></select></label>
+  <label>Mensagem para a equipa (opcional)<textarea name="nota" rows="2" maxlength="600"></textarea></label>
+  <input name="website" class="armadilha" tabindex="-1" autocomplete="off">
+  <p id="rv-msg" class="meta"></p><div class="acoes"><button class="btn pri" value="enviar">Enviar pedido</button><button class="btn" value="cancelar" formnovalidate>Cancelar</button></div></form>`;
+  document.body.append(d); d.showModal(); opcoesGenero(d, a);
+  d.querySelector("#frv").addEventListener("submit", ev => {
+    if (ev.submitter?.value !== "enviar") { d.close(); return; }
+    ev.preventDefault();
+    const f = new FormData(ev.target);
+    const corpo = {artista: a, nome: v.n, quem: f.get("quem"), email: f.get("email"), bio: "", lig: {}, contrato: {}, concertos: [], esconder: [], nota: f.get("nota"),
+      genero: f.get("genero") || "", reivindicar: {papel: f.get("papel"), prova: f.get("prova")}, website: f.get("website")};
+    $("rv-msg").textContent = "A enviar…";
+    fetch("editar.php", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(corpo)}).then(r => r.json())
+      .then(r => { if (r.ok) ev.target.innerHTML = `<h2>Pedido enviado</h2><p>Vamos confirmar que és de ${esc(v.n)}. Quando estiver confirmado, recebes no teu email um link para entrares e gerires a página (vê também no spam).</p><div class="acoes"><button class="btn pri" value="cancelar">Fechar</button></div>`; else $("rv-msg").textContent = r.erro || "Não foi possível enviar."; })
+      .catch(() => { $("rv-msg").textContent = "Não foi possível enviar. Tenta outra vez."; });
+  });
+  d.addEventListener("close", () => d.remove());
+}
+
 /* ---------- editar (músicos) ---------- */
 function editar(a) {
   const v = A[a], d = document.createElement("dialog"), pr = proximas(a).slice(0, 20); d.className = "ed";
@@ -337,12 +370,13 @@ function editar(a) {
   <h3>Corrigir</h3><p class="meta">Diz-nos o que está errado nesta página.</p><div class="corr">
   ${pr.length ? `<p class="meta">Concertos que não são vossos ou foram cancelados:</p>${pr.map((x, i) => `<label>${pd(x.d).getDate()} ${M[pd(x.d).getMonth()]} · ${esc(x.c.n)}${x.s.n ? " · " + esc(x.s.n) : ""}<select name="x${i}"><option value="">Está certo</option><option value="outro">Não é nosso</option><option value="cancelado">Foi cancelado</option></select></label>`).join("")}` : ""}
   <label>Terra (concelho onde nasceu ou onde a banda se formou)<input name="terra" value="${esc(v.terra || "")}"></label>
+  <label>Género principal<select name="genero" class="sel-gen"><option value="">Como está</option></select></label>
   ${v.img ? `<label class="chk"><input type="checkbox" name="sem_foto"> A fotografia está errada: retirar</label>` : ""}</div>
   ${v.fim ? "" : `<h3>Acrescentar concertos</h3>${[0, 1, 2].map(linha).join("")}`}
   <label>Outra correção ou mensagem para a equipa<textarea name="nota" rows="2" maxlength="600"></textarea></label>
   <input name="website" class="armadilha" tabindex="-1" autocomplete="off">
   <p id="ed-msg" class="meta"></p><div class="acoes"><button class="btn pri" value="enviar">Enviar</button><button class="btn" value="cancelar" formnovalidate>Cancelar</button></div></form>`;
-  document.body.append(d); d.showModal();
+  document.body.append(d); d.showModal(); opcoesGenero(d, a);
   d.querySelector("#fed").addEventListener("submit", ev => {
     if (ev.submitter?.value !== "enviar") { d.close(); return; }
     ev.preventDefault();
@@ -351,7 +385,7 @@ function editar(a) {
     for (const i of [0, 1, 2]) if (f.get("d" + i) && f.get("sala" + i)) concertos.push({d: f.get("d" + i), h: f.get("h" + i), sala: f.get("sala" + i), cidade: f.get("cidade" + i), p: f.get("p" + i), g: f.get("g" + i) ? 1 : 0, u: f.get("u" + i)});
     const esconder = pr.map((x, i) => ({d: x.d, sala: x.s.n || "", n: x.c.n, m: f.get("x" + i)})).filter(x => x.m), terra = (f.get("terra") || "").trim();
     const contrato = {}; for (const k of ["email", "tel", "zona", "formacao"]) { const x = (f.get("k_" + k) || "").trim(); if (x && x !== (ED[a]?.contrato?.[k] || "")) contrato[k] = x; }
-    const corpo = {artista: a, nome: v.n, contrato, quem: f.get("quem"), email: f.get("email"), bio: (f.get("bio") || "") === (v.bio || "") ? "" : f.get("bio"), lig, concertos, esconder, terra: terra !== (v.terra || "") ? terra : "", sem_foto: f.get("sem_foto") ? 1 : 0, nota: f.get("nota"), website: f.get("website")};
+    const corpo = {artista: a, nome: v.n, contrato, quem: f.get("quem"), email: f.get("email"), bio: (f.get("bio") || "") === (v.bio || "") ? "" : f.get("bio"), lig, concertos, esconder, terra: terra !== (v.terra || "") ? terra : "", sem_foto: f.get("sem_foto") ? 1 : 0, nota: f.get("nota"), genero: f.get("genero") || "", website: f.get("website")};
     $("ed-msg").textContent = "A enviar…";
     fetch("editar.php", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(corpo)}).then(r => r.json())
       .then(r => { if (r.ok && r.aplicado) { aviso("Feito: a página já está atualizada"); setTimeout(() => location.reload(), 900); return; } if (r.ok) ev.target.innerHTML = `<h2>Obrigado!</h2><p>Recebemos as alterações para ${esc(v.n)}. Aparecem no site depois de vistas pela equipa. Depois da primeira aprovação, podes entrar com o teu email e as alterações seguintes entram logo.</p><div class="acoes"><button class="btn pri" value="cancelar">Fechar</button></div>`; else $("ed-msg").textContent = r.erro || "Não foi possível enviar."; })

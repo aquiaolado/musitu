@@ -102,6 +102,9 @@ function aplicar_proposta($pr) {
   }
   if (($pr['terra'] ?? '') !== '') $a['terra'] = $pr['terra'];
   if (!empty($pr['sem_foto'])) $a['sem_foto'] = 1;
+  if (($pr['genero'] ?? '') !== '' && isset(ler_json(__DIR__ . '/data/generos.json', [])['f'][$pr['genero']])) $a['genero'] = $pr['genero'];
+  // «Esta página é minha» aprovado: a página ganha o selo «verificado»
+  if (!empty($pr['reivindicar'])) $a['verificado'] = date('Y-m-d');
   $a['editado'] = date('Y-m-d'); $ap[$pr['artista']] = $a; gravar_json("$p/aprovadas.json", $ap);
   if (!empty($pr['email'])) {
     $cf = ler_json("$p/confiaveis.json", []);
@@ -130,6 +133,8 @@ function avisar_gestao($pr, $aplicado = false) {
   foreach ($pr['esconder'] ?? [] as $c) $l[] = ($c['m'] === 'cancelado' ? 'Cancelado: ' : 'Não é deles: ') . "{$c['d']} · {$c['n']}";
   if (!empty($pr['terra'])) $l[] = "Terra: {$pr['terra']}";
   if (!empty($pr['sem_foto'])) $l[] = 'Retirar a fotografia';
+  if (!empty($pr['genero'])) $l[] = "Género: {$pr['genero']}";
+  if (!empty($pr['reivindicar'])) array_unshift($l, 'Pede para gerir a página (selo «verificado»): ' . ($pr['reivindicar']['papel'] ?? '') . (($pr['reivindicar']['prova'] ?? '') ? ' · prova: ' . $pr['reivindicar']['prova'] : ''));
   if (!empty($pr['nota'])) $l[] = "Nota: {$pr['nota']}";
   $txt = ($aplicado ? "$nome atualizou a página (já está no site, porque o email já foi aprovado antes).\n\n" : "Há um pedido novo de $nome à espera de aprovação.\n\n")
     . 'De: ' . trim(($pr['quem'] ?? '') . ' <' . ($pr['email'] ?? '') . '>') . "\n\n- " . implode("\n- ", $l ?: ['(sem alterações)'])
@@ -137,3 +142,25 @@ function avisar_gestao($pr, $aplicado = false) {
   return enviar_email($em, ($aplicado ? 'Musitu: página atualizada · ' : 'Musitu: pedido novo · ') . $nome, $txt);
 }
 function confia($artista, $email) { return $email && in_array(strtolower($email), ler_json(pasta_privada() . '/confiaveis.json', [])[$artista] ?? [], true); }
+
+// Envia a quem gere a página um link para entrar sem palavra-passe (vale 60 dias nesse navegador).
+function enviar_link_entrar($em, $a, $intro = '') {
+  $f = pasta_privada() . '/sessoes.json'; $t = bin2hex(random_bytes(24));
+  $fp = fopen("$f.lock", 'c'); flock($fp, LOCK_EX);
+  $s = array_filter(ler_json($f, []), fn($x) => $x['exp'] > time());
+  $s[$t] = ['email' => strtolower($em), 'exp' => time() + 60 * 86400]; gravar_json($f, $s); flock($fp, LOCK_UN);
+  return enviar_email($em, 'Entrar no Musitu', "Olá,\n\n" . ($intro ?: 'Para entrares e atualizares a página no Musitu, abre esta ligação') . " (vale 60 dias neste navegador):\n" . site_base() . "/entrar.php?t=$t&a=$a\n\nSe não foste tu, ignora esta mensagem.\n\nMusitu · tu e os teus músicos");
+}
+// Géneros (data/generos.json) com o género principal escolhido pelos próprios músicos nas páginas verificadas ou aprovadas.
+function ler_generos() {
+  static $G = null; if ($G !== null) return $G;
+  $G = ler_json(__DIR__ . '/data/generos.json', []);
+  foreach (ler_json(pasta_privada() . '/aprovadas.json', []) as $a => $x) {
+    $g = $x['genero'] ?? ''; if (!$g || !isset($G['f'][$g]) || ($G['a'][$a] ?? '') === $g) continue;
+    $velho = $G['a'][$a] ?? '';
+    $G['m'][$a] = array_values(array_unique(array_filter(array_merge([$velho], $G['m'][$a] ?? []), fn($k) => $k && $k !== $g)));
+    if (!$G['m'][$a]) unset($G['m'][$a]);
+    $G['a'][$a] = $g;
+  }
+  return $G;
+}

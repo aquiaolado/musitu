@@ -33,12 +33,17 @@ foreach (array_slice($d['esconder'] ?? [], 0, 30) as $c) {
 $k = $d['contrato'] ?? [];
 $contrato = array_filter(['email' => filter_var(trim($k['email'] ?? ''), FILTER_VALIDATE_EMAIL) ?: '', 'tel' => preg_replace('~[^0-9+ ]~', '', limpa($k['tel'] ?? '', 20)),
   'zona' => limpa($k['zona'] ?? '', 60), 'formacao' => limpa($k['formacao'] ?? '', 120), 'nota' => limpa($k['nota'] ?? '', 300)]);
+// «Esta página é minha»: quem é e onde se pode confirmar (o Paulo vê e aprova na gestão)
+$rv = $d['reivindicar'] ?? null;
+$reiv = is_array($rv) ? ['papel' => limpa($rv['papel'] ?? '', 60) ?: 'Do projeto', 'prova' => limpa($rv['prova'] ?? '', 300)] : null;
+$gen = preg_replace('~[^a-z0-9-]~', '', (string)($d['genero'] ?? ''));
+if ($gen && !isset(ler_json(__DIR__ . '/data/generos.json', [])['f'][$gen])) $gen = '';
 $prop = ['id' => bin2hex(random_bytes(6)), 'quando' => date('c'), 'artista' => $artista, 'nome' => limpa($d['nome'] ?? '', 120), 'contrato' => $contrato,
          'email' => $email, 'quem' => limpa($d['quem'] ?? '', 120), 'bio' => limpa($d['bio'] ?? '', 1200), 'lig' => $lig,
-         'concertos' => $conc, 'esconder' => $esconder, 'terra' => limpa($d['terra'] ?? '', 60), 'sem_foto' => !empty($d['sem_foto']) ? 1 : 0, 'nota' => limpa($d['nota'] ?? '', 600)];
+         'concertos' => $conc, 'esconder' => $esconder, 'terra' => limpa($d['terra'] ?? '', 60), 'sem_foto' => !empty($d['sem_foto']) ? 1 : 0, 'nota' => limpa($d['nota'] ?? '', 600), 'genero' => $gen] + ($reiv ? ['reivindicar' => $reiv] : []);
 // quem já teve uma alteração aprovada para este músico e entrou pelo link do email: entra logo
 $quem = sessao_musico();
-if ($quem && confia($artista, $quem)) {
+if ($quem && confia($artista, $quem) && !$reiv) {
   $prop['email'] = $quem;
   aplicar_proposta($prop);
   $hist = ler_json("$p/historico.json", []); $hist[] = $prop + ['decisao' => 'automática']; gravar_json("$p/historico.json", $hist);

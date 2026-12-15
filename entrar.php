@@ -35,11 +35,5 @@ $lim[$ip] = array_values(array_filter($lim[$ip] ?? [], fn($x) => $x > $agora - 3
 if (count($lim[$ip]) >= 5) { http_response_code(429); exit('{"ok":false,"erro":"Demasiados pedidos. Tenta mais tarde."}'); }
 $lim[$ip][] = $agora; gravar_json("$p/limites_entrar.json", $lim);
 // a resposta é sempre a mesma, para não revelar que emails estão associados a que músicos
-if ($em && $a && confia($a, $em)) {
-  $t = bin2hex(random_bytes(24));
-  $fp = fopen("$f.lock", 'c'); flock($fp, LOCK_EX);
-  $s = array_filter(ler_json($f, []), fn($x) => $x['exp'] > time());
-  $s[$t] = ['email' => $em, 'exp' => time() + 60 * 86400]; gravar_json($f, $s); flock($fp, LOCK_UN);
-  enviar_email($em, 'Entrar no Musitu', "Olá,\n\nPara entrares e atualizares a página no Musitu, abre esta ligação (vale 60 dias neste navegador):\n" . site_base() . "/entrar.php?t=$t&a=$a\n\nSe não foste tu, ignora esta mensagem.\n\nMusitu · tu e os teus músicos");
-}
+if ($em && $a && confia($a, $em)) enviar_link_entrar($em, $a);
 echo '{"ok":true}';

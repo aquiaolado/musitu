@@ -250,6 +250,8 @@ dialog .acoes{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
 @media(max-width:900px){.grade{grid-template-columns:repeat(2,minmax(0,1fr));gap:36px 20px}}
 .grelha .letra{grid-column:1/-1;margin:28px 0 0;font-size:32px;border-bottom:1px solid var(--linha);padding-bottom:6px}
 .grelha .letra:first-child{margin-top:0}
+.verif{display:inline-flex;align-items:center;gap:4px;margin-left:12px;vertical-align:middle;font-size:13px;font-weight:500;letter-spacing:.04em;text-transform:uppercase;color:var(--suave)}
+.verif svg{width:15px;height:15px;fill:none;stroke:var(--palco);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .selo{display:inline-block;margin:0 0 10px;font-size:14px;font-weight:600;color:var(--livre)}
 .contrato{border-left:3px solid var(--tinta);padding:4px 0 4px 16px;margin:8px 0 18px}
 .contrato b{font-size:17px}.contrato p{margin:4px 0}

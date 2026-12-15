@@ -28,7 +28,7 @@ $desc = $prox
   ? "Próximo concerto de $n: " . (int)substr($prox['d'], 8) . ' de ' . $M[(int)substr($prox['d'], 5, 2)] . ' em ' . trim($prox['sala'] . ', ' . $prox['cidade'], ', ') . '. ' . count($lista) . ' concertos marcados. Agenda sempre atualizada no Musitu.'
   : (!empty($v['fim']) ? "$n: discos, membros e história, no Musitu, o portal de todos os músicos portugueses." : "Agenda de concertos de $n, sempre atualizada. Segue para saberes quando toca perto de ti.");
 $eventos = []; $feitos = [];
-$c = '<h1>' . $h($n) . '</h1>' . ($bio ? '<p>' . $h($bio) . '</p>' : '');
+$c = '<h1>' . $h($n) . '</h1>' . (!empty($ap['verificado']) ? '<p>Página verificada: gerida pelo próprio projeto.</p>' : '') . ($bio ? '<p>' . $h($bio) . '</p>' : '');
 if ($lista) {
   // cada concerto com ligação para a sua página e dados estruturados completos (sala, morada, bilhetes)
   $meus = array_filter(seo_dados()['c'], fn($y) => in_array($a, $y['ar'], true));
@@ -48,7 +48,7 @@ if ($lista) {
   }
   $c .= '</ul>';
 }
-$G = ler_json("$dados/generos.json", []);
+$G = ler_generos();
 $gl = array_values(array_unique(array_filter(array_merge([$G['a'][$a] ?? ''], $G['m'][$a] ?? []), fn($k) => isset($G['f'][$k]))));
 if ($gl) $c .= '<p>Géneros: ' . implode(' · ', array_map(fn($k) => '<a href="/genero/' . $k . '">' . $h($G['f'][$k]) . '</a>', $gl)) . '</p>';
 // onde ouvir (data/ouvir.json), concertos passados (data/arquivo.json) e músicos parecidos (data/generos.json)
@@ -73,7 +73,7 @@ if ($passados) {
     $c .= '<li>' . (int)substr($d, 8) . ' de ' . $M[(int)substr($d, 5, 2)] . ' de ' . substr($d, 0, 4) . ' · ' . $h(trim($sala . ($terra && $terra !== $sala ? ", $terra" : ''), ', ')) . '</li>';
   $c .= '</ul>';
 }
-$gen = ler_json("$dados/generos.json", []);
+$gen = ler_generos();
 if (!empty($gen['a'][$a])) {
   $gs = fn($s) => array_values(array_filter(array_merge([$gen['a'][$s] ?? ''], $gen['m'][$s] ?? [])));
   $meus = $gs($a); $ter = mb_strtolower($v['terra'] ?? ''); $par = [];

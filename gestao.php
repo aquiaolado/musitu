@@ -14,12 +14,22 @@ if (!empty($_SESSION['ok']) && isset($_POST['email_gestao'])) {
   if ($cfg['email_gestao'] && isset($_POST['teste'])) $msg = enviar_email($cfg['email_gestao'], 'Musitu: teste dos avisos de pedidos', "Este é um email de teste.\n\nA partir de agora recebes aqui um aviso sempre que um músico pedir uma correção ou acrescentar um concerto.\n\n" . site_base() . "/gestao.php\n\nMusitu") ? 'Email de teste enviado. Vê na caixa de entrada (e no spam).' : 'O servidor não conseguiu enviar o email.';
   file_put_contents("$p/avisos.log", date('Y-m-d H:i') . ": teste do aviso de pedidos: " . ($msg ?: 'guardado') . "\n", FILE_APPEND);
 }
+// retirar o selo «verificado» (e quem gere a página deixa de poder alterar sem aprovação)
+if (!empty($_SESSION['ok']) && isset($_POST['retirar_selo'])) {
+  $a = preg_replace('~[^a-z0-9-]~', '', $_POST['retirar_selo']);
+  $ap = ler_json("$p/aprovadas.json", []); if (isset($ap[$a])) { unset($ap[$a]['verificado']); gravar_json("$p/aprovadas.json", $ap); }
+  $cf = ler_json("$p/confiaveis.json", []); unset($cf[$a]); gravar_json("$p/confiaveis.json", $cf);
+  $hist = ler_json("$p/historico.json", []); $hist[] = ['quando' => date('c'), 'artista' => $a, 'decisao' => 'selo retirado']; gravar_json("$p/historico.json", $hist);
+  header('Location: gestao.php'); exit;
+}
 if (!empty($_SESSION['ok']) && isset($_POST['acao'], $_POST['id'])) {
   $id = preg_replace('~[^a-f0-9]~', '', $_POST['id']); $f = "$p/pendentes/$id.json";
   if (is_file($f)) {
     $pr = ler_json($f, []);
     if ($_POST['acao'] === 'aprovar') {
       aplicar_proposta($pr);
+      // quem pediu a página recebe logo o link para entrar e gerir (um só email, para essa pessoa)
+      if (!empty($pr['reivindicar']) && !empty($pr['email'])) enviar_link_entrar($pr['email'], $pr['artista'], 'A página de ' . (($pr['nome'] ?? '') ?: $pr['artista']) . ' no Musitu está agora verificada e é gerida por ti. Para entrares e a atualizares quando quiseres, abre esta ligação');
       $hist = ler_json("$p/historico.json", []); $hist[] = $pr + ['decisao' => 'aprovada']; gravar_json("$p/historico.json", $hist);
     } else { $hist = ler_json("$p/historico.json", []); $hist[] = $pr + ['decisao' => 'rejeitada']; gravar_json("$p/historico.json", $hist); }
     unlink($f);
@@ -35,8 +45,16 @@ if (!empty($_SESSION['ok']) && isset($_POST['acao'], $_POST['id'])) {
 $fs = glob("$p/pendentes/*.json"); usort($fs, fn($a, $b) => filemtime($a) <=> filemtime($b));
 echo '<p class="m">' . (count($fs) ? '<span class="r">' . count($fs) . ' à espera</span>' : 'Nada à espera') . ' · ' . count(ler_json("$p/alertas.json", [])) . ' pessoas com avisos por email · <a href="?sair">Sair</a></p>';
 if (is_file("$p/avisos.log")) echo '<p class="m">Últimos avisos: ' . h(implode(' | ', array_slice(file("$p/avisos.log", FILE_IGNORE_NEW_LINES), -3))) . '</p>';
-foreach ($fs as $f): $pr = ler_json($f, []); ?>
-<div class="p"><b><?= h($pr['nome'] ?: $pr['artista']) ?></b> <span class="m">· <a href="/<?= h($pr['artista']) ?>" target="_blank">ver página</a> · <?= h(substr($pr['quando'], 0, 16)) ?></span>
+$ARTS = ler_json(__DIR__ . '/data/artistas.json', [])['artistas'] ?? []; $GEN = ler_json(__DIR__ . '/data/generos.json', [])['f'] ?? [];
+$dominio = fn($u) => preg_replace('~^www\.~', '', strtolower(parse_url(preg_match('~^https?://~', (string)$u) ? $u : "https://$u", PHP_URL_HOST) ?: ''));
+foreach ($fs as $f): $pr = ler_json($f, []); $rv = $pr['reivindicar'] ?? null; ?>
+<div class="p"><b><?= h($pr['nome'] ?: $pr['artista']) ?></b> <span class="m">· <a href="/<?= h($pr['artista']) ?>" target="_blank">ver página</a> · <?= h(str_replace('T', ' ', substr($pr['quando'], 0, 16))) ?></span><?php if ($rv):
+  // ajuda a confirmar: o domínio do email é o mesmo do site oficial?
+  $de = substr(strrchr($pr['email'], '@'), 1); $web = $ARTS[$pr['artista']]['web'] ?? ''; $bate = $web && $de && $dominio($web) === strtolower($de); ?>
+<p class="t r">Diz que a página é sua · pede o selo «verificado»</p>
+<p><?= h($rv['papel']) ?><?= $rv['prova'] ? ' · Onde confirmar: ' . (preg_match('~^https?://~', $rv['prova']) ? '<a href="' . h($rv['prova']) . '" target="_blank" rel="noopener">' . h($rv['prova']) . '</a>' : h($rv['prova'])) : '' ?></p>
+<p class="m"><?= $bate ? '<b>✓ O email é do mesmo domínio do site oficial</b> (' . h($de) . ').' : 'Confirma que o email aparece no site, no Instagram ou no Facebook oficial, ou responde a esse email a perguntar.' ?><?= $web ? ' Site oficial: <a href="' . h(preg_match('~^https?://~', $web) ? $web : "https://$web") . '" target="_blank" rel="noopener">' . h($dominio($web)) . '</a>' : '' ?></p>
+<?php endif; ?>
 <p class="m">De: <?= h($pr['quem']) ?> &lt;<?= h($pr['email']) ?>&gt;</p>
 <?php if ($pr['bio']): ?><p><?= nl2br(h($pr['bio'])) ?></p><?php endif; ?>
 <?php if ($pr['lig']): ?><ul><?php foreach ($pr['lig'] as $k => $v): ?><li><?= h($k) ?>: <a href="<?= h($v) ?>" target="_blank" rel="noopener"><?= h($v) ?></a></li><?php endforeach; ?></ul><?php endif; ?>
@@ -45,10 +63,15 @@ foreach ($fs as $f): $pr = ler_json($f, []); ?>
 <?php if (!empty($pr['terra'])): ?><li>Terra: <?= h($pr['terra']) ?></li><?php endif; ?>
 <?php if (!empty($pr['sem_foto'])): ?><li>A fotografia está errada: retirar</li><?php endif; ?></ul><?php endif; ?>
 <?php if ($pr['concertos']): ?><p class="t">Concertos novos</p><ul><?php foreach ($pr['concertos'] as $c): ?><li><?= h($c['d'] . ' ' . $c['h'] . ' — ' . $c['sala'] . ', ' . $c['cidade'] . ($c['g'] ? ' · entrada livre' : ($c['p'] ? ' · ' . $c['p'] : ''))) ?></li><?php endforeach; ?></ul><?php endif; ?>
+<?php if (!empty($pr['genero'])): ?><p>Género principal: <?= h($GEN[$pr['genero']] ?? $pr['genero']) ?></p><?php endif; ?>
 <?php if (!empty($pr['contrato'])): ?><p><b>Para contratar:</b> <?= h(implode(' · ', $pr['contrato'])) ?></p><?php endif; ?>
 <?php if ($pr['nota']): ?><p class="m">Nota: <?= h($pr['nota']) ?></p><?php endif; ?>
-<form method="post" style="display:inline"><input type="hidden" name="id" value="<?= h($pr['id']) ?>"><button class="sim" name="acao" value="aprovar">Aprovar</button> <button class="nao" name="acao" value="rejeitar">Rejeitar</button></form></div>
+<form method="post" style="display:inline"><input type="hidden" name="id" value="<?= h($pr['id']) ?>"><button class="sim" name="acao" value="aprovar"><?= $rv ? 'Aprovar e dar o selo' : 'Aprovar' ?></button> <button class="nao" name="acao" value="rejeitar">Rejeitar</button></form></div>
 <?php endforeach; ?>
+<?php $ver = array_filter(ler_json("$p/aprovadas.json", []), fn($x) => !empty($x['verificado'])); $cfv = ler_json("$p/confiaveis.json", []);
+if ($ver): ?><h2>Páginas verificadas (<?= count($ver) ?>)</h2><?php foreach ($ver as $a => $x): ?>
+<form method="post" class="m" style="margin:6px 0"><a href="/<?= h($a) ?>" target="_blank"><?= h($ARTS[$a]['n'] ?? $a) ?></a> · desde <?= h($x['verificado']) ?> · <?= h(implode(', ', $cfv[$a] ?? [])) ?> <button name="retirar_selo" value="<?= h($a) ?>" style="min-height:32px;padding:0 14px" onclick="return confirm('Retirar o selo e o acesso de quem gere esta página?')">Retirar selo</button></form>
+<?php endforeach; endif; ?>
 <h2>Avisos de pedidos novos</h2><p class="m">Recebes um email sempre que chega um pedido. <?= h($msg) ?></p>
 <form method="post"><input type="email" name="email_gestao" value="<?= h($cfg['email_gestao'] ?? '') ?>" placeholder="o teu email" style="min-width:260px"> <button>Guardar</button> <button class="sim" name="teste" value="1">Guardar e enviar teste</button></form>
 <?php
