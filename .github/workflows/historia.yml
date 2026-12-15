@@ -1,0 +1,44 @@
+name: História e fotografias dos músicos
+
+on:
+  schedule:
+    - cron: "41 5 * * *"   # todos os dias às 05:41 UTC, depois do «ouvir» e longe da recolha diária
+  workflow_dispatch:
+    inputs:
+      minutos:
+        description: "Minutos a ler (Wikipédia, Wikidata, Commons)"
+        default: "40"
+      so:
+        description: "Só estes músicos (slugs separados por vírgulas), para testar"
+        default: ""
+
+permissions:
+  contents: write
+
+concurrency:
+  group: recolha
+  cancel-in-progress: false
+
+jobs:
+  historia:
+    runs-on: ubuntu-latest
+    timeout-minutes: 70
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: História (Wikipédia, Wikidata) e fotografias (Wikimedia Commons)
+        run: python3 -u scripts/historia.py
+        env:
+          HISTORIA_MINUTOS: ${{ inputs.minutos || '40' }}
+          HISTORIA_SO: ${{ inputs.so || '' }}
+      - name: Gravar no repositório (o Hostinger publica sozinho)
+        run: |
+          git config user.name "Musitu (recolha)"
+          git config user.email "noreply@github.com"
+          git add data/historia data/_cache_historia.json
+          if git diff --cached --quiet; then echo "Sem novidades."; exit 0; fi
+          git commit -m "História e fotografias: $(date -u +%Y-%m-%d)"
+          git pull --rebase -X theirs origin main
+          git push

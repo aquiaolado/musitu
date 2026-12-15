@@ -36,7 +36,16 @@ $desc = $prox
 $titulo = $prox ? "$n: concertos " . implode(' e ', array_slice($anos, 0, 2)) . ', agenda e bilhetes · Musitu'
   : (!empty($v['fim']) ? "$n: música, história e onde ouvir · Musitu" : "$n: concertos e agenda " . date('Y') . ' · Musitu');
 $eventos = []; $feitos = [];
+// história e fotografias (data/historia/NN.json, feito por scripts/historia.py; NN = soma dos códigos das letras % 32)
+$hi = ler_json(sprintf('%s/historia/%02d.json', $dados, array_sum(array_map('ord', str_split($a))) % 32), [])[$a] ?? [];
+$wpu = !empty($hi['w']) ? 'https://pt.wikipedia.org/wiki/' . rawurlencode(str_replace(' ', '_', $hi['w'])) : '';
+$cred = $wpu ? '<p><small>Texto da <a href="' . $h($wpu) . '" rel="noopener">Wikipédia</a> · CC BY-SA 4.0</small></p>' : '';
 $c = '<h1>' . $h($n) . '</h1>' . (!empty($ap['verificado']) ? '<p>Página verificada: gerida pelo próprio projeto.</p>' : '') . ($bio ? '<p>' . $h($bio) . '</p>' : '');
+if (!$bio && !empty($hi['t'])) $c .= implode('', array_map(fn($p) => '<p>' . $h($p) . '</p>', $hi['t'])) . (empty($hi['h']) ? $cred : '');
+$fac = [];
+if (!empty($hi['ini'])) $fac[] = (!empty($hi['g']) || !empty($hi['m']) ? 'Formados em ' : 'Em atividade desde ') . (int)$hi['ini'] . (!empty($hi['de']) && (!empty($hi['g']) || !empty($hi['m'])) ? ', em ' . $h($hi['de']) : '');
+if (!empty($hi['fim'])) $fac[] = (!empty($hi['g']) || !empty($hi['m']) ? 'Separaram-se em ' : 'Até ') . (int)$hi['fim'];
+if ($fac) $c .= '<p>' . implode(' · ', $fac) . '</p>';
 if ($lista) {
   // cada concerto com ligação para a sua página e dados estruturados completos (sala, morada, bilhetes)
   $meus = array_filter(seo_dados()['c'], fn($y) => in_array($a, $y['ar'], true));
@@ -54,6 +63,21 @@ if ($lista) {
       'performer' => ['@type' => 'MusicGroup', 'name' => $n, 'url' => site_base() . "/$a"], 'url' => $x['u'] ?: site_base() . "/$a"]
       + ($x['g'] ? ['isAccessibleForFree' => true] : []);
   }
+  $c .= '</ul>';
+}
+if (!empty($hi['h'])) {
+  $c .= '<h2>História</h2>';
+  foreach ($hi['h'] as $i => [$tit, $ps]) $c .= ($i === 0 && preg_match('~^hist[oó]ria$~iu', $tit) ? '' : '<h3>' . $h($tit) . '</h3>') . implode('', array_map(fn($p) => '<p>' . $h($p) . '</p>', $ps));
+  $c .= $cred;
+}
+if (!empty($hi['f'])) {
+  $c .= '<h2>Ao longo dos anos</h2>';
+  foreach ($hi['f'] as [$f, $ano, $au, $lic, $lu])
+    $c .= '<figure><a href="https://commons.wikimedia.org/wiki/File:' . $h(rawurlencode(str_replace(' ', '_', $f))) . '" rel="noopener"><img src="https://commons.wikimedia.org/wiki/Special:FilePath/' . $h(rawurlencode($f)) . '?width=480" alt="' . $h("$n em $ano") . '" loading="lazy" width="480"></a><figcaption>' . (int)$ano . ($au ? ' · ' . $h($au) : '') . ' · ' . $h($lic) . ' · Wikimedia Commons</figcaption></figure>';
+}
+if (!empty($hi['m'])) {
+  $c .= '<h2>Membros</h2><ul>';
+  foreach ($hi['m'] as [$mn, $mq, $mi, $mf]) $c .= '<li>' . $h($mn) . (($mi || $mf) ? ' (' . implode('–', array_filter([$mi, $mf])) . ')' : '') . '</li>';
   $c .= '</ul>';
 }
 $G = ler_generos();
@@ -109,5 +133,5 @@ if (!empty($gen['a'][$a])) {
 $mesmo = array_values(array_filter([$v['web'] ?? '', !empty($v['ig']) ? 'https://www.instagram.com/' . $v['ig'] : '', !empty($v['fb']) ? 'https://www.facebook.com/' . $v['fb'] : '',
   !empty($v['sp']) ? 'https://open.spotify.com/artist/' . $v['sp'] : '', !empty($v['q']) ? 'https://www.wikidata.org/wiki/' . $v['q'] : '', !empty($v['mb']) ? 'https://musicbrainz.org/artist/' . $v['mb'] : '']));
 $mesmo = array_values(array_unique(array_merge($mesmo, array_values($ouvir))));
-$ld = ['@context' => 'https://schema.org', '@type' => 'MusicGroup', 'name' => $n, 'url' => site_base() . "/$a", 'sameAs' => $mesmo] + ($foto($v) ? ['image' => $foto($v)] : []) + ($bio ? ['description' => $bio] : []) + ($eventos ? ['event' => array_slice($eventos, 0, 30)] : []) + ($gl ? ['genre' => array_map(fn($k) => $G['f'][$k], $gl)] : []);
+$ld = ['@context' => 'https://schema.org', '@type' => 'MusicGroup', 'name' => $n, 'url' => site_base() . "/$a", 'sameAs' => $mesmo] + ($foto($v) ? ['image' => $foto($v)] : []) + ($bio ? ['description' => $bio] : (!empty($hi['t'][0]) ? ['description' => $hi['t'][0]] : [])) + (!empty($hi['ini']) ? ['foundingDate' => (string)$hi['ini']] : []) + (!empty($hi['f']) ? ['image' => array_values(array_filter(array_merge([$foto($v)], array_map(fn($x) => 'https://commons.wikimedia.org/wiki/Special:FilePath/' . rawurlencode($x[0]) . '?width=800', array_slice($hi['f'], -3)))))] : []) + ($eventos ? ['event' => array_slice($eventos, 0, 30)] : []) + ($gl ? ['genre' => array_map(fn($k) => $G['f'][$k], $gl)] : []);
 casca($titulo, $desc, "/$a", $c, $ld, $foto($v));

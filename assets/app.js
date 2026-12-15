@@ -47,7 +47,7 @@ function distLocal() {
   const L = st.local; if (!L) return ""; if (L.dist) return L.dist;
   let m = null, md = 1e9; for (const s of Object.values(S)) if (s.lat && s.dist) { const d = hv([L.lat, L.lon], [s.lat, s.lon]); if (d < md) { md = d; m = s.dist; } } return m || "";
 }
-let ED = {}, ARQ = null, PORMB = {}, EU = {email: "", artistas: []};
+let ED = {}, ARQ = null, PORMB = {}, PORQ = {}, EU = {email: "", artistas: []};
 fetch("entrar.php?quem", {cache: "no-store"}).then(r => r.json()).then(r => { EU = r; if (EU.email && location.hash.startsWith("#a-")) rota(); }).catch(() => {});
 function entrar(a) {
   const d = document.createElement("dialog");
@@ -272,7 +272,7 @@ function ficha(a) {
   <div class="capa"><div><div class="ft">${retrato(a)}</div>${v.img ? `<div class="credito">Fotografia: <a href="https://commons.wikimedia.org/wiki/File:${esc(v.img)}" target="_blank" rel="noopener">Wikimedia Commons</a></div>` : ""}</div>
   <div><h1>${esc(v.n)}${ED[a]?.verificado ? `<span class="verif" title="Página gerida pelo próprio projeto"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7"/></svg>Verificado</span>` : ""}</h1>${v.fim ? `<p class="meta">Já não está em atividade. Fica aqui pela história e pela música que deixou.</p>` : p.length ? `<p class="meta">${p.length} ${p.length === 1 ? "concerto marcado" : "concertos marcados"}</p>` : ""}</div></div>
   ${v.bio ? `<p class="bio">${esc(v.bio)}</p>` : `<div id="wbio"></div>`}
-  ${v.terra ? `<p class="meta">De <a href="#t-${esc(slugT(v.terra))}">${esc(v.terra)}</a></p>` : ""}
+  ${v.terra ? `<p class="meta">De <a href="#t-${esc(slugT(v.terra))}">${esc(v.terra)}</a></p>` : ""}<p class="meta" id="factos"></p>
   ${ED[a]?.editado && !ED[a]?.verificado ? `<p class="selo">✓ Página atualizada pelo próprio projeto · ${pd(ED[a].editado).getDate()} ${M[pd(ED[a].editado).getMonth()]} ${pd(ED[a].editado).getFullYear()}</p>` : ""}
   <div class="botoes"><button class="btn ${on ? "on" : "pri"}" data-seg="${esc(a)}"><svg><use href="#i-cor"/></svg>${on ? "A seguir" : "Seguir"}</button>
   ${v.fim ? "" : `<button class="btn" data-acao="email-${esc(a)}"><svg><use href="#i-sino"/></svg>Avisa-me por email</button>`}
@@ -284,7 +284,7 @@ function ficha(a) {
   ${prox ? `<a class="prox" href="#e-${esc(prox.c.id)}"><div class="d"><b>${pd(prox.d).getDate()}</b><span>${M[pd(prox.d).getMonth()]}</span></div><div><small>Próximo concerto · ${rotuloDia(prox.d)}</small><strong>${esc(prox.c.n)}</strong>${esc(prox.s.n)}${prox.s.c ? ", " + esc(prox.s.c) : ""}</div></a>` : ""}
   ${v.fim ? "" : `<h2>${p.length ? `Todos os concertos (${p.length})` : "Sem concertos marcados"}</h2>
   ${p.map(x => bilhete(x, true)).join("") || `<div class="vazio">Quando houver datas novas aparecem aqui.${on ? "" : " Segue para as veres primeiro na tua agenda."}</div>`}`}
-  <div id="arq"></div><div id="mbz"></div><div id="parec"></div>
+  <div id="hist"></div><div id="fotos"></div><div id="arq"></div><div id="mbz"></div><div id="parec"></div>
   ${v.fim ? "" : `<section class="leva"><h2>Leva esta agenda contigo</h2>
     <div class="leva-g"><div><b>No telemóvel</b><p>Subscreve e os concertos novos aparecem sozinhos no teu calendário.</p><a class="btn" href="webcal://${location.host}/agenda.php?a=${esc(a)}&f=ics">Subscrever calendário</a></div>
     <div><b>No site da banda</b><p>Cola este código no teu site: a agenda fica sempre atualizada, sem fazeres nada.</p><button class="btn" data-acao="widget-${esc(a)}">Copiar código</button> <a class="ic" href="agenda.php?a=${esc(a)}&f=html" target="_blank" rel="noopener">Ver</a></div>
@@ -296,8 +296,9 @@ function ficha(a) {
     const t = [r.n ? `${r.n} ${r.n === 1 ? "pessoa segue" : "pessoas seguem"}${r.zonas?.length ? " · sobretudo em " + r.zonas.slice(0, 3).map(z => z[0]).join(", ") : ""}` : "", w.mes > 1 ? `${w.mes} visitas este mês` : ""].filter(Boolean).join(" · ");
     if (t && $("segs")) $("segs").textContent = t; });
   if (!ficha.contou?.[a]) { (ficha.contou ||= {})[a] = 1; fetch("vistas.php", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({a})}).catch(() => {}); }
+  historia(a);
   if (!v.bio && v.wp) fetch("https://pt.wikipedia.org/api/rest_v1/page/summary/" + encodeURIComponent(v.wp.replace(/ /g, "_"))).then(r => r.ok ? r.json() : null).then(w => {
-    if (!w?.extract || !$("wbio") || location.hash !== "#a-" + a) return;
+    if (!w?.extract || !$("wbio") || $("wbio").childElementCount || location.hash !== "#a-" + a) return;
     $("wbio").innerHTML = `<p class="bio">${esc(w.extract.length > 700 ? w.extract.slice(0, 680).replace(/\s\S*$/, "") + "…" : w.extract)}</p><p class="credito">Texto da <a href="${esc(w.content_urls?.desktop?.page || "https://pt.wikipedia.org/wiki/" + encodeURIComponent(v.wp))}" target="_blank" rel="noopener">Wikipédia</a> (CC BY-SA). O próprio projeto pode substituí-lo na página.</p>`; }).catch(() => {});
   ouvir(a); arquivo(a); discos(a); parecidos(a);
   if ($("bedit")) $("bedit").onclick = ev => { ev.preventDefault(); editar(a); };
@@ -547,6 +548,50 @@ function parecidos(a) {
   });
 }
 
+/* história e fotografias ao longo dos anos: data/historia/NN.json (scripts/historia.py)
+   texto da Wikipédia, factos da Wikidata, fotografias da Wikimedia Commons; NN = soma dos códigos das letras % 32 */
+const HP = {};
+const parteH = a => String([...a].reduce((t, c) => t + c.charCodeAt(0), 0) % 32).padStart(2, "0");
+function hist(a) { const n = parteH(a); return (HP[n] ||= fetch(`data/historia/${n}.json`, {cache: "no-cache"}).then(r => r.ok ? r.json() : {}).catch(() => ({}))).then(x => x[a] || null); }
+const FOTO_C = (f, w) => `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(f)}?width=${w}`;
+const wpUrl = t => "https://pt.wikipedia.org/wiki/" + encodeURIComponent(t.replace(/ /g, "_"));
+function factos(a, h, mbx) {
+  const el = $("factos"), v = A[a]; if (!el) return;
+  const ini = h?.ini || mbx?.ini, fim = h?.fim || mbx?.fim || null, de = h?.de || mbx?.de, grupo = h?.g || h?.m?.length || mbx?.grupo;
+  if (!ini && !de) return;
+  const t = [];
+  const ondeF = de && grupo && !v.terra;  // a terra do Musitu já aparece por cima
+  if (ini) t.push(`${grupo ? "Formados em" : "Em atividade desde"} ${ini}${ondeF ? ", em " + esc(de) : ""}`);
+  else if (ondeF) t.push(`Formados em ${esc(de)}`);
+  if (fim && (v.fim || h?.fim)) t.push(`${grupo ? "Separaram-se em" : "Até"} ${fim}`);
+  if (ini && !(v.fim || h?.fim)) { const n = new Date().getFullYear() - ini; if (n > 1) t.push(`${n} anos de música`); }
+  el.innerHTML = t.join(" · ");
+}
+function historia(a) {
+  hist(a).then(h => {
+    const v = A[a]; if (!h || !v || location.hash !== "#a-" + a) return;
+    historia.h = {a, h};
+    factos(a, h, discos.mbx?.[a]);
+    const cred = h.w ? `<p class="credito">Texto da <a href="${esc(wpUrl(h.w))}" target="_blank" rel="noopener">Wikipédia</a>, escrito pelos seus <a href="${esc("https://pt.wikipedia.org/w/index.php?action=history&title=" + encodeURIComponent(h.w))}" target="_blank" rel="noopener">autores</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.pt" target="_blank" rel="noopener">CC BY-SA 4.0</a>. O próprio projeto pode substituí-lo na página.</p>` : "";
+    if (!v.bio && h.t?.length && $("wbio")) $("wbio").innerHTML = h.t.map(p => `<p class="bio">${esc(p)}</p>`).join("") + (h.h?.length ? "" : cred);
+    if (h.h?.length && $("hist")) {
+      const corpo = h.h.map(([t, ps], i) => `${i === 0 && /^hist[oó]ria$/i.test(t) ? "" : `<h3>${esc(t)}</h3>`}${ps.map(p => `<p>${esc(p)}</p>`).join("")}`).join("");
+      $("hist").innerHTML = `<h2>História</h2><div class="historia"><div class="txt fechado">${corpo}</div><button class="btn ler-mais" type="button">Ler a história toda</button>
+        <p class="credito"><a href="${esc(wpUrl(h.w))}" target="_blank" rel="noopener">Continua na Wikipédia</a></p>${cred}</div>`;
+      const txt = $("hist").querySelector(".txt"), b = $("hist").querySelector(".ler-mais");
+      if (txt.scrollHeight <= txt.clientHeight + 40) { txt.classList.remove("fechado"); b.remove(); }
+      else b.onclick = () => { txt.classList.remove("fechado"); b.remove(); };
+    }
+    if (h.f?.length && $("fotos")) {
+      const anos = [...new Set(h.f.map(f => f[1]))];
+      $("fotos").innerHTML = `<h2>Ao longo dos anos</h2><p class="meta">${anos.length > 1 ? `De ${anos[0]} a ${anos[anos.length - 1]}, em ${h.f.length} fotografias.` : `${h.f.length === 1 ? "Uma fotografia" : h.f.length + " fotografias"} de ${anos[0]}.`}</p>
+      <div class="fila galeria">${h.f.map(([f, ano, au, lic, lu]) => `<figure><a href="https://commons.wikimedia.org/wiki/File:${esc(encodeURIComponent(f.replace(/ /g, "_")))}" target="_blank" rel="noopener"><img src="${esc(FOTO_C(f, 480))}" alt="${esc(v.n)} em ${ano}" loading="lazy" onerror="this.closest('figure').remove()"></a>
+        <figcaption><b>${ano}</b><span>${au ? esc(au) + " · " : ""}${lu ? `<a href="${esc(lu)}" target="_blank" rel="noopener">${esc(lic)}</a>` : esc(lic)}</span></figcaption></figure>`).join("")}</div>
+      <p class="credito">Fotografias da <a href="https://commons.wikimedia.org/" target="_blank" rel="noopener">Wikimedia Commons</a>, com o autor e a licença de cada uma. Tens fotografias tuas? Podes partilhá-las lá.</p>`;
+    }
+  });
+}
+
 const pausa = ms => new Promise(r => setTimeout(r, ms));
 async function mb(url) {
   const k = "mb:" + url, c = le(k, null); if (c && c.t > Date.now() - 7 * 864e5) return c.d;
@@ -555,8 +600,8 @@ async function mb(url) {
 }
 const MBH = {};
 async function discos(a) {
-  const v = A[a]; if (!(v?.mb || v?.dg) || !$("mbz")) return;
-  if (MBH[a] != null) { $("mbz").innerHTML = MBH[a]; return; }
+  const v = A[a]; if (!(v?.mb || v?.dg || v?.q) || !$("mbz")) return;
+  if (MBH[a] != null) { $("mbz").innerHTML = MBH[a]; if (discos.mbx?.[a]?.grupo) factos(a, historia.h?.a === a ? historia.h.h : null, discos.mbx[a]); return; }
   if (discos.a === a) return; discos.a = a; // já está a ser pedido
   try {
     // a MusicBrainz recusa pedidos quando está ocupada: cada pedido tenta duas vezes e um não impede o outro
@@ -569,11 +614,28 @@ async function discos(a) {
     const membros = mem.filter(r => r.direction === "backward"), bandas = mem.filter(r => r.direction === "forward");
     const ds = (rg["release-groups"] || []).filter(x => !(x["secondary-types"] || []).length).sort((x, y) => (x["first-release-date"] || "9").localeCompare(y["first-release-date"] || "9"));
     let h = "";
-    if (membros.length) h += `<h2>Membros</h2><ul class="arq">${membros.map(r => `<li><span>${anos(r) || ""}</span>${nome(r)}${(r.attributes || []).length ? ` · ${esc(r.attributes.join(", "))}` : ""}</li>`).join("")}</ul>`;
+    const ls = rel["life-span"] || {};
+    (discos.mbx ||= {})[a] = {ini: +(ls.begin || "").slice(0, 4) || null, fim: +(ls.end || "").slice(0, 4) || null, de: rel["begin-area"]?.name || "", grupo: rel.type === "Group"};
+    if (rel.type === "Group" || rel.type === "Orchestra" || rel.type === "Choir") factos(a, historia.h?.a === a ? historia.h.h : null, discos.mbx[a]);
+    const liM = r => `<li><span>${anos(r) || ""}</span>${nome(r)}${(r.attributes || []).length ? ` · ${esc(r.attributes.join(", "))}` : ""}</li>`;
+    const ini = r => r.begin || "9999", antigo = r => r.ended || r.end;
+    const atuais = membros.filter(r => !antigo(r)).sort((x, y) => ini(x).localeCompare(ini(y))), antigos = membros.filter(antigo).sort((x, y) => ini(x).localeCompare(ini(y)));
+    if (atuais.length) h += `<h2>${v.fim ? "Membros" : antigos.length ? "Membros atuais" : "Membros"}</h2><ul class="arq">${atuais.map(liM).join("")}</ul>`;
+    if (antigos.length) h += `<h2>${atuais.length && !v.fim ? "Antigos membros" : "Membros"}</h2><ul class="arq">${antigos.map(liM).join("")}</ul>`;
+    let wdM = false;
+    if (!membros.length) { const hw = await hist(a);
+      if (hw?.m?.length) {
+        const nomeQ = ([n, q]) => PORQ[q] ? `<a href="#a-${esc(PORQ[q])}">${esc(n)}</a>` : esc(n), anosQ = ([, , i, f]) => [i, f].filter(Boolean).join("–") || "";
+        const at = hw.m.filter(m => !m[3]), an = hw.m.filter(m => m[3]);
+        if (at.length) h += `<h2>${an.length && !v.fim ? "Membros atuais" : "Membros"}</h2><ul class="arq">${at.map(m => `<li><span>${anosQ(m)}</span>${nomeQ(m)}</li>`).join("")}</ul>`;
+        if (an.length) h += `<h2>${at.length && !v.fim ? "Antigos membros" : "Membros"}</h2><ul class="arq">${an.map(m => `<li><span>${anosQ(m)}</span>${nomeQ(m)}</li>`).join("")}</ul>`;
+        wdM = true;
+        if (at.length || an.length) h += `<p class="credito">Membros: <a href="https://www.wikidata.org/wiki/${esc(v.q)}" target="_blank" rel="noopener">Wikidata</a>.</p>`;
+      } }
     if (bandas.length) h += `<h2>Fez parte de</h2><ul class="arq">${bandas.map(r => `<li><span>${anos(r) || ""}</span>${nome(r)}</li>`).join("")}</ul>`;
     if (ds.length) h += `<h2>Discos</h2><ul class="arq">${ds.map(x => `<li><span>${(x["first-release-date"] || "").slice(0, 4)}</span>${esc(x.title)}${x["primary-type"] === "EP" ? " · EP" : ""}</li>`).join("")}</ul>`;
-    if (h) h += `<p class="credito">Discos e membros: <a href="https://musicbrainz.org/artist/${esc(v.mb)}" target="_blank" rel="noopener">MusicBrainz</a>. Falta alguma coisa? Qualquer pessoa pode acrescentar lá.</p>`;
-    if (v.dg && !ds.length) h += await discogsHtml(v, !membros.length && !bandas.length);
+    if (membros.length || bandas.length || ds.length) h += `<p class="credito">Discos e membros: <a href="https://musicbrainz.org/artist/${esc(v.mb)}" target="_blank" rel="noopener">MusicBrainz</a>. Falta alguma coisa? Qualquer pessoa pode acrescentar lá.</p>`;
+    if (v.dg && !ds.length) h += await discogsHtml(v, !membros.length && !bandas.length && !wdM);
     if (h) MBH[a] = h;
     if (h && location.hash === "#a-" + a && $("mbz")) $("mbz").innerHTML = MBH[a];
   } catch (e) {}
@@ -896,7 +958,7 @@ Promise.all([json("data/concelhos.json"), json("data/concertos.json"), json("dat
     C = C.filter(c => !fora.has(c));
     porArt = {}; for (const c of C) for (const a of c.ar || []) (porArt[a] ||= []).push(c); }
   ED = de || {};
-  for (const [k, v] of Object.entries(A)) if (v.mb) PORMB[v.mb] = k;
+  for (const [k, v] of Object.entries(A)) { if (v.mb) PORMB[v.mb] = k; if (v.q) PORQ[v.q] = k; }
   if (de) {
     const centro = {}; for (const x of Object.values(S)) if (x.lat && x.c) { const k = norm(x.c), q = centro[k] ||= [0, 0, 0, x.dist]; q[0] += x.lat; q[1] += x.lon; q[2]++; }
     for (const [a, e] of Object.entries(de)) {
