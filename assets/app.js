@@ -251,18 +251,28 @@ function proximas(a) {
   const h = somar(0);
   return (porArt[a] || []).map(c => ({c, s: S[c.l], d: c.d.find(x => x >= h), dist: null})).filter(x => x.d && x.s).sort((x, y) => x.d.localeCompare(y.d));
 }
+/* lista de músicos: por omissão os mais conhecidos (data/ordem.json, scripts/ordem.py); outras ordens à escolha */
+let ORD = null, ordemArt = le("ordem-art", "con");
+const carregaOrd = () => ORD ||= fetch("data/ordem.json", {cache: "no-cache"}).then(r => r.ok ? r.json() : {}).catch(() => ({})).then(x => x.o || {});
 function artistas() {
-  const so = $("so-datas").checked;
-  const l = Object.entries(A).map(([k, v]) => [k, v, proximas(k).length]).filter(x => !so || x[2])
-    .map(x => { const c = norm(x[1].n).replace(/[^a-z0-9 ]/g, "").trim(); x.push(/^[a-z]/.test(c) ? c : "~" + c); return x; }).sort((x, y) => x[3] < y[3] ? -1 : x[3] > y[3] ? 1 : 0);
-  $("c-art").textContent = `${l.length.toLocaleString("pt-PT")} músicos e bandas, por ordem alfabética.`;
-  let ult = "";
-  $("l-art").innerHTML = l.slice(0, limArt).map(([k, v, n, ch]) => {
-    const le = (ch || "#")[0], L = /[a-z]/.test(le) ? le.toUpperCase() : "#";
-    const cab = L !== ult ? `<h2 class="letra">${L}</h2>` : ""; ult = L;
-    return cab + cartao(k, (segue(k) ? "A seguir · " : "") + (n ? `${n} ${n === 1 ? "concerto" : "concertos"}` : v.fim ? "Histórico" : "Sem datas marcadas"));
-  }).join("");
-  $("mais-art").hidden = l.length <= limArt;
+  carregaOrd().then(O => {
+    const so = $("so-datas").checked, modo = ordemArt, n = {};
+    const base = Object.keys(A).filter(k => { n[k] = proximas(k).length; return !so || n[k]; });
+    const l = Indice.ordenar(base, modo, A, O), fmt = x => x.toLocaleString("pt-PT");
+    $("o-art").innerHTML = Indice.botoes(modo);
+    const txt = {con: "os mais conhecidos primeiro", conc: "com mais concertos registados no Musitu", km: "com mais quilómetros entre concertos seguidos", ant: "os mais antigos primeiro (ano de formação ou de nascimento)", az: "por ordem alfabética"}[modo];
+    $("c-art").textContent = `${fmt(l.length)} músicos e bandas, ${txt}.`;
+    let ult = "";
+    $("l-art").innerHTML = l.slice(0, limArt).map(k => {
+      const v = A[k], x = O[k] || [], c = n[k];
+      let cab = "";
+      if (modo === "az") { const le = (norm(v.n).replace(/[^a-z0-9]/g, "") || "#")[0], L = /[a-z]/.test(le) ? le.toUpperCase() : "#"; if (L !== ult) cab = `<h2 class="letra">${L}</h2>`; ult = L; }
+      const sub = modo === "conc" ? `${fmt(x[1])} ${x[1] === 1 ? "concerto" : "concertos"} registados` : modo === "km" ? `${fmt(x[2])} km entre concertos` : modo === "ant" ? (x[4] === "n" ? `Nasceu em ${x[3]}` : `Desde ${x[3]}`) + (v.fim ? " · Histórico" : "")
+        : c ? `${c} ${c === 1 ? "concerto" : "concertos"}` : v.fim ? "Histórico" : "Sem datas marcadas";
+      return cab + cartao(k, (segue(k) ? "A seguir · " : "") + sub);
+    }).join("");
+    $("mais-art").hidden = l.length <= limArt;
+  });
 }
 function ficha(a) {
   const v = A[a]; if (!v) { location.hash = "artistas"; return; }
@@ -854,11 +864,11 @@ function sugerir() {
 let GEN = null;
 function generos() {
   if ($("v-generos").dataset.feito) return agoraConc();
-  (GEN ||= fetch("data/generos.json", {cache: "no-cache"}).then(r => r.ok ? r.json() : {}).catch(() => ({}))).then(g => {
+  Promise.all([GEN ||= fetch("data/generos.json", {cache: "no-cache"}).then(r => r.ok ? r.json() : {}).catch(() => ({})), carregaOrd()]).then(([g, O]) => {
     if ($("v-generos").dataset.feito) return;
     $("v-generos").dataset.feito = 1;
     $("v-generos").innerHTML = `<div class="ini"><div id="ini-gen"></div><aside id="ini-conc" aria-label="Próximos concertos"></aside></div>`;
-    Indice.desenhar($("ini-gen"), A, g, new Set(Object.keys(porArt).filter(k => porArt[k].length)), s => "#a-" + s);
+    Indice.desenhar($("ini-gen"), A, g, new Set(Object.keys(porArt).filter(k => porArt[k].length)), s => "#a-" + s, O);
     agoraConc();
   });
 }
@@ -908,6 +918,7 @@ function ligar() {
   $("mais").onclick = () => { dias += 10; agenda(); };
   $("mais-art").onclick = () => { limArt += 240; artistas(); };
   $("so-datas").onchange = () => { limArt = 120; artistas(); };
+  $("o-art").onclick = e => { const b = e.target.closest("[data-ordem]"); if (!b) return; ordemArt = b.dataset.ordem; guarda("ordem-art", ordemArt); limArt = 120; artistas(); };
   $("q").addEventListener("input", sugerir);
   $("q").addEventListener("keydown", e => { if (e.key === "Enter") { const a = $("sug").querySelector("a"); if (a) { location.hash = a.getAttribute("href"); $("sug").hidden = true; $("q").value = ""; $("q").blur(); } } if (e.key === "Escape") $("sug").hidden = true; });
   $("sug").addEventListener("click", () => { $("sug").hidden = true; $("q").value = ""; });

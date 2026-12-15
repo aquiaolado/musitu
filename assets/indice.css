@@ -38,3 +38,9 @@
 .pc-pe{display:flex;flex-wrap:wrap;gap:4px 22px}
 .pc-pe .pc-todos+.pc-todos{color:var(--tinta)}
 @media(min-width:700px){.pc-pe{position:absolute;right:0;top:0}.pc-pe .pc-todos{margin:0}}
+.ordem{display:flex;flex-wrap:wrap;gap:4px 18px;margin:0 0 18px}
+.ordem button{border:0;background:none;padding:6px 0;cursor:pointer;font-size:15px;font-weight:600;color:var(--suave,#777);border-bottom:2px solid transparent}
+.ordem button:hover{color:inherit}
+.ordem button[aria-pressed=true]{color:inherit;border-bottom-color:var(--palco)}
+.ind-col small{color:var(--suave,#777);font-size:13px;font-weight:400}
+.ind-vazio{color:var(--suave,#777)}
