@@ -626,7 +626,7 @@ async function discos(a) {
     if (!membros.length) { const hw = await hist(a);
       if (hw?.m?.length) {
         const nomeQ = ([n, q]) => PORQ[q] ? `<a href="#a-${esc(PORQ[q])}">${esc(n)}</a>` : esc(n), anosQ = ([, , i, f]) => [i, f].filter(Boolean).join("–") || "";
-        const at = hw.m.filter(m => !m[3]), an = hw.m.filter(m => m[3]);
+        const comDatas = hw.m.some(m => m[2] || m[3]), at = comDatas ? hw.m.filter(m => !m[3]) : hw.m, an = comDatas ? hw.m.filter(m => m[3]) : [];
         if (at.length) h += `<h2>${an.length && !v.fim ? "Membros atuais" : "Membros"}</h2><ul class="arq">${at.map(m => `<li><span>${anosQ(m)}</span>${nomeQ(m)}</li>`).join("")}</ul>`;
         if (an.length) h += `<h2>${at.length && !v.fim ? "Antigos membros" : "Membros"}</h2><ul class="arq">${an.map(m => `<li><span>${anosQ(m)}</span>${nomeQ(m)}</li>`).join("")}</ul>`;
         wdM = true;

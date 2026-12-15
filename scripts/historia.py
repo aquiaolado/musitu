@@ -170,7 +170,7 @@ def paragrafos(txt):
     out = []
     for l in txt.split("\n"):
         l = re.sub(r"\s+", " ", l).strip()
-        if len(l) >= 60 and re.search(r"[.!?»)\"]$", l):
+        if (len(l) >= 40 and re.search(r"[.!?»)\"]$", l)) or len(l) >= 140:
             out.append(l)
     return out
 
@@ -208,7 +208,10 @@ def wikipedia(titulo):
             hist.append([tit, ps]); total += sum(len(p) for p in ps)
     if not lead and not hist:
         return None
-    return {"w": pg["title"], "t": lead, "h": hist}
+    r = {"w": pg["title"]}
+    if lead: r["t"] = lead
+    if hist: r["h"] = hist
+    return r
 
 
 # ---------- Commons ----------
@@ -257,14 +260,23 @@ def info_ficheiros(nomes):
     return out
 
 
+PALAVRAS_NAO = {"e", "and", "the", "os", "as", "o", "a", "de", "do", "da", "dos", "das", "banda", "band"}
+
+
 def fotografias(cat, nome, principal):
     vistos, cand = set(), []
+    # na categoria principal há às vezes fotografias só de um membro ou de outras bandas: só entram as que têm o nome no ficheiro
+    palavras = [w for w in norm(nome).split() if w not in PALAVRAS_NAO and len(w) > 1] or norm(nome).split()
 
-    def junta(paginas, ano_cat=None, prioridade=0):
+    def tem_nome(t):
+        nt = " " + norm(t) + " "
+        return all(f" {w} " in nt for w in palavras)
+
+    def junta(paginas, ano_cat=None, prioridade=0, filtrar=False):
         for pg in paginas:
             t = pg.get("title", "").split(":", 1)[-1]
             ii = (pg.get("imageinfo") or [None])[0]
-            if not ii or t in vistos or FICH_NAO.search(t):
+            if not ii or t in vistos or FICH_NAO.search(t) or (filtrar and not tem_nome(t)):
                 continue
             if ii.get("mime") not in ("image/jpeg", "image/png", "image/webp") or ii.get("width", 0) < 500 or ii.get("height", 0) < 350:
                 continue
@@ -283,7 +295,7 @@ def fotografias(cat, nome, principal):
     if principal:
         junta(info_ficheiros(principal), prioridade=2)
     if cat:
-        junta(ficheiros_cat(cat))
+        junta(ficheiros_cat(cat), filtrar=True)
         for sc in subcategorias(cat, nome):
             junta(ficheiros_cat(sc, 150), ano_cat=ano_de(sc), prioridade=0)
     por_ano = {}
