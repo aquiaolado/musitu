@@ -16,6 +16,8 @@ foreach (array_unique($terras) as $t) echo "<url><loc>$b/terra/$t</loc><lastmod>
 foreach (seo_terra_meses() as $tm) echo "<url><loc>$b/terra/$tm</loc><lastmod>$dia</lastmod><changefreq>daily</changefreq></url>\n";
 echo "<url><loc>$b/semana</loc><lastmod>" . date('Y-m-d') . "</lastmod><changefreq>daily</changefreq><priority>0.9</priority></url>\n";
 echo "<url><loc>$b/lancamentos</loc><lastmod>" . date('Y-m-d') . "</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>\n";
+echo "<url><loc>$b/festivais</loc><lastmod>$dia</lastmod><changefreq>daily</changefreq><priority>0.9</priority></url>\n";
+foreach (seo_fest_lista() as $s => $f) if (($f['ed'] ?? []) || !empty($f['site'])) echo "<url><loc>$b/festival/$s</loc><lastmod>$dia</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>\n";
 foreach (array_unique(array_filter(array_column($L, 'ss'))) as $s) echo "<url><loc>$b/sala/$s</loc><lastmod>$dia</lastmod><changefreq>daily</changefreq></url>\n";
 foreach ($L as $id => $x) echo "<url><loc>$b/concerto/" . htmlspecialchars($id, ENT_XML1) . "</loc><lastmod>$dia</lastmod><changefreq>weekly</changefreq></url>\n";
 foreach (($art['artistas'] ?? []) as $k => $v) echo "<url><loc>$b/$k</loc><lastmod>$dia</lastmod><changefreq>" . (empty($v['fim']) ? 'daily' : 'monthly') . "</changefreq></url>\n";

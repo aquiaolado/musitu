@@ -282,6 +282,7 @@ function pagina_concerto($id) {
      . ($x['g'] ? '<p>Entrada livre.</p>' : ($x['p'] ? '<p>' . seo_h($x['p']) . '</p>' : ''))
      . ($x['u'] ? '<p><a href="' . seo_h($x['u']) . '" rel="nofollow">Bilhetes e informação</a></p>' : '')
      . '<p>Adicionar ao calendário: <a href="' . seo_h($gcal) . '" rel="nofollow">Google Calendar</a> · <a href="' . seo_h($ics) . '" rel="nofollow">Apple, Outlook e outros (.ics)</a></p>';
+  if ($fs = seo_festival_de($id)) $c .= '<p>Faz parte do festival <a href="/festival/' . $fs . '">' . seo_h(seo_fest_lista()[$fs]['n']) . '</a>.</p>';
   $mus = array_values(array_filter($x['ar'], fn($a) => isset($A[$a])));
   if ($mus) $c .= '<h2>Músicos</h2><ul>' . implode('', array_map(fn($a) => '<li><a href="/' . seo_h($a) . '">' . seo_h($A[$a]['n']) . '</a></li>', $mus)) . '</ul>';
   $mais = array_slice(array_filter($L, fn($y, $k) => $k !== $id && $y['t'] === $x['t'], ARRAY_FILTER_USE_BOTH), 0, 10, true);
@@ -336,6 +337,8 @@ function pagina_terra($t) {
   $salas = []; foreach ($con as $y) if ($y['ss']) $salas[$y['ss']] = $y['sala'];
   if ($salas) $c .= '<h2>Salas ' . seo_h(seo_em($nome)) . '</h2><p>' . implode(' · ', array_map(fn($k, $n) => '<a href="/sala/' . seo_h($k) . '">' . seo_h($n) . '</a>', array_keys($salas), $salas)) . '</p>';
   if ($mus) { $c .= '<h2>Músicos ' . seo_h(seo_de($nome)) . '</h2><ul>'; foreach (array_slice($mus, 0, 300) as $a) $c .= '<li><a href="/' . seo_h($a) . '">' . seo_h($A[$a]['n']) . '</a></li>'; $c .= '</ul>'; }
+  $fes = array_filter(seo_fest_lista(), fn($f) => seo_slug($f['terra'] ?? '') === $t);
+  if ($fes) $c .= '<h2>Festivais ' . seo_h(seo_em($nome)) . '</h2><p>' . implode(' · ', array_map(fn($k, $f) => '<a href="/festival/' . $k . '">' . seo_h($f['n']) . '</a>', array_keys($fes), $fes)) . '</p>';
   $meses = seo_meses($con);
   if ($meses) $c .= '<h2>Por mês</h2><p>' . implode(' · ', array_map(fn($m, $n) => '<a href="/terra/' . $t . '/' . $m . '">' . seo_h(seo_mes($m)) . "</a> ($n)", array_keys($meses), $meses)) . '</p>';
   $c = str_replace('</h1>', '</h1>' . seo_migalhas([['Concertos por terra', '/#concertos'], [$nome, '']]), $c);
@@ -523,4 +526,170 @@ function pagina_lancamentos() {
   }
   $ld = ['@context' => 'https://schema.org', '@type' => 'ItemList', 'name' => 'Lançamentos novos de músicos portugueses', 'itemListElement' => $itens];
   casca('Lançamentos novos: discos e singles portugueses desta semana · Musitu', 'Os discos e singles novos dos músicos portugueses' . ($ex ? ', com ' . implode(', ', $ex) . ' e mais' : '') . '. Atualizado todos os dias no Musitu.', '/lancamentos', $c, $ld);
+}
+
+// ---------- Festivais (/festivais e /festival/<nome>; dados em data/festivais.json, feitos por scripts/festivais.py) ----------
+function seo_fest_lista() {
+  static $F = null;
+  return $F ??= ler_json(__DIR__ . '/data/festivais.json', ['f' => []])['f'] ?? [];
+}
+// Início e fim de uma edição (d = intervalo, dias = dias soltos, mes = só o mês anunciado).
+function seo_fest_ini_fim($e) {
+  if (!empty($e['d'])) return [$e['d'][0], end($e['d'])];
+  if (!empty($e['dias'])) return [$e['dias'][0], end($e['dias'])];
+  if (!empty($e['mes'])) return [$e['mes'] . '-01', date('Y-m-t', strtotime($e['mes'] . '-01'))];
+  return ['', ''];
+}
+// «8 a 10 de julho de 2027», «30 de julho a 2 de agosto de 2027», «8, 9 e 10 e 15 a 17 de julho», «julho de 2027».
+function seo_fest_quando($e) {
+  if (!empty($e['mes']) && empty($e['d']) && empty($e['dias'])) return seo_mes($e['mes']);
+  if (!empty($e['dias'])) {
+    $ds = $e['dias']; $mesmo = substr($ds[0], 0, 7) === substr(end($ds), 0, 7);
+    $t = array_map(fn($d) => $mesmo ? (string)(int)substr($d, 8) : seo_data($d, false), $ds);
+    $u = array_pop($t);
+    return implode(', ', $t) . ' e ' . $u . ($mesmo ? ' de ' . seo_mes(substr($ds[0], 0, 7)) : ' de ' . substr($ds[0], 0, 4));
+  }
+  [$i, $f] = seo_fest_ini_fim($e);
+  if (!$i) return '';
+  if ($i === $f) return seo_data($i);
+  $e2 = (strtotime($f) - strtotime($i)) / 86400 == 1 ? ' e ' : ' a ';
+  if (substr($i, 0, 7) === substr($f, 0, 7)) return (int)substr($i, 8) . $e2 . seo_data($f);
+  return seo_data($i, false) . $e2 . seo_data($f);
+}
+// A edição a mostrar: a próxima (ou a que está a decorrer); se não houver, a mais recente.
+function seo_fest_edicao($f) {
+  $hoje = date('Y-m-d'); $eds = $f['ed'] ?? []; ksort($eds);
+  foreach ($eds as $y => $e) { [, $fim] = seo_fest_ini_fim($e); if ($fim >= $hoje) return [(string)$y, $e, true]; }
+  if (!$eds) return ['', [], false];
+  $y = array_key_last($eds); return [(string)$y, $eds[$y], false];
+}
+function seo_fest_onde($f) {
+  $t = $f['terra'] ?? ''; $l = $f['local'] ?? '';
+  return trim($l . ($t && seo_norm($t) !== seo_norm($l) && strpos(seo_norm($l), seo_norm($t)) === false ? ($l ? ', ' : '') . $t : ''), ', ');
+}
+// Concertos da agenda que fazem parte do festival: o nome (ou um dos «busca») no título, nos dias da edição.
+function seo_fest_concertos($f, $e) {
+  $termos = $f['busca'] ?? [];
+  $n = trim(preg_replace('~[^a-z0-9&]+~', ' ', seo_norm($f['n'])));
+  if (!$termos && (mb_strlen($n) >= 8 && strpos($n, ' ') !== false)) $termos = [$n];
+  if (!$termos) return [];
+  [$i, $fim] = seo_fest_ini_fim($e);
+  $r = [];
+  foreach (seo_dados()['c'] as $id => $x) {
+    $t = ' ' . trim(preg_replace('~[^a-z0-9&]+~', ' ', seo_norm($x['n']))) . ' ';
+    $ok = false; foreach ($termos as $q) if (strpos($t, ' ' . trim(preg_replace('~[^a-z0-9&]+~', ' ', seo_norm($q))) . ' ') !== false) { $ok = true; break; }
+    if (!$ok) continue;
+    if ($i && !array_filter($x['d'], fn($d) => $d >= date('Y-m-d', strtotime("$i -1 day")) && $d <= date('Y-m-d', strtotime("$fim +1 day")))) continue;
+    $r[$id] = $x;
+  }
+  return $r;
+}
+// Festivais onde um músico português está no cartaz da próxima edição (para a página do músico).
+function seo_festivais_do($a) {
+  $r = [];
+  foreach (seo_fest_lista() as $s => $f) {
+    [$y, $e, $prox] = seo_fest_edicao($f);
+    if (!$prox) continue;
+    foreach ($e['cartaz'] ?? [] as [$n, $k]) if ($k === $a) { $r[$s] = [$f['n'], $y, seo_fest_quando($e), seo_fest_ini_fim($e)[0]]; break; }
+  }
+  uasort($r, fn($x, $z) => strcmp($x[3], $z[3]));
+  return $r;
+}
+// Festival a que pertence um concerto (para a página do concerto).
+function seo_festival_de($id) {
+  foreach (seo_fest_lista() as $s => $f) {
+    [$y, $e] = seo_fest_edicao($f);
+    if ($e && isset(seo_fest_concertos($f, $e)[$id])) return $s;
+  }
+  return '';
+}
+function seo_fest_nome($n, $a, $A) { return $a && isset($A[$a]) ? '<a href="/' . seo_h($a) . '">' . seo_h($n) . '</a>' : seo_h($n); }
+function seo_fest_fontes($e) {
+  $l = [];
+  foreach ($e['fontes'] ?? [] as $u) { $h = preg_replace('~^www\.~', '', parse_url($u, PHP_URL_HOST) ?: ''); if ($h) $l[] = '<a href="' . seo_h($u) . '" rel="nofollow noopener">' . seo_h($h) . '</a>'; }
+  return $l ? '<p style="font-size:.85em">Datas e cartaz anunciados: ' . implode(' · ', $l) . '. Podem mudar: confirma no site do festival antes de comprar bilhete.</p>' : '';
+}
+
+function pagina_festival($s) {
+  $s = preg_replace('~[^a-z0-9-]~', '', (string)$s);
+  $F = seo_fest_lista(); $f = $F[$s] ?? null;
+  if (!$f) { http_response_code(404); casca('Festival não encontrado · Musitu', 'Os festivais de música em Portugal.', "/festival/$s", '<h1>Festival não encontrado</h1><p><a href="/festivais">Ver todos os festivais</a>.</p>'); return; }
+  $A = ler_json(__DIR__ . '/data/artistas.json', ['artistas' => []])['artistas'] ?? [];
+  [$y, $e, $prox] = seo_fest_edicao($f);
+  $quando = $e ? seo_fest_quando($e) : ''; $onde = seo_fest_onde($f); $t = $f['terra'] ?? '';
+  $ondeH = seo_h($f['local'] ?? '') . ($t ? (($f['local'] ?? '') ? ', ' : '') . '<a href="/terra/' . seo_slug($t) . '">' . seo_h($t) . '</a>' : '');
+  if (!$t && !($f['local'] ?? '')) $ondeH = '';
+  $cart = $e['cartaz'] ?? [];
+  $pt = array_values(array_filter($cart, fn($c) => $c[1] && isset($A[$c[1]])));
+  $con = $e ? seo_fest_concertos($f, $e) : [];
+  // portugueses: os do cartaz e os dos concertos do festival já na agenda
+  $ja = array_column($pt, 1);
+  foreach ($con as $x) foreach ($x['ar'] as $a) if (isset($A[$a]) && !in_array($a, $ja, true)) { $ja[] = $a; $pt[] = [$A[$a]['n'], $a]; }
+  $mig = [['Festivais', '/festivais'], [$f['n'], '']];
+  $c = '<h1>' . seo_h($f['n']) . ($y && $prox ? ' ' . $y : '') . '</h1>' . seo_migalhas($mig)
+     . '<p>' . ($quando ? ($prox ? seo_h(ucfirst($quando)) : 'Última edição anunciada: ' . seo_h($quando)) : 'Datas da próxima edição ainda por anunciar.') . ($ondeH ? '<br>' . $ondeH : '') . '</p>'
+     . (!empty($f['site']) ? '<p><a href="' . seo_h($f['site']) . '" rel="nofollow noopener">Site oficial e bilhetes</a></p>' : '')
+     . (!empty($f['desde']) ? '<p>Desde ' . (int)$f['desde'] . '.</p>' : '');
+  if ($pt) $c .= '<h2>Músicos portugueses no cartaz</h2><ul>' . implode('', array_map(fn($x) => '<li>' . seo_fest_nome($x[0], $x[1], $A) . '</li>', $pt)) . '</ul>';
+  if (!empty($e['por_dia'])) {
+    $c .= '<h2>Cartaz' . ($y ? " $y" : '') . ' por dia</h2>';
+    foreach ($e['por_dia'] as $d => $ns) $c .= '<h3>' . seo_h(seo_dia_semana($d)) . '</h3><p>' . implode(' · ', array_map(fn($x) => seo_fest_nome($x[0], $x[1], $A), $ns)) . '</p>';
+    $resto = array_filter($cart, function ($x) use ($e) { foreach ($e['por_dia'] as $ns) foreach ($ns as $z) if ($z[0] === $x[0]) return false; return true; });
+    if ($resto) $c .= '<h3>Dia por anunciar</h3><p>' . implode(' · ', array_map(fn($x) => seo_fest_nome($x[0], $x[1], $A), $resto)) . '</p>';
+  } elseif ($cart) $c .= '<h2>Cartaz' . ($y ? " $y" : '') . '</h2><p>' . implode(' · ', array_map(fn($x) => seo_fest_nome($x[0], $x[1], $A), $cart)) . '</p>';
+  elseif ($prox) $c .= '<p>O cartaz ainda não foi anunciado. Esta página atualiza-se sozinha quando sair.</p>';
+  if ($con) $c .= '<h2>Na agenda</h2><ul>' . implode('', array_map('seo_linha', array_keys($con), $con)) . '</ul>';
+  if ($e) $c .= seo_fest_fontes($e);
+  if (!empty($f['wp'])) $c .= '<p><a href="https://pt.wikipedia.org/wiki/' . seo_h(rawurlencode(str_replace(' ', '_', $f['wp']))) . '" rel="noopener">' . seo_h($f['n']) . ' na Wikipédia</a></p>';
+  // outros festivais no mesmo mês
+  $mes = $e ? substr(seo_fest_ini_fim($e)[0], 0, 7) : ''; $out = [];
+  if ($mes) foreach ($F as $k => $g) { if ($k === $s) continue; [$gy, $ge, $gp] = seo_fest_edicao($g); if ($gp && substr(seo_fest_ini_fim($ge)[0], 0, 7) === $mes) $out[$k] = $g['n']; }
+  if ($out) $c .= '<h2>Outros festivais em ' . seo_h(seo_mes($mes, false)) . '</h2><p>' . implode(' · ', array_map(fn($k, $n) => '<a href="/festival/' . $k . '">' . seo_h($n) . '</a>', array_keys($out), $out)) . '</p>';
+  $c .= '<p><a href="/festivais">Todos os festivais de música em Portugal</a></p>';
+  // dados estruturados: Festival (só com datas da próxima edição)
+  $base = site_base();
+  $img = !empty($f['img']) ? 'https://commons.wikimedia.org/wiki/Special:FilePath/' . rawurlencode($f['img']) . '?width=1200' : '';
+  if (!$img) foreach ($pt as $x) if (!empty($A[$x[1]]['img'])) { $img = 'https://commons.wikimedia.org/wiki/Special:FilePath/' . $A[$x[1]]['img'] . '?width=1200'; break; }
+  $ld = ['@context' => 'https://schema.org', '@graph' => [seo_migalhas_ld($mig)]]; unset($ld['@graph'][0]['@context']);
+  if ($prox && $e && $onde) {
+    [$i, $fim] = seo_fest_ini_fim($e);
+    if (!empty($e['mes']) && empty($e['d']) && empty($e['dias'])) { $i = $e['mes']; $fim = $e['mes']; }
+    $ld['@graph'][] = array_filter(['@type' => 'Festival', 'name' => $f['n'] . " $y", 'startDate' => $i, 'endDate' => $fim,
+      'eventStatus' => 'https://schema.org/EventScheduled', 'eventAttendanceMode' => 'https://schema.org/OfflineEventAttendanceMode',
+      'location' => ['@type' => 'Place', 'name' => $f['local'] ?: $t, 'address' => array_filter(['@type' => 'PostalAddress', 'addressLocality' => $t, 'addressRegion' => $f['dist'] ?? '', 'addressCountry' => 'PT'])],
+      'image' => [$img ?: "$base/og.png"], 'description' => $f['n'] . " $y: " . $quando . ", $onde.",
+      'performer' => $cart ? array_map(fn($x) => ['@type' => 'MusicGroup', 'name' => $x[0]] + ($x[1] && isset($A[$x[1]]) ? ['url' => "$base/{$x[1]}"] : []), $cart) : null,
+      'offers' => !empty($f['site']) ? ['@type' => 'Offer', 'url' => $f['site']] : null,
+      'url' => "$base/festival/$s"], fn($v) => $v !== null && $v !== '');
+  }
+  $nomes = array_map(fn($x) => $x[0], $cart);
+  $desc = $f['n'] . ($y && $prox ? " $y" : '') . ': ' . ($quando && $prox ? $quando : 'datas por anunciar') . ($onde ? ", $onde" : '') . '. '
+        . ($nomes ? 'Cartaz: ' . implode(', ', array_slice($nomes, 0, 5)) . (count($nomes) > 5 ? ' e mais ' . (count($nomes) - 5) : '') . '. ' : ($prox ? 'Cartaz por anunciar. ' : ''))
+        . ($pt ? 'Portugueses: ' . implode(', ', array_map(fn($x) => $x[0], array_slice($pt, 0, 4))) . '.' : 'Datas, local, cartaz e bilhetes no Musitu.');
+  if (!$prox && !$cart && !$con) header('X-Robots-Tag: noindex, follow');  // página ainda vazia
+  casca($f['n'] . ($y && $prox ? " $y: cartaz, datas e bilhetes" : ': cartaz, datas e bilhetes') . ' · Musitu', $desc, "/festival/$s", $c, $ld, $img);
+}
+
+function pagina_festivais() {
+  $F = seo_fest_lista(); $A = ler_json(__DIR__ . '/data/artistas.json', ['artistas' => []])['artistas'] ?? [];
+  $prox = []; $sem = [];
+  foreach ($F as $s => $f) { [$y, $e, $p] = seo_fest_edicao($f); if ($p) $prox[$s] = [$f, $y, $e, seo_fest_ini_fim($e)[0]]; else $sem[$s] = $f; }
+  uasort($prox, fn($a, $b) => strcmp($a[3], $b[3]));
+  $anos = array_values(array_unique(array_map(fn($x) => $x[1], $prox)));
+  $titulo = 'Festivais de música em Portugal' . ($anos ? ' ' . implode(' e ', array_slice($anos, 0, 2)) : '');
+  $c = '<h1>' . seo_h($titulo) . '</h1><p>' . count($prox) . ' festivais com datas anunciadas: cartaz, local e os músicos portugueses de cada um.</p>';
+  $mes = '';
+  foreach ($prox as $s => [$f, $y, $e, $i]) {
+    $m = substr($i, 0, 7);
+    if ($m !== $mes) { $c .= ($mes ? '</ul>' : '') . '<h2>' . seo_h(ucfirst(seo_mes($m))) . '</h2><ul>'; $mes = $m; }
+    $npt = count(array_filter($e['cartaz'] ?? [], fn($x) => $x[1] && isset($A[$x[1]])));
+    $c .= '<li><a href="/festival/' . $s . '">' . seo_h($f['n']) . '</a> · ' . seo_h(seo_fest_quando($e)) . (seo_fest_onde($f) ? ' · ' . seo_h(seo_fest_onde($f)) : '') . ($npt ? " · $npt " . ($npt === 1 ? 'português' : 'portugueses') . ' no cartaz' : '') . '</li>';
+  }
+  if ($mes) $c .= '</ul>';
+  if ($sem) $c .= '<h2>Datas por anunciar</h2><p>' . implode(' · ', array_map(fn($k, $f) => '<a href="/festival/' . $k . '">' . seo_h($f['n']) . '</a>', array_keys($sem), $sem)) . '</p>';
+  $base = site_base(); $l = []; $i = 1;
+  foreach ($prox as $s => $x) $l[] = ['@type' => 'ListItem', 'position' => $i++, 'url' => "$base/festival/$s", 'name' => $x[0]['n']];
+  $ex = implode(', ', array_map(fn($x) => $x[0]['n'], array_slice($prox, 0, 4)));
+  casca("$titulo: datas e cartazes · Musitu", count($prox) . " festivais de música em Portugal com datas anunciadas, como $ex. Cartaz, local, bilhetes e os músicos portugueses de cada um.",
+    '/festivais', $c, ['@context' => 'https://schema.org', '@type' => 'ItemList', 'name' => $titulo, 'itemListElement' => $l]);
 }

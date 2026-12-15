@@ -21,3 +21,12 @@ e grava-os em `data/_descobertos.json`; a recolha diária junta-os ao repositór
 - `DISCOGS_TOKEN`: em discogs.com, entrar → Settings → Developers → «Generate new token».
 - `SPOTIFY_ID` e `SPOTIFY_SECRET`: em developer.spotify.com/dashboard → Create app (Web API) → Settings.
   O Spotify exige conta Premium ao dono da app.
+
+## Festivais
+
+`data/festivais_lista.json` é a lista feita à mão (nome, terra, site e, por edição, datas, cartaz e a fonte de onde vieram).
+`scripts/festivais.py` (workflow `festivais.yml`, todos os dias) junta-lhe a Wikidata e o que os sites oficiais mostram
+da próxima edição, liga os nomes às páginas dos músicos portugueses e grava `data/festivais.json`.
+Páginas: `/festivais` e `/festival/<nome>` (seo.php) e `#festivais`, `#f-<nome>` (app.js).
+Para acrescentar um festival ou um cartaz novo: editar `festivais_lista.json` (com a fonte) e correr o workflow.
+Homónimos estrangeiros de músicos portugueses: pôr o nome em `nao_ligar` da edição.

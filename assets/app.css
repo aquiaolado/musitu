@@ -333,3 +333,9 @@ ul.arq li .alin{column-span:all}
 .lk{background:none;border:0;padding:0;margin-left:6px;color:var(--palco2);font:inherit;font-size:14px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 #lanc{margin-bottom:28px}
 .passos{padding-left:22px;line-height:1.6}.passos li{margin:6px 0}
+/* festivais: lista simples, por mês */
+.fes-l{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:0 28px;margin-bottom:12px}
+.fes{display:block;text-decoration:none;color:inherit;padding:14px 0;border-bottom:1px solid var(--linha)}
+.fes b{display:block;font-size:17px}.fes span{display:block;color:var(--suave);font-size:14px;margin-top:2px}
+.fes .fes-pt{color:inherit}.fes:hover b{text-decoration:underline}
+.fes-dia{margin:22px 0 6px;font-size:15px}.fes-c{line-height:1.7;font-size:17px;max-width:70ch}
