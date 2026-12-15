@@ -23,6 +23,12 @@ RewriteRule ^festival/([a-z0-9-]+)/?$ pagina.php?f=$1 [L,QSA]
 RewriteRule ^semana/?$ pagina.php?w=1 [L,QSA]
 RewriteRule ^lancamentos/?$ pagina.php?l=1 [L,QSA]
 RewriteRule ^perto/?$ index.php [L,QSA]
+# versão simples em inglês para visitantes (en.php): /en, /en/lisbon, /en/fado, /en/fado/lisbon, /en/concert/<id>
+RewriteRule ^en/?$ en.php [L,QSA]
+RewriteRule ^en/fado/?$ en.php?fado=1 [L,QSA]
+RewriteRule ^en/fado/([a-z-]+)/?$ en.php?fado=1&city=$1 [L,QSA]
+RewriteRule ^en/concert/([a-zA-Z0-9-]+)/?$ en.php?c=$1 [L,QSA]
+RewriteRule ^en/([a-z-]+)/?$ en.php?city=$1 [L,QSA]
 RewriteRule ^semana\.png$ semana-og.php [L,QSA]
 RewriteRule ^([a-z0-9-]+)/$ /$1 [R=301,L]
 RewriteCond %{REQUEST_FILENAME} !-f

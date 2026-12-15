@@ -9,6 +9,7 @@ function casca($titulo, $descricao, $caminho, $conteudo = '', $jsonld = null, $i
     . '<meta name="robots" content="' . (e_publico() ? 'index, follow' : 'noindex, nofollow') . '">' . "\n"
     . '<meta name="description" content="' . $h($descricao) . '">' . "\n"
     . (e_publico() ? '<link rel="canonical" href="' . $h($url) . '">' . "\n" : '')
+    . (($en = function_exists('en_par') ? en_par($caminho) : '') ? '<link rel="alternate" hreflang="pt-PT" href="' . $h($url) . '"><link rel="alternate" hreflang="en" href="' . $h($base . $en) . '"><link rel="alternate" hreflang="x-default" href="' . $h($url) . '">' . "\n" : '')
     . '<meta property="og:title" content="' . $h($titulo) . '">' . "\n"
     . '<meta property="og:description" content="' . $h($descricao) . '">' . "\n"
     . '<meta property="og:url" content="' . $h($url) . '">' . "\n"

@@ -57,11 +57,11 @@ if ($lista) {
   foreach ($lista as $x) {
     $id = ''; foreach ($meus as $k => $y) if (in_array($x['d'], $y['d'], true)) { $id = $k; break; }
     $txt = (int)substr($x['d'], 8) . ' de ' . $M[(int)substr($x['d'], 5, 2)] . ' de ' . substr($x['d'], 0, 4) . ($x['h'] ? ', ' . $h($x['h']) : '') . ' · ' . $h($x['n']);
-    $c .= '<li>' . ($id ? '<a href="/concerto/' . $h($id) . '">' . $txt . '</a>' : $txt) . ' · ' . $h(trim($x['sala'] . ', ' . $x['cidade'], ', ')) . '</li>';
+    $c .= '<li>' . ($id ? '<a href="/concerto/' . $h($id) . '">' . $txt . '</a>' : $txt) . ' · ' . $h(trim($x['sala'] . ', ' . $x['cidade'], ', ')) . (!empty($x['x']) ? ' · <strong>' . ($x['x'] === 'adiado' ? 'Adiado' : 'Cancelado') . '</strong>' : '') . '</li>';
     if ($id && !isset($feitos[$id])) { $feitos[$id] = 1; foreach (seo_eventos($id, $meus[$id], $artistas) as $e) { unset($e['@context']); $eventos[] = $e; } continue; }
     $ini = $x['d'] . (preg_match('~^(\d{1,2})h(\d{2})?~', $x['h'], $m) ? (new DateTime(sprintf('%s %02d:%02d', $x['d'], $m[1], $m[2] ?? 0), new DateTimeZone('Europe/Lisbon')))->format('c') : '');
     if ($id) continue;
-    $eventos[] = ['@type' => 'MusicEvent', 'name' => $x['n'], 'startDate' => $ini, 'eventStatus' => 'https://schema.org/EventScheduled',
+    $eventos[] = ['@type' => 'MusicEvent', 'name' => $x['n'], 'startDate' => $ini, 'eventStatus' => 'https://schema.org/' . (($x['x'] ?? '') === 'cancelado' ? 'EventCancelled' : (($x['x'] ?? '') === 'adiado' ? 'EventPostponed' : 'EventScheduled')),
       'eventAttendanceMode' => 'https://schema.org/OfflineEventAttendanceMode',
       'location' => ['@type' => 'Place', 'name' => $x['sala'] ?: $x['cidade'], 'address' => ['@type' => 'PostalAddress', 'addressLocality' => $x['cidade'], 'addressCountry' => 'PT']],
       'performer' => ['@type' => 'MusicGroup', 'name' => $n, 'url' => site_base() . "/$a"], 'url' => $x['u'] ?: site_base() . "/$a"]

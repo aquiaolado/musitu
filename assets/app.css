@@ -343,3 +343,6 @@ ul.arq li .alin{column-span:all}
 .semana .nl{margin:72px 0 0;padding-top:28px;border-top:1px solid var(--linha);max-width:620px}
 .semana .nl h2{font-size:28px;margin:0 0 6px}.nl-l{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
 .nl-l input[type=email]{flex:1 1 240px;min-height:46px;padding:0 16px;border:1px solid var(--linha);border-radius:999px;font:inherit;background:var(--papel);color:var(--tinta)}
+/* cancelados, adiados e datas mudadas (scripts/seguimento.py) */
+.tag.canc{color:#fff;background:var(--palco2);border-color:var(--palco2)}
+.t.canc h3 a,.riscado{text-decoration:line-through;text-decoration-thickness:1px;color:var(--suave)}

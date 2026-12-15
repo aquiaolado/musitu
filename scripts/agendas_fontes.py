@@ -745,6 +745,16 @@ def filtrar(brutos, fonte, cidades, limite, final):
         img = img.get("url", "") if isinstance(img, dict) else str(img or "")
         x["i"] = img if img.startswith("http") else ""
         x["u"] = x["u"] or final
+        # estado dado pela própria fonte (schema.org eventStatus): cancelado, adiado ou data mudada
+        es = str(e.get("eventStatus", ""))
+        if "Cancelled" in es:
+            x["x"] = "cancelado"
+        elif "Postponed" in es:
+            x["x"] = "adiado"
+        elif "Rescheduled" in es:
+            pv = re.match(r"\d{4}-\d{2}-\d{2}", str(e.get("previousStartDate", "")))
+            if pv and pv[0] != x["d"]:
+                x["dmf"] = [pv[0]]
         import html as H
         x["n"] = limpar_titulo(H.unescape(x["n"]))
         if titulo_mau(x["n"]) or NAO_INICIO.search(norm(x["n"])) or (not fonte.get("musica") and NAO_MUSICA.search(norm(x["n"])) and not MUSICA.search(norm(x["n"]))):
@@ -829,7 +839,8 @@ def gravar_saida(salas, fontes, cache):
         f = fontes[k]
         origem = f"agenda da Câmara Municipal de {f['n']}" if k.startswith("cm:") else f.get("n", "")
         vistos = set()
-        for x in v.get("evs", []) + v.get("evs_nav", []):
+        ok, ok_nav = v.get("ok") or v.get("visto", ""), v.get("nav", "")
+        for x in [dict(e, vf=ok) for e in v.get("evs", [])] + [dict(e, vf=ok_nav) for e in v.get("evs_nav", [])]:
             x = dict(x, n=limpar_titulo(x["n"]))
             if x["d"] < HOJE or (x["d"], norm(x["n"])[:40]) in vistos or titulo_mau(x["n"]):
                 continue
@@ -840,14 +851,15 @@ def gravar_saida(salas, fontes, cache):
                 sl[sk] = {"n": x["sala"] or x["cidade"], "c": x["cidade"] or perto.get("c", ""), "lat": x["lat"], "lon": x["lon"],
                           "dist": perto.get("dist", ""), "web": "", "mor": ""}
             conc.append({"n": x["n"], "s": "", "c": [], "l": sk, "d": [x["d"]], "h": x["h"], "p": x["p"], "g": x["g"], **({"b": x["b"]} if x.get("b") else {}),
-                         "a": [], "i": x.get("i", ""), "pg": "", "u": x["u"], "f": origem})
+                         "a": [], "i": x.get("i", ""), "pg": "", "u": x["u"], "f": origem,
+                         **{k: x[k] for k in ("x", "dmf", "vf") if x.get(k)}})
     # concertos lidos no computador do Paulo (sites que bloqueiam o GitHub: Viral Agenda, AgendaLx, Resident Advisor…)
     try:
         loc = json.load(open(os.path.join(DADOS, "concertos_local.json"), encoding="utf-8"))
         if loc.get("gerado", "") >= (date.today() - timedelta(days=4)).isoformat():
             sl.update(loc.get("salas", {}))
             ja = {(x["d"][0], norm(x["n"])[:40]) for x in conc}
-            novos = [x for x in loc.get("concertos", []) if x["d"][0] >= HOJE and x.get("l") in sl and (x["d"][0], norm(x["n"])[:40]) not in ja
+            novos = [dict(x, vf=x.get("vf") or loc.get("gerado", "")) for x in loc.get("concertos", []) if x["d"][0] >= HOJE and x.get("l") in sl and (x["d"][0], norm(x["n"])[:40]) not in ja
                      and not titulo_mau(x["n"]) and not NAO_INICIO.search(norm(x["n"]))]
             conc += novos
             diz(f"Computador local: {len(novos)} concertos (lidos a {loc.get('gerado')})")
@@ -883,6 +895,7 @@ def main():
                 c["v"] = VERSAO
                 if evs is not None:
                     c["evs"] = evs
+                    c["ok"] = HOJE  # último dia em que a fonte foi lida com sucesso (o site mostra «confirmado na fonte a …»)
                     com += bool(evs)
                     if evs:
                         diz(f"  {fontes[k]['n']}: {len(evs)} concertos")

@@ -63,6 +63,7 @@ function avisos_do_dia($forcar = false) {
     $lista = concertos_do_musico($a, $art[$a]);
     $primeira = !isset($vistos[$a]); $antes = $vistos[$a] ?? []; $agora = []; $ja = [];
     foreach ($lista as $c) {
+      if (!empty($c['x'])) continue;  // cancelado: não se avisa
       $k = av_chave_aviso($c);
       $agora[$k] = $antes[$k] ?? $hoje;
       if ($primeira || isset($antes[$k]) || isset($ja[$k])) continue;

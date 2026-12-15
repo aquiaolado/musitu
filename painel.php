@@ -105,7 +105,7 @@ if ($lista) {
     $mao = ($x['f'] ?? '') === 'o próprio músico';
     $c .= '<li><span><b>' . $data($x['d']) . ($x['h'] ? ' · ' . $h($x['h']) : '') . '</b> · ' . $h(trim($x['sala'] . ', ' . $x['cidade'], ', ')) . '<br><small>'
        . $h($x['n']) . ' · ' . ($x['g'] ? 'entrada livre' : $h(preco_curto($x['p']) ?: 'sem preço')) . (($x['b'] ?? '') ? ' · ' . estado_bilhetes($x['b']) : '') . ' · ' . ($mao ? 'posto por ti' : 'via ' . $h($x['f'] ?? '')) . '</small></span>'
-       . '<span>' . ($mao ? $f('retirar', $x, 'Retirar') : $f('outro', $x, 'Não é nosso') . ' ' . $f('cancelado', $x, 'Cancelado')) . '</span></li>';
+       . '<span>' . (!empty($x['x']) ? '<b>' . ($x['x'] === 'adiado' ? 'Adiado' : 'Cancelado') . '</b> ' : '') . ($mao ? $f('retirar', $x, 'Retirar') : $f('outro', $x, 'Não é nosso') . (empty($x['x']) ? ' ' . $f('cancelado', $x, 'Cancelado') : '')) . '</span></li>';
   }
   $c .= '</ul>';
 } else $c .= '<p class="m">Ainda não há concertos marcados. Põe o primeiro aqui em baixo.</p>';

@@ -67,7 +67,7 @@ function concertos_do_musico($a, $art) {
         if ($dia < $hoje) continue;
         $k = $dia . '|' . mb_strtolower(mb_substr(($s['n'] ?? '') ?: $c['n'], 0, 20));
         $lista[$k] = ['d' => $dia, 'h' => $c['h'] ?? '', 'n' => $c['n'], 'sala' => $s['n'] ?? '', 'cidade' => $s['c'] ?? '', 'dist' => $s['dist'] ?? '',
-                      'g' => !empty($c['g']), 'p' => $c['p'] ?? '', 'b' => $c['b'] ?? '', 'f' => ($c['f'] ?? '') ?: 'Lagenda', 'u' => $c['u'] ?? (($c['pg'] ?? '') ? "https://lagenda.pt/e/{$c['pg']}.html" : '')];
+                      'g' => !empty($c['g']), 'p' => $c['p'] ?? '', 'b' => $c['b'] ?? '', 'f' => ($c['f'] ?? '') ?: 'Lagenda', 'u' => $c['u'] ?? (($c['pg'] ?? '') ? "https://lagenda.pt/e/{$c['pg']}.html" : ''), 'x' => $c['x'] ?? ''];
       }
     }
   }
@@ -78,6 +78,10 @@ function concertos_do_musico($a, $art) {
   }
   // concertos que o próprio músico disse que não são dele ou foram cancelados
   $fora = array_map(fn($c) => chave_esconder($c['d'], $c['sala']), $ap['esconder'] ?? []);
+  // «cancelado» fica na lista, marcado (como no site); «não é nosso» sai
+  foreach ($ap['esconder'] ?? [] as $c) if ($c['m'] === 'cancelado') foreach ($lista as &$x) if (chave_esconder($x['d'], $x['sala']) === chave_esconder($c['d'], $c['sala'])) $x['x'] = 'cancelado';
+  unset($x);
+  $fora = array_map(fn($c) => chave_esconder($c['d'], $c['sala']), array_filter($ap['esconder'] ?? [], fn($c) => $c['m'] !== 'cancelado'));
   if ($fora) $lista = array_filter($lista, fn($x) => !in_array(chave_esconder($x['d'], $x['sala']), $fora, true));
   ksort($lista);
   $lista = array_values($lista);

@@ -46,6 +46,9 @@ jobs:
       - name: Ler com o navegador as agendas que ficaram por ler
         run: python3 -u scripts/agendas_navegador.py
         continue-on-error: true
+      - name: Cancelados, datas mudadas e «confirmado na fonte» (compara com a recolha anterior)
+        run: python3 -u scripts/seguimento.py
+        continue-on-error: true
       - name: Juntar ao arquivo dos concertos («já tocou em»)
         run: python3 -u scripts/arquivo.py
         continue-on-error: true

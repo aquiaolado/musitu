@@ -30,7 +30,8 @@ if ($f === 'ics') {
       $hi = sprintf('%02d%02d00', $m[1], $m[2] ?? 0); $hf = sprintf('%02d%02d00', min(23, $m[1] + 2), $m[2] ?? 0);
       $o[] = "DTSTART;TZID=Europe/Lisbon:{$dt}T$hi"; $o[] = "DTEND;TZID=Europe/Lisbon:{$dt}T$hf";
     } else { $o[] = "DTSTART;VALUE=DATE:$dt"; $o[] = "DTEND;VALUE=DATE:" . date('Ymd', strtotime($c['d'] . ' +1 day')); }
-    $o[] = "SUMMARY:" . $e($c['n']);
+    $o[] = "SUMMARY:" . $e((!empty($c['x']) ? ($c['x'] === 'adiado' ? 'ADIADO: ' : 'CANCELADO: ') : '') . $c['n']);
+    if (!empty($c['x'])) $o[] = "STATUS:CANCELLED";
     $o[] = "LOCATION:" . $e(trim($c['sala'] . ', ' . $c['cidade'], ', '));
     $o[] = "DESCRIPTION:" . $e(($c['g'] ? 'Entrada livre. ' : ($c['p'] ? $c['p'] . '. ' : '')) . ($c['u'] ?: $ficha));
     $o[] = "URL:" . ($c['u'] ?: $ficha);
@@ -53,7 +54,7 @@ ul{list-style:none;margin:0;padding:0}li{display:grid;grid-template-columns:58px
 .pe{font-size:12px;opacity:.6;padding:10px 4px}.pe a{color:inherit}.v{padding:20px 4px;opacity:.7}</style></head><body><ul>';
   foreach (array_slice($lista, 0, (int)($_GET['n'] ?? 10) ?: 10) as $c) {
     $t = strtotime($c['d']);
-    echo '<li><div class="d"><span>' . $W[date('w', $t)] . '</span><b>' . date('j', $t) . '</b><span>' . $M[date('n', $t)] . '</span></div><div><div class="n">' . $h($c['sala'] ?: $c['n']) . '</div><div class="s">' . $h(trim($c['cidade'] . ($c['h'] ? ' · ' . $c['h'] : '') . ($c['g'] ? ' · entrada livre' : ''), ' ·')) . '</div></div>'
+    echo '<li><div class="d"><span>' . $W[date('w', $t)] . '</span><b>' . date('j', $t) . '</b><span>' . $M[date('n', $t)] . '</span></div><div><div class="n">' . (!empty($c['x']) ? '<s>' : '') . $h($c['sala'] ?: $c['n']) . (!empty($c['x']) ? '</s> · ' . ($c['x'] === 'adiado' ? 'Adiado' : 'Cancelado') : '') . '</div><div class="s">' . $h(trim($c['cidade'] . ($c['h'] ? ' · ' . $c['h'] : '') . ($c['g'] ? ' · entrada livre' : ''), ' ·')) . '</div></div>'
       . ($c['u'] ? '<a class="b" href="' . $h($c['u']) . '" target="_blank" rel="noopener">' . ($c['g'] ? 'Info' : 'Bilhetes') . '</a>' : '<span></span>') . '</li>';
   }
   if (!$lista) echo '<li class="v" style="display:block">Sem concertos marcados de momento.</li>';

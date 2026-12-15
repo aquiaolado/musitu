@@ -25,21 +25,25 @@ function seo_dados() {
   $dados = __DIR__ . '/data';
   $fx = ["$dados/concertos.json", "$dados/concertos_fontes.json", "$dados/concertos_musicos.json", "$dados/artistas.json"];
   $fx[] = pasta_privada() . '/aprovadas.json';  // correções dos músicos («cancelado», «não é nosso»)
-  $chave = md5(implode('|', array_map(fn($f) => @filemtime($f) . ':' . @filesize($f), $fx)) . '|' . date('Y-m-d') . '|v8');
+  $chave = md5(implode('|', array_map(fn($f) => @filemtime($f) . ':' . @filesize($f), $fx)) . '|' . date('Y-m-d') . '|v9');
   $cache = pasta_privada() . '/seo_cache.json';
   $D = ler_json($cache, []);
   if (($D['k'] ?? '') === $chave) return $D;
 
   $hoje = date('Y-m-d');
   $dc = ler_json($fx[0], []); $df = ler_json($fx[1], []); $dm = ler_json($fx[2], []);
+  // dia em que a fonte o mostrou pela última vez (os das fontes trazem o seu; os outros são da recolha desse dia)
+  foreach ([&$dc, &$df, &$dm] as &$dd) foreach ($dd['concertos'] ?? [] as $i => $c) $dd['concertos'][$i]['vf'] = ($c['vf'] ?? '') ?: ($dd['gerado'] ?? '');
+  unset($dd);
   $A = ler_json($fx[3], ['artistas' => []])['artistas'] ?? [];
   $C = $dc['concertos'] ?? []; $S = $dc['salas'] ?? [];
   $curta = fn($c) => substr(preg_replace('~[^a-z0-9]~', '', seo_norm($c['n'])), 0, 22);
-  $ja = []; foreach ($C as $c) foreach ($c['d'] as $d) $ja["$d|" . $curta($c)] = 1;
+  $ja = []; foreach ($C as $i => $c) foreach ($c['d'] as $d) $ja["$d|" . $curta($c)] = $i;
   foreach ($df['concertos'] ?? [] as $c) {
     $k = $c['d'][0] . '|' . $curta($c);
-    if (isset($ja[$k]) || empty($df['salas'][$c['l']])) continue;
-    $ja[$k] = 1; $S[$c['l']] = $df['salas'][$c['l']]; $C[] = $c;
+    if (isset($ja[$k])) { if (!empty($c['x']) && empty($c['xq'])) $c['xq'] = $c['f'] ?? ''; seo_herda($C[$ja[$k]], $c); continue; }  // já está: fica o estado que esta fonte der
+    if (empty($df['salas'][$c['l']])) continue;
+    $ja[$k] = count($C); $S[$c['l']] = $df['salas'][$c['l']]; $C[] = $c;
   }
   // ligar aos músicos pelo nome (como na aplicação)
   $nomes = [];
@@ -72,8 +76,9 @@ function seo_dados() {
     $k = $e['d'] . '|' . mb_strtolower(trim((string)$e['sala']));
     foreach ($C as $i => $c) {
       if (!in_array($a, $c['ar'], true) || !in_array($e['d'], $c['d'], true) || mb_strtolower(trim($S[$c['l']]['n'] ?? '')) !== mb_strtolower(trim((string)$e['sala']))) continue;
+      if ($e['m'] === 'cancelado') { $C[$i]['x'] = 'cancelado'; $C[$i]['xq'] = $A[$a]['n'] ?? ''; continue; }  // fica, marcado como cancelado
       $C[$i]['ar'] = array_values(array_diff($c['ar'], [$a]));
-      if ($e['m'] === 'cancelado' || (!$C[$i]['ar'] && ($c['f'] ?? '') === 'o próprio músico')) unset($C[$i]);
+      if (!$C[$i]['ar'] && ($c['f'] ?? '') === 'o próprio músico') unset($C[$i]);
     }
   }
   $C = array_values($C);
@@ -86,7 +91,7 @@ function seo_dados() {
        . ($ar ? implode('+', $ar) : substr(preg_replace('~[^a-z0-9]~', '', seo_norm($c['n'])), 0, 18));
     if (isset($visto[$k])) {  // fica o que tem imagem, preço ou página do Lagenda, como na aplicação
       $o = $visto[$k]; $m = fn($z) => [!empty($z['i']), !empty($z['p']), !empty($z['pg'])];
-      if ($m($c) > $m($C[$o])) { unset($lista[$C[$o]['_id'] ?? '']); $c['b'] = ($c['b'] ?? '') ?: ($C[$o]['b'] ?? ''); $C[$o] = $c; $c['_o'] = $o; } else { if (!empty($c['b']) && ($id0 = $C[$o]['_id'] ?? '') && isset($lista[$id0]) && !$lista[$id0]['b']) $lista[$id0]['b'] = $c['b']; continue; }
+      if ($m($c) > $m($C[$o])) { unset($lista[$C[$o]['_id'] ?? '']); $c['b'] = ($c['b'] ?? '') ?: ($C[$o]['b'] ?? ''); seo_herda($c, $C[$o]); $C[$o] = $c; $c['_o'] = $o; } else { if (($id0 = $C[$o]['_id'] ?? '') && isset($lista[$id0])) { if (!empty($c['b']) && !$lista[$id0]['b']) $lista[$id0]['b'] = $c['b']; seo_herda($lista[$id0], $c); } continue; }
     } else $visto[$k] = $i;
     $fut = array_values(array_filter($c['d'], fn($d) => $d >= $hoje));
     if (!$fut || !$s) continue;
@@ -99,13 +104,33 @@ function seo_dados() {
       'u' => ($c['u'] ?? '') ?: (($c['pg'] ?? '') ? "https://lagenda.pt/e/{$c['pg']}.html" : ''), 'ar' => $c['ar'], 'cat' => $c['c'] ?? [],
       'sala' => $s['n'] ?? '', 'cid' => $terra, 't' => seo_slug($terra), 'dist' => $s['dist'] ?? '',
       'lat' => $s['lat'] ?? null, 'lon' => $s['lon'] ?? null, 'web' => $s['web'] ?? '', 'mor' => $s['mor'] ?? '',
-      'l' => $c['l'], 'ss' => seo_sala_slug($s), 'conc' => seo_concelho($s)];
+      'l' => $c['l'], 'ss' => seo_sala_slug($s), 'conc' => seo_concelho($s),
+      'x' => $c['x'] ?? '', 'xq' => ($c['xq'] ?? '') ?: (($c['f'] ?? '') ?: (($c['pg'] ?? '') ? 'Lagenda' : '')), 'dm' => $c['dm'] ?? [], 'vf' => $c['vf'] ?? '', 'f' => ($c['f'] ?? '') ?: (($c['pg'] ?? '') ? 'Lagenda' : '')];
   }
   seo_juntar($lista);
   uasort($lista, fn($x, $y) => strcmp($x['d'][0], $y['d'][0]));
   $D = ['k' => $chave, 'c' => $lista];
   gravar_json($cache, $D);
   return $D;
+}
+
+// O mesmo concerto de duas fontes: se uma diz que foi cancelado ou mudou de data, fica dito; «confirmado» é o mais recente (como herda() em app.js).
+function seo_herda(&$fica, $sai) {
+  foreach (['x', 'xq', 'dm'] as $k) if (empty($fica[$k]) && !empty($sai[$k])) $fica[$k] = $sai[$k];
+  if (($sai['vf'] ?? '') > ($fica['vf'] ?? '')) $fica['vf'] = $sai['vf'];
+}
+// Estado de um concerto em texto: «Cancelado», «Adiado», «Data mudada (antes: 12 de dezembro)».
+function seo_estado($x, $en = false) {
+  if (($x['x'] ?? '') === 'cancelado') return $en ? 'Cancelled' : 'Cancelado';
+  if (($x['x'] ?? '') === 'adiado') return $en ? 'Postponed' : 'Adiado';
+  if (!empty($x['dm'])) return $en ? 'Date changed (was ' . implode(', ', array_map(fn($d) => date('j M', strtotime($d)), $x['dm'])) . ')'
+    : 'Data mudada (antes: ' . implode(', ', array_map(fn($d) => seo_data($d, false), $x['dm'])) . ')';
+  return '';
+}
+// «Confirmado na fonte a 15 de dezembro de 2026»
+function seo_confirmado($x, $en = false) {
+  if (empty($x['vf'])) return '';
+  return $en ? 'Last confirmed at the source on ' . date('j F Y', strtotime($x['vf'])) : 'Confirmado na fonte a ' . seo_data($x['vf']);
 }
 
 // Concelho de uma sala, igual a concelhos() em assets/app.js: freguesias de Lisboa e Porto, nome da terra ou da sala,
@@ -195,6 +220,7 @@ function seo_juntar(&$L) {
       else [$fica, $sai] = $melhor($y) > $melhor($x) ? [$ids[$j], $ids[$i]] : [$ids[$i], $ids[$j]];
       $L[$fica]['ar'] = array_values(array_unique(array_merge($L[$fica]['ar'], $L[$sai]['ar'])));
       foreach (['i', 'p', 'h', 'u', 'b'] as $k) if (empty($L[$fica][$k]) && !empty($L[$sai][$k])) $L[$fica][$k] = $L[$sai][$k];
+      seo_herda($L[$fica], $L[$sai]);
       unset($L[$sai]);
     }
   }
@@ -220,11 +246,13 @@ function seo_eventos($id, $x, $A) {
     : ($preco !== null || $x['u'] ? array_filter(['@type' => 'Offer', 'price' => $preco, 'priceCurrency' => $preco !== null ? 'EUR' : null, 'url' => $x['u'],
         'availability' => ($x['b'] ?? '') === 'esgotado' ? 'https://schema.org/SoldOut' : (($x['b'] ?? '') === 'ultimos' ? 'https://schema.org/LimitedAvailability' : null)], fn($v) => $v !== null && $v !== '') : null);
   $desc = $x['n'] . ' em ' . seo_onde($x) . ($x['g'] ? '. Entrada livre.' : '.');
+  // estado dito pela fonte: cancelado, adiado ou com data mudada (Google mostra-o nos resultados)
+  $estado = ($x['x'] ?? '') === 'cancelado' ? 'EventCancelled' : (($x['x'] ?? '') === 'adiado' ? 'EventPostponed' : (!empty($x['dm']) ? 'EventRescheduled' : 'EventScheduled'));
   $ev = [];
   foreach ($blocos as [$i, $f]) {
     $ev[] = array_filter(['@context' => 'https://schema.org', '@type' => 'MusicEvent', 'name' => $x['n'], 'description' => $desc,
       'startDate' => $quando($i), 'endDate' => $f !== $i ? $f : null,
-      'eventStatus' => 'https://schema.org/EventScheduled', 'eventAttendanceMode' => 'https://schema.org/OfflineEventAttendanceMode',
+      'eventStatus' => "https://schema.org/$estado", 'previousStartDate' => $estado === 'EventRescheduled' ? array_map($quando, $x['dm']) : null, 'eventAttendanceMode' => 'https://schema.org/OfflineEventAttendanceMode',
       'location' => $lugar, 'image' => [$img ?: "$base/og.png"], 'performer' => $artistas ?: null, 'offers' => $oferta,
       'isAccessibleForFree' => $x['g'] ?: null,
       'organizer' => ['@type' => 'Organization', 'name' => $x['sala'] ?: $x['cid']] + ($x['web'] ? ['url' => $x['web']] : []),
@@ -259,8 +287,9 @@ function seo_onde($x) { return seo_norm($x['sala']) === seo_norm($x['cid']) || !
 function seo_h($s) { return htmlspecialchars((string)$s, ENT_QUOTES, 'UTF-8'); }
 // Uma linha de concerto com ligação para a sua página.
 function seo_linha($id, $x) {
+  $e = seo_estado($x);
   return '<li><a href="/concerto/' . seo_h($id) . '">' . seo_data($x['d'][0], false) . ($x['h'] ? ', ' . seo_h($x['h']) : '') . ' · ' . seo_h($x['n']) . '</a> · '
-    . seo_h(seo_onde($x)) . '</li>';
+    . seo_h(seo_onde($x)) . ($e ? ' · <strong>' . seo_h($e) . '</strong>' : '') . '</li>';
 }
 // Listas de eventos para as páginas de concelho e de género: resumo com ligação para cada concerto.
 function seo_lista_ld($itens, $titulo) {
@@ -280,9 +309,11 @@ function pagina_concerto($id) {
   [$gcal, $ics] = seo_cal($x['n'], $x['d'][0], $x['h'], $onde, $x['u']);
   $c = '<h1>' . seo_h($x['n']) . '</h1><p>' . $dias . ($x['h'] ? ' · ' . seo_h($x['h']) : '') . '<br>'
      . ($x['ss'] ? '<a href="/sala/' . seo_h($x['ss']) . '">' . seo_h($x['sala']) . '</a>' . (seo_norm($x['sala']) !== seo_norm($x['cid']) ? ', ' . seo_h($x['cid']) : '') : seo_h($onde)) . '</p>'
+     . (seo_estado($x) ? '<p><strong>' . seo_h(seo_estado($x)) . '</strong>' . ($x['x'] ? ', segundo ' . seo_h($x['xq'] ?: 'a fonte') : '') . '.</p>' : '')
      . ($x['g'] ? '<p>Entrada livre.</p>' : (($x['b'] || $x['p']) ? '<p>' . implode(' · ', array_filter([estado_bilhetes($x['b']), seo_h(preco_curto($x['p']))])) . '</p>' : ''))
      . ($x['u'] ? '<p><a href="' . seo_h($x['u']) . '" rel="nofollow">Bilhetes e informação</a></p>' : '')
-     . '<p>Adicionar ao calendário: <a href="' . seo_h($gcal) . '" rel="nofollow">Google Calendar</a> · <a href="' . seo_h($ics) . '" rel="nofollow">Apple, Outlook e outros (.ics)</a></p>';
+     . '<p>Adicionar ao calendário: <a href="' . seo_h($gcal) . '" rel="nofollow">Google Calendar</a> · <a href="' . seo_h($ics) . '" rel="nofollow">Apple, Outlook e outros (.ics)</a></p>'
+     . ($x['f'] ? '<p><small>Fonte: ' . seo_h($x['f']) . (seo_confirmado($x) ? ' · ' . seo_confirmado($x) : '') . '</small></p>' : '');
   if ($fs = seo_festival_de($id)) $c .= '<p>Faz parte do festival <a href="/festival/' . $fs . '">' . seo_h(seo_fest_lista()[$fs]['n']) . '</a>.</p>';
   $mus = array_values(array_filter($x['ar'], fn($a) => isset($A[$a])));
   if ($mus) $c .= '<h2>Músicos</h2><ul>' . implode('', array_map(fn($a) => '<li><a href="/' . seo_h($a) . '">' . seo_h($A[$a]['n']) . '</a></li>', $mus)) . '</ul>';
@@ -290,7 +321,7 @@ function pagina_concerto($id) {
   if ($mais) $c .= '<h2>Mais concertos ' . seo_h(seo_em($x['cid'])) . '</h2><ul>' . implode('', array_map('seo_linha', array_keys($mais), $mais)) . '</ul><p><a href="/terra/' . seo_h($x['t']) . '">Música ' . seo_h(seo_em($x['cid'])) . '</a></p>';
   // o que se pesquisa: «nome + terra», «nome + bilhetes», «nome + data»
   $nm = $mus ? implode(', ', array_map(fn($a) => $A[$a]['n'], array_slice($mus, 0, 2))) : '';
-  $desc = ($x['g'] ? 'Entrada livre. ' : '') . seo_data($x['d'][0]) . (count($x['d']) > 1 ? ' (e mais ' . (count($x['d']) - 1) . (count($x['d']) > 2 ? ' datas)' : ' data)') : '') . ($x['h'] ? ', ' . $x['h'] : '') . ", $onde."
+  $desc = (seo_estado($x) ? seo_estado($x) . '. ' : '') . ($x['g'] ? 'Entrada livre. ' : '') . seo_data($x['d'][0]) . (count($x['d']) > 1 ? ' (e mais ' . (count($x['d']) - 1) . (count($x['d']) > 2 ? ' datas)' : ' data)') : '') . ($x['h'] ? ', ' . $x['h'] : '') . ", $onde."
         . ($nm && mb_stripos($x['n'], $nm) === false ? " Com $nm." : '') . (!$x['g'] && $x['b'] ? ' ' . estado_bilhetes($x['b']) . '.' : '') . ($x['p'] && !$x['g'] ? ' ' . ucfirst(rtrim(mb_substr(preco_curto($x['p']), 0, 40), '. ')) . '.' : '')
         . ($x['u'] ? ' Hora, bilhetes e mais concertos ' . seo_em($x['cid']) . '.' : ' Hora, morada e mais concertos ' . seo_em($x['cid']) . '.');
   $ev = seo_eventos($id, $x, $A);
@@ -693,4 +724,33 @@ function pagina_festivais() {
   $ex = implode(', ', array_map(fn($x) => $x[0]['n'], array_slice($prox, 0, 4)));
   casca("$titulo: datas e cartazes · Musitu", count($prox) . " festivais de música em Portugal com datas anunciadas, como $ex. Cartaz, local, bilhetes e os músicos portugueses de cada um.",
     '/festivais', $c, ['@context' => 'https://schema.org', '@type' => 'ItemList', 'name' => $titulo, 'itemListElement' => $l]);
+}
+
+// Cities for visitors: English name and the slug of the Portuguese /terra/ page. Matched by municipality (concelho).
+const EN_CIDADES = [
+  'lisbon' => ['Lisbon', 'lisboa', 'Lisboa'], 'porto' => ['Porto', 'porto', 'Porto'], 'coimbra' => ['Coimbra', 'coimbra', 'Coimbra'],
+  'braga' => ['Braga', 'braga', 'Braga'], 'faro' => ['Faro', 'faro', 'Faro'], 'funchal' => ['Funchal (Madeira)', 'funchal', 'Funchal'],
+  'evora' => ['Évora', 'evora', 'Évora'], 'aveiro' => ['Aveiro', 'aveiro', 'Aveiro'], 'guimaraes' => ['Guimarães', 'guimaraes', 'Guimarães'],
+  'sintra' => ['Sintra', 'sintra', 'Sintra'], 'cascais' => ['Cascais', 'cascais', 'Cascais'], 'lagos' => ['Lagos', 'lagos', 'Lagos'],
+  'albufeira' => ['Albufeira', 'albufeira', 'Albufeira'], 'portimao' => ['Portimão', 'portimao', 'Portimão'], 'loule' => ['Loulé', 'loule', 'Loulé'],
+  'tavira' => ['Tavira', 'tavira', 'Tavira'], 'ponta-delgada' => ['Ponta Delgada (Azores)', 'ponta-delgada', 'Ponta Delgada'],
+  'setubal' => ['Setúbal', 'setubal', 'Setúbal'], 'viseu' => ['Viseu', 'viseu', 'Viseu'], 'leiria' => ['Leiria', 'leiria', 'Leiria'],
+  'viana-do-castelo' => ['Viana do Castelo', 'viana-do-castelo', 'Viana do Castelo'], 'obidos' => ['Óbidos', 'obidos', 'Óbidos'],
+  'almada' => ['Almada', 'almada', 'Almada'], 'matosinhos' => ['Matosinhos', 'matosinhos', 'Matosinhos'],
+];
+// Página em inglês equivalente a uma página portuguesa (hreflang em casca()): concerto, cidade, fado e início.
+function en_par($caminho) {
+  if (http_response_code() !== 200 && http_response_code() !== false) return '';
+  if ($caminho === '/') return '/en';
+  if ($caminho === '/genero/fado') return '/en/fado';
+  if (preg_match('~^/concerto/([a-zA-Z0-9-]+)$~', $caminho, $m)) return '/en/concert/' . $m[1];
+  if (preg_match('~^/terra/([a-z0-9-]+)$~', $caminho, $m)) foreach (EN_CIDADES as $k => $v) if ($v[1] === $m[1]) return "/en/$k";
+  return '';
+}
+// Fado: the title or description says so, or a fado artist plays (data/generos.json).
+function en_e_fado($x) {
+  static $G = null; $G ??= ler_generos();
+  if (preg_match('~\bfados?\b|\bfadistas?\b~u', seo_norm($x['n']))) return true;
+  foreach ($x['ar'] as $a) if (($G['a'][$a] ?? '') === 'fado') return true;
+  return false;
 }

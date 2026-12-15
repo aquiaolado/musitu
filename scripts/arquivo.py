@@ -47,6 +47,8 @@ for fx in ("concertos.json", "concertos_musicos.json", "concertos_fontes.json"):
     d = ler(fx, {})
     salas = d.get("salas", {})
     for c in d.get("concertos", []):
+        if c.get("x"):  # cancelado ou adiado: não tocou
+            continue
         s = salas.get(c["l"], {})
         for a in musicos(c):
             lst = arq.setdefault(a, [])

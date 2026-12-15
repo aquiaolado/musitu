@@ -106,19 +106,27 @@ function preco(c) {
 }
 // «Esgotado» ou «Últimos bilhetes», só quando a bilheteira o diz
 const estadoB = c => c.g ? "" : c.b === "esgotado" ? `<span class="tag esg">Esgotado</span>` : c.b === "ultimos" ? `<span class="tag esg">Últimos bilhetes</span>` : "";
+// cancelado/adiado (dito pela fonte ou pelo próprio músico) e data mudada entre recolhas (scripts/seguimento.py)
+const estadoX = c => c.x === "cancelado" ? `<span class="tag canc">Cancelado</span>` : c.x === "adiado" ? `<span class="tag canc">Adiado</span>` : c.dm?.length ? `<span class="tag canc">Data mudada</span>` : "";
+const eraA = c => c.dm?.length && !c.x ? `Antes estava marcado para ${c.dm.map(y => { const z = pd(y); return `${z.getDate()} ${M[z.getMonth()]}`; }).join(", ")}` : "";
+function confirmado(c) {
+  if (!c.vf) return "";
+  const z = pd(c.vf), dif = Math.round((hoje0() - z) / 864e5);
+  return `Confirmado na fonte ${dif <= 0 ? "hoje" : dif === 1 ? "ontem" : `a ${z.getDate()} de ${MM[z.getMonth()]}`}`;
+}
 function rotuloDia(d) { const x = pd(d), dif = Math.round((x - hoje0()) / 864e5); return dif === 0 ? "Hoje" : dif === 1 ? "Amanhã" : WW[x.getDay()]; }
 function bilhete({c, s, d, dist}, semData) {
   const link = c.u || s.web || (c.pg ? `https://lagenda.pt/e/${c.pg}.html` : "");
   const arts = (c.ar || []).filter(a => A[a]).slice(0, 6);
   const x = pd(d), mh = /^(\d{1,2}h(\d{2})?)/.exec(c.h || ""), hr = mh ? mh[1] : "", nota = c.h && c.h !== hr ? c.h : "";
   const u = imgC(c);
-  return `<article class="t" data-l="${esc(c.l)}">
+  return `<article class="t${c.x ? " canc" : ""}" data-l="${esc(c.l)}">
   <div class="hora">${semData ? `${x.getDate()} ${M[x.getMonth()]}<small>${W[x.getDay()]}${hr ? " · " + esc(hr) : ""}</small>` : (hr ? esc(hr) : "—")}</div>
   <a class="foto" href="#e-${esc(c.id)}" tabindex="-1" aria-hidden="true">${u ? `<img src="${esc(u)}" alt="" loading="lazy" data-av="${esc(av(c.n))}" onerror="this.outerHTML=this.dataset.av">` : av(c.n)}</a>
-  <div><h3><a href="#e-${esc(c.id)}">${esc(c.n)}</a></h3>${c.s && c.s !== c.n ? `<div class="meta">${esc(c.s)}</div>` : ""}${nota ? `<div class="meta">${esc(nota)}</div>` : ""}
+  <div><h3><a href="#e-${esc(c.id)}">${esc(c.n)}</a></h3>${c.s && c.s !== c.n ? `<div class="meta">${esc(c.s)}</div>` : ""}${nota ? `<div class="meta">${esc(nota)}</div>` : ""}${eraA(c) ? `<div class="meta">${esc(eraA(c))}</div>` : ""}
   <a class="sala" href="#s-${esc(c.l)}"><svg><use href="#i-pin"/></svg>${esc(s.n)}${s.c && s.c !== s.n ? ", " + esc(s.c) : ""}${dist != null ? ` · ${dist < 1 ? "<1" : Math.round(dist)} km` : ""}</a>
   <div class="linha2">
-    ${estadoB(c)}<span class="tag ${c.g ? "livre" : ""}">${esc(preco(c) || "Preço por confirmar")}</span>
+    ${estadoX(c)}${estadoB(c)}<span class="tag ${c.g ? "livre" : ""}">${esc(preco(c) || "Preço por confirmar")}</span>
     ${arts.map(a => `<a class="art ${segue(a) ? "seg" : ""}" href="#a-${esc(a)}">${segue(a) ? `<svg><use href="#i-cor"/></svg>` : ""}${esc(A[a].n)}</a>`).join("")}
     <span class="acoes-t">
       <button class="ic" data-cal="${esc(c.l)}|${esc(d)}|${esc(c.n)}" title="Adicionar ao calendário" aria-label="Adicionar ao calendário"><svg><use href="#i-cal"/></svg></button>
@@ -140,9 +148,9 @@ function cartaz({c, s, d, dist}) {
   const mh = /^(\d{1,2}h(\d{2})?)/.exec(c.h || "");
   return `<a class="cartaz" href="#e-${esc(c.id)}"><div class="img">${capaC(c)}</div>
   <p class="quando">${rotuloDia(d)}, ${x.getDate()} ${M[x.getMonth()]}${mh ? " · " + esc(mh[1]) : ""}</p>
-  <h3>${esc(c.n)}</h3>${on ? `<p class="q">Segues este músico</p>` : ""}
+  <h3${c.x ? ` class="riscado"` : ""}>${esc(c.n)}</h3>${on ? `<p class="q">Segues este músico</p>` : ""}
   <p>${esc(s.n)}${s.c && s.c !== s.n ? " · " + esc(s.c) : ""}${dist != null ? ` · ${dist < 1 ? "<1" : Math.round(dist)} km` : ""}</p>
-  <p class="${c.g ? "gr" : ""}">${c.b === "esgotado" && !c.g ? `<b class="esg">Esgotado</b> · ` : c.b === "ultimos" && !c.g ? `<b class="esg">Últimos bilhetes</b> · ` : ""}${esc(preco(c))}</p></a>`;
+  <p class="${c.g ? "gr" : ""}">${c.x || c.dm?.length ? `<b class="esg">${c.x === "cancelado" ? "Cancelado" : c.x === "adiado" ? "Adiado" : "Data mudada"}</b> · ` : ""}${c.b === "esgotado" && !c.g ? `<b class="esg">Esgotado</b> · ` : c.b === "ultimos" && !c.g ? `<b class="esg">Últimos bilhetes</b> · ` : ""}${esc(preco(c))}</p></a>`;
 }
 const bloco = (t, sub, r, mais) => r.length ? `<section class="bloco"><div class="bloco-cab"><div><h2>${t}</h2>${sub ? `<p>${sub}</p>` : ""}</div>${mais || ""}</div><div class="fila">${r.map(cartaz).join("")}</div></section>` : "";
 const verTudo = (q, t = "Ver tudo") => `<a href="#agenda" data-q="${q}">${t}<svg><use href="#i-seta"/></svg></a>`;
@@ -192,16 +200,17 @@ function evento(id) {
   $("v-evento").innerHTML = `<div class="ficha" style="max-width:1100px"><a class="volta" href="#agenda">← Agenda</a>
   <div class="ev-topo"><div class="img">${capaC(c)}</div><div>
     <div class="ev-quando">${WW[x.getDay()]}, ${x.getDate()} de ${MM[x.getMonth()]}${hr ? " · " + esc(hr) : ""}</div>
-    <h1>${esc(c.n)}</h1>
+    <h1${c.x ? ` class="riscado"` : ""}>${esc(c.n)}</h1>
     <div class="ev-onde"><a class="sala" href="#s-${esc(c.l)}"><svg><use href="#i-pin"/></svg>${esc(s.n)}${s.c && s.c !== s.n ? ", " + esc(s.c) : ""}</a>${dist != null ? ` · ${Math.round(dist)} km` : ""}</div>
-    ${estadoB(c)}<span class="tag ${c.g ? "livre" : ""}">${esc(preco(c) || "Preço por confirmar")}</span>
+    ${estadoX(c)}${estadoB(c)}<span class="tag ${c.g ? "livre" : ""}">${esc(preco(c) || "Preço por confirmar")}</span>
+    ${c.x ? `<p class="meta">${c.x === "cancelado" ? "Este concerto foi cancelado" : "Este concerto foi adiado"}, segundo ${esc(c.xq || c.f || "a fonte")}.</p>` : ""}${eraA(c) ? `<p class="meta">${esc(eraA(c))}. Confirma a nova data na fonte.</p>` : ""}
     <div class="botoes" style="margin-top:16px">${link ? `<a class="btn palco" href="${esc(link)}" target="_blank" rel="noopener">${c.g ? "Mais informação" : "Bilhetes e informação"}</a>` : ""}
       <button class="btn" data-cal="${esc(c.l)}|${esc(d)}|${esc(c.n)}"><svg><use href="#i-cal"/></svg>Lembrar-me</button>
       <button class="btn" data-part="${esc(c.n)}|${esc(d)}|${esc(s.n)}|${esc(location.origin + "/concerto/" + c.id)}"><svg><use href="#i-part"/></svg>Partilhar</button></div>
     ${c.s && c.s !== c.n ? `<p class="bio">${esc(c.s)}</p>` : ""}${c.h && c.h !== hr ? `<p class="meta">${esc(c.h)}</p>` : ""}
     ${outras.length ? `<p class="meta">Também ${outras.slice(0, 6).map(y => { const z = pd(y); return `${W[z.getDay()]} ${z.getDate()} ${M[z.getMonth()]}`; }).join(", ")}${outras.length > 6 ? "…" : ""}</p>` : ""}
     ${arts.length ? `<h2>Quem toca</h2><div class="fila retratos">${arts.map(a => cartao(a, segue(a) ? "A seguir" : proximas(a).length + " " + (proximas(a).length === 1 ? "concerto" : "concertos"))).join("")}</div>` : ""}
-    ${c.f ? `<p class="meta">Fonte: ${esc(c.f)}</p>` : c.pg ? `<p class="meta">Fonte: Lagenda</p>` : ""}
+    ${c.f || c.pg ? `<p class="meta">Fonte: ${esc(c.f || "Lagenda")}${confirmado(c) ? " · " + confirmado(c) : ""}</p>` : ""}
   </div></div>
   ${mesmaSala.length ? `<section class="bloco"><div class="bloco-cab"><h2>Mais em ${esc(s.n)}</h2><a href="#s-${esc(c.l)}">A sala<svg><use href="#i-seta"/></svg></a></div><div class="fila">${mesmaSala.map(cartaz).join("")}</div></section>` : ""}
   ${bloco("Também te pode interessar", `Do mesmo estilo, ${s.dist ? "no distrito de " + esc(s.dist) : "por perto"}`, parecidos, "")}</div>`;
@@ -307,7 +316,7 @@ function rankings(h) {
 }
 function ficha(a) {
   const v = A[a]; if (!v) { location.hash = "artistas"; return; }
-  const p = proximas(a), on = segue(a), prox = p[0];
+  const p = proximas(a), on = segue(a), prox = p.find(x => !x.c.x) || p[0];
   const links = ["web", "ig", "fb"].filter(k => v[k]).map(k => `<a href="${esc(URL_[k](v[k]))}" target="_blank" rel="noopener">${LAB[k]}</a>`).join("");
   $("v-artista").innerHTML = `<div class="ficha"><a class="volta" href="#artistas">← Músicos</a>
   <div class="capa"><div><div class="ft">${retrato(a)}</div>${v.fp ? `<div class="credito">Fotografia${v.fp.autor ? ": " + esc(v.fp.autor) : ""} · enviada pelo próprio projeto</div>` : v.img ? `<div class="credito">Fotografia: <a href="https://commons.wikimedia.org/wiki/File:${esc(v.img)}" target="_blank" rel="noopener">Wikimedia Commons</a></div>` : ""}</div>
@@ -1213,9 +1222,12 @@ const json = u => fetch(u, {cache: u.endsWith(".php") ? "no-store" : "default"})
 Promise.all([json("data/concelhos.json"), json("data/concertos.json"), json("data/artistas.json"), json("data/concertos_musicos.json"), json("edicoes.php"), json("data/concertos_fontes.json")]).then(([dco, dc, da, dm, de, df]) => {
   if (!dc || !da) throw 0;
   C = dc.concertos; S = dc.salas; A = da.artistas; AL = da.alias || {}; CATS = dc.cats;
+  for (const c of C) c.vf ||= dc.gerado; if (dm) for (const c of dm.concertos) c.vf ||= dm.gerado; if (df) for (const c of df.concertos) c.vf ||= df.gerado;
   // agendas das câmaras e outras fontes: só entram os que o Lagenda ainda não tem (mesmo dia e mesmo nome)
-  if (df) { const ja = new Set(C.flatMap(c => c.d.map(d => d + "|" + norm(c.n).replace(/[^a-z0-9]/g, "").slice(0, 22))));
-    for (const c of df.concertos) { const k = c.d[0] + "|" + norm(c.n).replace(/[^a-z0-9]/g, "").slice(0, 22); if (ja.has(k) || !df.salas[c.l]) continue; ja.add(k); S[c.l] = df.salas[c.l]; C.push(c); } }
+  // o mesmo concerto de duas fontes: se uma diz que foi cancelado ou mudou de data, fica dito; confirmado = o mais recente
+  const herda = (fica, sai) => { if (sai.x && !fica.x) { fica.x = sai.x; fica.xq = sai.xq || sai.f; } if (sai.dm && !fica.dm) fica.dm = sai.dm; if ((sai.vf || "") > (fica.vf || "")) fica.vf = sai.vf; };
+  if (df) { const ja = new Map(C.flatMap(c => c.d.map(d => [d + "|" + norm(c.n).replace(/[^a-z0-9]/g, "").slice(0, 22), c])));
+    for (const c of df.concertos) { const k = c.d[0] + "|" + norm(c.n).replace(/[^a-z0-9]/g, "").slice(0, 22); if (ja.has(k)) { herda(ja.get(k), c); continue; } if (!df.salas[c.l]) continue; ja.set(k, c); S[c.l] = df.salas[c.l]; C.push(c); } }
   // ligar concertos a músicos pelo nome: nomes de várias palavras em qualquer parte do título;
   // nomes de uma só palavra («Duarte», «Ferreira») só quando o título começa por eles, para não apanhar outros
   const nomes = Object.entries(A).filter(([k, v]) => !v.fim && norm(v.n).trim().length >= 5).map(([k, v]) => { const n = norm(v.n).trim(), q = n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), varias = /\s/.test(n) && n.length >= 6;
@@ -1225,7 +1237,7 @@ Promise.all([json("data/concelhos.json"), json("data/concertos.json"), json("dat
   // o mesmo concerto vindo de fontes ou páginas diferentes: mesmo dia, mesma sala e mesmos músicos (ou mesmo nome) → fica um só
   { const visto = new Map(), chave = c => { const s = S[c.l] || {}; return [c.d.join(","), norm(s.n || "").replace(/[^a-z0-9]/g, "").slice(0, 10) || norm(s.c || ""), c.ar.length ? [...c.ar].sort().join("+") : norm(c.n).replace(/[^a-z0-9]/g, "").slice(0, 18)].join("|"); };
     const melhor = (x, y) => (!!y.i - !!x.i) || (!!y.p - !!x.p) || (!!y.pg - !!x.pg);
-    C = C.filter(c => { const k = chave(c), o = visto.get(k); if (!o) { visto.set(k, c); return true; } if (melhor(o, c) > 0) { const b = o.b || c.b, p = o.p; Object.assign(o, c); if (b) o.b = b; if (!o.p) o.p = p; } else { if (!o.b && c.b) o.b = c.b; if (!o.p && c.p) o.p = c.p; } return false; });
+    C = C.filter(c => { const k = chave(c), o = visto.get(k); if (!o) { visto.set(k, c); return true; } if (melhor(o, c) > 0) { const b = o.b || c.b, p = o.p, v = {...o}; Object.assign(o, c); if (b) o.b = b; if (!o.p) o.p = p; herda(o, v); } else { if (!o.b && c.b) o.b = c.b; if (!o.p && c.p) o.p = c.p; herda(o, c); } return false; });
     // segunda passagem: o mesmo dia e a mesma terra, com títulos que partilham as palavras que contam
     // («Macy Gray» e «Macy Gray - Braga»; «Gala Fado Solidário» e «Gala Solidária de Fado»).
     // Um título genérico («Concerto de Natal») só se junta a outro da mesma sala.
@@ -1255,7 +1267,7 @@ Promise.all([json("data/concelhos.json"), json("data/concertos.json"), json("dat
         : comuns(px, py) >= 2 && comuns(px, py) / Math.min(px.length, py.length) >= 0.6;
       if (!mesmos) continue;
       const [fica, sai] = x.d.length !== y.d.length ? [lo, cu] : !px.length !== !py.length ? (px.length ? [x, y] : [y, x]) : melhor(x, y) > 0 ? [y, x] : [x, y];  // fica o que tem mais datas, ou o título com conteúdo
-      fica.ar = [...new Set([...fica.ar, ...sai.ar])]; for (const k of ["i", "p", "h", "pg", "b"]) if (!fica[k] && sai[k]) fica[k] = sai[k]; fora.add(sai);
+      fica.ar = [...new Set([...fica.ar, ...sai.ar])]; for (const k of ["i", "p", "h", "pg", "b"]) if (!fica[k] && sai[k]) fica[k] = sai[k]; herda(fica, sai); fora.add(sai);
     }
     C = C.filter(c => !fora.has(c));
     porArt = {}; for (const c of C) for (const a of c.ar || []) (porArt[a] ||= []).push(c); }
@@ -1271,12 +1283,13 @@ Promise.all([json("data/concelhos.json"), json("data/concertos.json"), json("dat
         if ((porArt[a] || []).some(x => x.d.includes(c.d))) continue;
         const nc = {n: A[a].n, s: "", c: [], l, d: [c.d], h: c.h, p: c.p, g: c.g, a: [a], ar: [a], u: c.u, f: "o próprio músico"}; C.push(nc); (porArt[a] ||= []).push(nc);
       }
-      // correções do próprio músico: «não é nosso» tira-o da página; «cancelado» tira-o do site
+      // correções do próprio músico: «não é nosso» tira-o da página; «cancelado» fica marcado como cancelado
       if (e.terra) A[a].terra = e.terra; if (e.sem_foto) delete A[a].img;
       if (e.esconder?.length) {
         const k = (d, sala) => d + "|" + String(sala || "").trim().toLowerCase(), fora = new Map(e.esconder.map(x => [k(x.d, x.sala), x.m])), canc = new Set();
         porArt[a] = (porArt[a] || []).filter(c => { const m = c.d.map(d => fora.get(k(d, (S[c.l] || {}).n))).find(Boolean); if (!m) return true;
-          c.ar = (c.ar || []).filter(x => x !== a); if (m === "cancelado" || !c.ar.length && c.f === "o próprio músico") canc.add(c); return false; });
+          if (m === "cancelado") { c.x = "cancelado"; c.xq = A[a].n; return true; }
+          c.ar = (c.ar || []).filter(x => x !== a); if (!c.ar.length && c.f === "o próprio músico") canc.add(c); return false; });
         if (canc.size) { C = C.filter(c => !canc.has(c)); for (const c of canc) for (const x of c.ar) porArt[x] = (porArt[x] || []).filter(y => y !== c); }
       }
     }
