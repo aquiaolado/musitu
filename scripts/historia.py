@@ -34,7 +34,7 @@ if not OV_TOKEN and os.environ.get("OPENVERSE_CLIENT_ID") and os.environ.get("OP
             OV_TOKEN = json.loads(_r.read().decode()).get("access_token", "")
     except Exception as _e:
         print(f"Openverse: não deu a chave ({_e})", flush=True)
-SEM_OV = not OV_TOKEN or OV_MAX <= 0
+SEM_OV = not OV_TOKEN
 PARTES = 32
 ANO_HOJE = date.today().year
 
@@ -453,7 +453,7 @@ def main():
             if x.get("_cat") or img:
                 f = fotografias(x.get("_cat"), v.get("n", ""), img)
                 if f: r["f"] = f
-            if len(r.get("f", [])) < 3 and not SEM_OV:
+            if len(r.get("f", [])) < 3 and not SEM_OV and OV_MAX > 0:
                 o = openverse(v.get("n", ""))
                 if o is None and hist.get(s, {}).get("o"):
                     r["o"] = hist[s]["o"]
