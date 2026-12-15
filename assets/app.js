@@ -17,7 +17,7 @@ const CORES = ["#111111","#2b2b30","#ff3b30","#0b7d4b","#45454d","#b3261e"];
 const av = (n, g) => { const h = [...n].reduce((a, c) => a * 31 + c.charCodeAt(0) >>> 0, 7); const ini = n.replace(/[^\p{L}\p{N} ]/gu, "").split(/\s+/).filter(Boolean).slice(0, 2).map(p => p[0]).join("").toUpperCase() || "♪"; return `<span class="av${g ? " g" : ""}" style="background:${CORES[h % CORES.length]}" aria-hidden="true">${esc(ini)}</span>`; };
 const CARTAZ = ["#111111", "#ff3b30", "#26262b", "#0b7d4b", "#1c1c1f", "#d92b20"];
 const hash = t => [...String(t)].reduce((a, c) => a * 31 + c.charCodeAt(0) >>> 0, 7);
-const FOTO = a => A[a]?.img ? `https://commons.wikimedia.org/wiki/Special:FilePath/${A[a].img}?width=500` : "";
+const FOTO = a => A[a]?.fp ? `foto.php?a=${encodeURIComponent(a)}&v=${encodeURIComponent(A[a].fp.quando || "")}` : A[a]?.img ? `https://commons.wikimedia.org/wiki/Special:FilePath/${A[a].img}?width=500` : "";
 /* fotografia do músico (Wikimedia Commons); se falhar, ficam as iniciais */
 const retrato = (a, n) => { const u = FOTO(a), sub = av(n || A[a]?.n || "?"); return u ? `<img src="${esc(u)}" alt="" loading="lazy" data-av="${esc(sub)}" onerror="this.outerHTML=this.dataset.av">` : sub; };
 /* imagem de um concerto: a do cartaz original, senão a fotografia do primeiro músico */
@@ -269,7 +269,7 @@ function ficha(a) {
   const p = proximas(a), on = segue(a), prox = p[0];
   const links = ["web", "ig", "fb"].filter(k => v[k]).map(k => `<a href="${esc(URL_[k](v[k]))}" target="_blank" rel="noopener">${LAB[k]}</a>`).join("");
   $("v-artista").innerHTML = `<div class="ficha"><a class="volta" href="#artistas">← Músicos</a>
-  <div class="capa"><div><div class="ft">${retrato(a)}</div>${v.img ? `<div class="credito">Fotografia: <a href="https://commons.wikimedia.org/wiki/File:${esc(v.img)}" target="_blank" rel="noopener">Wikimedia Commons</a></div>` : ""}</div>
+  <div class="capa"><div><div class="ft">${retrato(a)}</div>${v.fp ? `<div class="credito">Fotografia${v.fp.autor ? ": " + esc(v.fp.autor) : ""} · enviada pelo próprio projeto</div>` : v.img ? `<div class="credito">Fotografia: <a href="https://commons.wikimedia.org/wiki/File:${esc(v.img)}" target="_blank" rel="noopener">Wikimedia Commons</a></div>` : ""}</div>
   <div><h1>${esc(v.n)}${ED[a]?.verificado ? `<span class="verif" title="Página gerida pelo próprio projeto"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7"/></svg>Verificado</span>` : ""}</h1>${v.fim ? `<p class="meta">Já não está em atividade. Fica aqui pela história e pela música que deixou.</p>` : p.length ? `<p class="meta">${p.length} ${p.length === 1 ? "concerto marcado" : "concertos marcados"}</p>` : ""}</div></div>
   ${v.bio ? `<p class="bio">${esc(v.bio)}</p>` : `<div id="wbio"></div>`}
   ${v.terra ? `<p class="meta">De <a href="#t-${esc(slugT(v.terra))}">${esc(v.terra)}</a></p>` : ""}<p class="meta" id="factos"></p>
@@ -396,20 +396,38 @@ function editar(a) {
   <label>Terra (concelho onde nasceu ou onde a banda se formou)<input name="terra" value="${esc(v.terra || "")}"></label>
   <label>Género principal<select name="genero" class="sel-gen"><option value="">Como está</option></select></label>
   ${v.img ? `<label class="chk"><input type="checkbox" name="sem_foto"> A fotografia está errada: retirar</label>` : ""}</div>
+  <h3>Fotografia</h3><p class="meta">Uma fotografia vossa para a página, com o nome de quem a tirou.</p>
+  <label>Escolher fotografia<input type="file" name="foto" accept="image/jpeg,image/png,image/webp"></label>
+  <label>Quem tirou a fotografia (aparece no crédito)<input name="foto_autor" maxlength="80"></label>
+  <label class="chk"><input type="checkbox" name="foto_ok"> Temos o direito de usar esta fotografia e autorizamos o Musitu a mostrá-la.</label>
   ${v.fim ? "" : `<h3>Acrescentar concertos</h3>${[0, 1, 2].map(linha).join("")}`}
   <label>Outra correção ou mensagem para a equipa<textarea name="nota" rows="2" maxlength="600"></textarea></label>
   <input name="website" class="armadilha" tabindex="-1" autocomplete="off">
   <p id="ed-msg" class="meta"></p><div class="acoes"><button class="btn pri" value="enviar">Enviar</button><button class="btn" value="cancelar" formnovalidate>Cancelar</button></div></form>`;
   document.body.append(d); d.showModal(); opcoesGenero(d, a);
-  d.querySelector("#fed").addEventListener("submit", ev => {
+  d.querySelector("#fed").addEventListener("submit", async ev => {
     if (ev.submitter?.value !== "enviar") { d.close(); return; }
     ev.preventDefault();
+    // a fotografia vai reduzida a 1600 px no lado maior, em JPG (mais leve e sem os dados escondidos da câmara)
+    let foto = "";
+    const fi = ev.target.querySelector("[name=foto]").files[0];
+    if (fi) {
+      if (!ev.target.querySelector("[name=foto_ok]").checked) { $("ed-msg").textContent = "Confirma que podem usar esta fotografia."; return; }
+      $("ed-msg").textContent = "A preparar a fotografia…";
+      try {
+        const bm = await createImageBitmap(fi), k = Math.min(1, 1600 / Math.max(bm.width, bm.height)), cv = document.createElement("canvas");
+        if (Math.min(bm.width, bm.height) < 300) { $("ed-msg").textContent = "A fotografia é demasiado pequena (mínimo 300 píxeis de lado)."; return; }
+        cv.width = Math.round(bm.width * k); cv.height = Math.round(bm.height * k); cv.getContext("2d").drawImage(bm, 0, 0, cv.width, cv.height);
+        foto = cv.toDataURL("image/jpeg", 0.86);
+      } catch (e) { $("ed-msg").textContent = "Não foi possível ler essa fotografia. Experimenta um JPG."; return; }
+    }
     const f = new FormData(ev.target), lig = {}, concertos = [];
     for (const k of Object.keys(LAB)) { const x = (f.get("l_" + k) || "").trim(); if (x && x !== (v[k] ? URL_[k](v[k]) : "")) lig[k] = x; }
     for (const i of [0, 1, 2]) if (f.get("d" + i) && f.get("sala" + i)) concertos.push({d: f.get("d" + i), h: f.get("h" + i), sala: f.get("sala" + i), cidade: f.get("cidade" + i), p: f.get("p" + i), g: f.get("g" + i) ? 1 : 0, u: f.get("u" + i)});
     const esconder = pr.map((x, i) => ({d: x.d, sala: x.s.n || "", n: x.c.n, m: f.get("x" + i)})).filter(x => x.m), terra = (f.get("terra") || "").trim();
     const contrato = {}; for (const k of ["email", "tel", "zona", "formacao"]) { const x = (f.get("k_" + k) || "").trim(); if (x && x !== (ED[a]?.contrato?.[k] || "")) contrato[k] = x; }
-    const corpo = {artista: a, nome: v.n, contrato, quem: f.get("quem"), email: f.get("email"), bio: (f.get("bio") || "") === (v.bio || "") ? "" : f.get("bio"), lig, concertos, esconder, terra: terra !== (v.terra || "") ? terra : "", sem_foto: f.get("sem_foto") ? 1 : 0, nota: f.get("nota"), genero: f.get("genero") || "", website: f.get("website")};
+    const corpo = {artista: a, nome: v.n, contrato, quem: f.get("quem"), email: f.get("email"), bio: (f.get("bio") || "") === (v.bio || "") ? "" : f.get("bio"), lig, concertos, esconder, terra: terra !== (v.terra || "") ? terra : "", sem_foto: f.get("sem_foto") ? 1 : 0, nota: f.get("nota"), genero: f.get("genero") || "", website: f.get("website"),
+      ...(foto ? {foto, foto_autor: f.get("foto_autor") || "", foto_ok: 1} : {})};
     $("ed-msg").textContent = "A enviar…";
     fetch("editar.php", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(corpo)}).then(r => r.json())
       .then(r => { if (r.ok && r.aplicado) { aviso("Feito: a página já está atualizada"); setTimeout(() => location.reload(), 900); return; } if (r.ok) ev.target.innerHTML = `<h2>Obrigado!</h2><p>Recebemos as alterações para ${esc(v.n)}. Aparecem no site depois de vistas pela equipa. Depois da primeira aprovação, podes entrar com o teu email e as alterações seguintes entram logo.</p><div class="acoes"><button class="btn pri" value="cancelar">Fechar</button></div>`; else $("ed-msg").textContent = r.erro || "Não foi possível enviar."; })
@@ -586,7 +604,7 @@ function historia(a) {
     const fs = [...(h.f || []).map(([f, ano, au, lic, lu]) => ({src: FOTO_C(f, 480), pag: "https://commons.wikimedia.org/wiki/File:" + encodeURIComponent(f.replace(/ /g, "_")), ano, au, lic, lu, fonte: "Wikimedia Commons"})),
       ...(h.o || []).map(([src, ano, au, lic, lu, pag]) => ({src, pag, ano, au, lic, lu, fonte: /flickr/.test(pag) ? "Flickr" : (() => { try { return new URL(pag).hostname.replace(/^www\./, ""); } catch (e) { return "Openverse"; } })()}))]
       .sort((x, y) => (x.ano || 9999) - (y.ano || 9999));
-    if (!v.img && h.o?.length && document.querySelector(".capa .ft")) {
+    if (!v.img && !v.fp && h.o?.length && document.querySelector(".capa .ft")) {
       const o = fs.find(x => x.fonte !== "Wikimedia Commons");
       document.querySelector(".capa .ft").innerHTML = `<img src="${esc(o.src)}" alt="" onerror="this.remove()">`;
       document.querySelector(".capa .ft").insertAdjacentHTML("afterend", `<div class="credito">Fotografia: ${o.au ? esc(o.au) + " · " : ""}<a href="${esc(o.pag)}" target="_blank" rel="noopener">${esc(o.fonte)}</a> · ${esc(o.lic)}</div>`);
@@ -972,7 +990,7 @@ Promise.all([json("data/concelhos.json"), json("data/concertos.json"), json("dat
   if (de) {
     const centro = {}; for (const x of Object.values(S)) if (x.lat && x.c) { const k = norm(x.c), q = centro[k] ||= [0, 0, 0, x.dist]; q[0] += x.lat; q[1] += x.lon; q[2]++; }
     for (const [a, e] of Object.entries(de)) {
-      if (!A[a]) continue; if (e.bio) A[a].bio = e.bio; for (const [k, v] of Object.entries(e.lig || {})) A[a][k] = v;
+      if (!A[a]) continue; if (e.bio) A[a].bio = e.bio; if (e.foto?.f) A[a].fp = e.foto; for (const [k, v] of Object.entries(e.lig || {})) A[a][k] = v;
       for (const c of e.concertos || []) {
         const ce = centro[norm(c.cidade)], l = "e" + norm(c.sala + c.cidade).replace(/[^a-z0-9]/g, "").slice(0, 40);
         S[l] ||= {n: c.sala, c: c.cidade, lat: ce ? ce[0] / ce[2] : null, lon: ce ? ce[1] / ce[2] : null, dist: ce ? ce[3] : "", web: ""};

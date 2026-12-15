@@ -102,6 +102,14 @@ function aplicar_proposta($pr) {
   }
   if (($pr['terra'] ?? '') !== '') $a['terra'] = $pr['terra'];
   if (!empty($pr['sem_foto'])) $a['sem_foto'] = 1;
+  // fotografia enviada pelo projeto: passa de pendente a aprovada (fica na pasta privada e o site mostra-a por foto.php)
+  if (!empty($pr['foto']['f']) && is_file("$p/fotos/" . basename($pr['foto']['f']))) {
+    $novo = $pr['artista'] . '-' . time() . '.jpg';
+    rename("$p/fotos/" . basename($pr['foto']['f']), "$p/fotos/$novo");
+    if (!empty($a['foto']['f']) && is_file("$p/fotos/" . basename($a['foto']['f']))) @unlink("$p/fotos/" . basename($a['foto']['f']));
+    $a['foto'] = ['f' => $novo, 'autor' => $pr['foto']['autor'] ?? '', 'quando' => date('Y-m-d')];
+    unset($a['sem_foto']);
+  }
   if (($pr['genero'] ?? '') !== '' && isset(ler_json(__DIR__ . '/data/generos.json', [])['f'][$pr['genero']])) $a['genero'] = $pr['genero'];
   // «Esta página é minha» aprovado: a página ganha o selo «verificado»
   if (!empty($pr['reivindicar'])) $a['verificado'] = date('Y-m-d');

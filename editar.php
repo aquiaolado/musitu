@@ -38,9 +38,24 @@ $rv = $d['reivindicar'] ?? null;
 $reiv = is_array($rv) ? ['papel' => limpa($rv['papel'] ?? '', 60) ?: 'Do projeto', 'prova' => limpa($rv['prova'] ?? '', 300)] : null;
 $gen = preg_replace('~[^a-z0-9-]~', '', (string)($d['genero'] ?? ''));
 if ($gen && !isset(ler_json(__DIR__ . '/data/generos.json', [])['f'][$gen])) $gen = '';
+// fotografia enviada pelo próprio projeto (o navegador já a reduz para 1600 px); refeita com GD, sem dados escondidos (EXIF)
+$foto = null;
+if (!empty($d['foto']) && preg_match('~^data:image/(jpeg|png|webp);base64,(.+)$~s', (string)$d['foto'], $m)) {
+  $bin = base64_decode($m[2], true);
+  $info = $bin && strlen($bin) <= 4 * 1024 * 1024 ? @getimagesizefromstring($bin) : false;
+  if (!$info || !in_array($info[2], [IMAGETYPE_JPEG, IMAGETYPE_PNG, IMAGETYPE_WEBP], true) || min($info[0], $info[1]) < 300) {
+    http_response_code(400); echo '{"ok":false,"erro":"A fotografia tem de ser JPG, PNG ou WebP, com pelo menos 300 píxeis de lado."}'; exit;
+  }
+  if (empty($d['foto_ok'])) { http_response_code(400); echo '{"ok":false,"erro":"Confirma que podem usar esta fotografia."}'; exit; }
+  @mkdir("$p/fotos", 0755, true);
+  $nome = 'pend-' . bin2hex(random_bytes(6)) . '.jpg';
+  $im = function_exists('imagecreatefromstring') ? @imagecreatefromstring($bin) : false;
+  if ($im) { imagejpeg($im, "$p/fotos/$nome", 86); imagedestroy($im); } else file_put_contents("$p/fotos/$nome", $bin);
+  $foto = ['f' => $nome, 'autor' => limpa($d['foto_autor'] ?? '', 80), 'w' => $info[0], 'h' => $info[1]];
+}
 $prop = ['id' => bin2hex(random_bytes(6)), 'quando' => date('c'), 'artista' => $artista, 'nome' => limpa($d['nome'] ?? '', 120), 'contrato' => $contrato,
          'email' => $email, 'quem' => limpa($d['quem'] ?? '', 120), 'bio' => limpa($d['bio'] ?? '', 1200), 'lig' => $lig,
-         'concertos' => $conc, 'esconder' => $esconder, 'terra' => limpa($d['terra'] ?? '', 60), 'sem_foto' => !empty($d['sem_foto']) ? 1 : 0, 'nota' => limpa($d['nota'] ?? '', 600), 'genero' => $gen] + ($reiv ? ['reivindicar' => $reiv] : []);
+         'concertos' => $conc, 'esconder' => $esconder, 'terra' => limpa($d['terra'] ?? '', 60), 'sem_foto' => !empty($d['sem_foto']) ? 1 : 0, 'nota' => limpa($d['nota'] ?? '', 600), 'genero' => $gen] + ($reiv ? ['reivindicar' => $reiv] : []) + ($foto ? ['foto' => $foto] : []);
 // quem já teve uma alteração aprovada para este músico e entrou pelo link do email: entra logo
 $quem = sessao_musico();
 if ($quem && confia($artista, $quem) && !$reiv) {

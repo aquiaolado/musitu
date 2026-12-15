@@ -31,7 +31,8 @@ if (!empty($_SESSION['ok']) && isset($_POST['acao'], $_POST['id'])) {
       // quem pediu a página recebe logo o link para entrar e gerir (um só email, para essa pessoa)
       if (!empty($pr['reivindicar']) && !empty($pr['email'])) enviar_link_entrar($pr['email'], $pr['artista'], 'A página de ' . (($pr['nome'] ?? '') ?: $pr['artista']) . ' no Musitu está agora verificada e é gerida por ti. Para entrares e a atualizares quando quiseres, abre esta ligação');
       $hist = ler_json("$p/historico.json", []); $hist[] = $pr + ['decisao' => 'aprovada']; gravar_json("$p/historico.json", $hist);
-    } else { $hist = ler_json("$p/historico.json", []); $hist[] = $pr + ['decisao' => 'rejeitada']; gravar_json("$p/historico.json", $hist); }
+    } else { $hist = ler_json("$p/historico.json", []); $hist[] = $pr + ['decisao' => 'rejeitada']; gravar_json("$p/historico.json", $hist);
+      if (!empty($pr['foto']['f'])) @unlink("$p/fotos/" . basename($pr['foto']['f'])); }
     unlink($f);
   }
   header('Location: gestao.php'); exit;
@@ -63,6 +64,7 @@ foreach ($fs as $f): $pr = ler_json($f, []); $rv = $pr['reivindicar'] ?? null; ?
 <?php if (!empty($pr['terra'])): ?><li>Terra: <?= h($pr['terra']) ?></li><?php endif; ?>
 <?php if (!empty($pr['sem_foto'])): ?><li>A fotografia está errada: retirar</li><?php endif; ?></ul><?php endif; ?>
 <?php if ($pr['concertos']): ?><p class="t">Concertos novos</p><ul><?php foreach ($pr['concertos'] as $c): ?><li><?= h($c['d'] . ' ' . $c['h'] . ' — ' . $c['sala'] . ', ' . $c['cidade'] . ($c['g'] ? ' · entrada livre' : ($c['p'] ? ' · ' . $c['p'] : ''))) ?></li><?php endforeach; ?></ul><?php endif; ?>
+<?php if (!empty($pr['foto']['f'])): ?><p class="t">Fotografia nova</p><p><a href="foto.php?p=<?= h($pr['foto']['f']) ?>" target="_blank"><img src="foto.php?p=<?= h($pr['foto']['f']) ?>" alt="" style="max-width:320px;max-height:320px;border-radius:12px;display:block"></a></p><p class="m">Crédito: <?= h($pr['foto']['autor'] ?: 'sem nome') ?> · <?= (int)$pr['foto']['w'] ?>×<?= (int)$pr['foto']['h'] ?> píxeis (original)</p><?php endif; ?>
 <?php if (!empty($pr['genero'])): ?><p>Género principal: <?= h($GEN[$pr['genero']] ?? $pr['genero']) ?></p><?php endif; ?>
 <?php if (!empty($pr['contrato'])): ?><p><b>Para contratar:</b> <?= h(implode(' · ', $pr['contrato'])) ?></p><?php endif; ?>
 <?php if ($pr['nota']): ?><p class="m">Nota: <?= h($pr['nota']) ?></p><?php endif; ?>

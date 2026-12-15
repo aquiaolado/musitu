@@ -23,6 +23,7 @@ if (!$v && ($al = ler_json("$dados/artistas.json", [])['alias'][$a] ?? '') && is
 if (!$v) { http_response_code(404); casca('Página não encontrada · Musitu', 'Os concertos de todos os músicos portugueses.', "/$a"); exit; }
 $ap = ler_json(pasta_privada() . '/aprovadas.json', [])[$a] ?? [];
 if (!empty($ap['sem_foto'])) unset($v['img']);
+if (!empty($ap['foto']['f'])) $foto = fn($w) => site_base() . "/foto.php?a=$a";  // fotografia enviada pelo próprio projeto
 $lista = concertos_do_musico($a, $v);
 $bio = $ap['bio'] ?? '';
 $n = $v['n'];
