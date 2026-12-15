@@ -781,6 +781,19 @@ def gravar_saida(salas, fontes, cache):
                           "dist": perto.get("dist", ""), "web": "", "mor": ""}
             conc.append({"n": x["n"], "s": "", "c": [], "l": sk, "d": [x["d"]], "h": x["h"], "p": x["p"], "g": x["g"],
                          "a": [], "i": x.get("i", ""), "pg": "", "u": x["u"], "f": origem})
+    # concertos lidos no computador do Paulo (sites que bloqueiam o GitHub: Viral Agenda, AgendaLx, Resident Advisor…)
+    try:
+        loc = json.load(open(os.path.join(DADOS, "concertos_local.json"), encoding="utf-8"))
+        if loc.get("gerado", "") >= (date.today() - timedelta(days=4)).isoformat():
+            sl.update(loc.get("salas", {}))
+            ja = {(x["d"][0], norm(x["n"])[:40]) for x in conc}
+            novos = [x for x in loc.get("concertos", []) if x["d"][0] >= HOJE and x.get("l") in sl and (x["d"][0], norm(x["n"])[:40]) not in ja]
+            conc += novos
+            diz(f"Computador local: {len(novos)} concertos (lidos a {loc.get('gerado')})")
+    except FileNotFoundError:
+        pass
+    except Exception as e:
+        diz(f"concertos_local.json ilegível ({type(e).__name__})")
     json.dump(cache, open(os.path.join(DADOS, "_cache_fontes.json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     json.dump({"gerado": HOJE, "salas": sl, "concertos": conc}, open(os.path.join(DADOS, "concertos_fontes.json"), "w", encoding="utf-8"),
               ensure_ascii=False, separators=(",", ":"))
