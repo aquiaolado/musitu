@@ -15,7 +15,7 @@
     const nt = s => O[s] ? O[s][0] : peso(A[s], false), por = (x, y) => nt(y) - nt(x) || A[x].n.localeCompare(A[y].n, "pt");
     if (modo === "az") { const k = {}; for (const s of l) k[s] = chaveAZ(A[s].n); return [...l].sort((x, y) => k[x] < k[y] ? -1 : k[x] > k[y] ? 1 : 0); }
     const i = IDX[modo]; if (!i) return [...l].sort(por);
-    const v = s => O[s]?.[i] || 0, r = l.filter(v);
+    const v = s => O[s]?.[i] || 0, r = l.filter(modo === "ant" ? s => v(s) >= (O[s][4] === "n" ? 1926 : 1900) && !A[s].fim : v);  // «mais antigos»: ainda no ativo
     return r.sort(modo === "ant" ? (x, y) => v(x) - v(y) || por(x, y) : (x, y) => v(y) - v(x) || por(x, y));
   }
   // o número que justifica a ordem, discreto ao lado do nome

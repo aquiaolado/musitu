@@ -217,7 +217,7 @@ for s, v in art.items():
     mb = MB.get(v.get("mb") or "", {})
     vistas = PV.get("pt:" + v["wp"], {}).get("v", 0) if v.get("wp") else 0
     if wd.get("en"):
-        vistas += PV.get("en:" + wd["en"], {}).get("v", 0)
+        vistas += 0.35 * PV.get("en:" + wd["en"], {}).get("v", 0)  # a inglesa pesa menos: o Musitu é para cá
     conc = len(arq.get(s, []))
     ligs = len({k for k in ("web", "sp", "bc", "yt", "ig", "fb") if v.get(k)} | set((lig_mb.get(v.get("mb") or "") or {}).keys()))
     h = hist.get(s, {})
@@ -229,6 +229,8 @@ for s, v in art.items():
     a, k = (wd.get("a"), wd.get("k")) if wd.get("a") else (mb.get("a"), mb.get("k")) if mb.get("a") else (h.get("ini") or 0, "f" if h.get("ini") else "")
     if a and not (1000 < a <= HOJE.year):
         a, k = 0, ""
+    if a and k == "n" and a < 1850:
+        nt -= 20  # reis e compositores antigos: famosos por outras razões, não são os músicos que se procuram
     o[s] = [round(nt, 1), conc, km(arq.get(s, [])), a or 0, k or ""]
 
 # rankings do mês (para partilhar): concertos e quilómetros só com as datas deste mês

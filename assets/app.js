@@ -261,7 +261,7 @@ function artistas() {
     const base = Object.keys(A).filter(k => { n[k] = proximas(k).length; return !so || n[k]; });
     const l = Indice.ordenar(base, modo, A, O), fmt = x => x.toLocaleString("pt-PT");
     $("o-art").innerHTML = Indice.botoes(modo);
-    const txt = {con: "os mais conhecidos primeiro", conc: "com mais concertos registados no Musitu", km: "com mais quilómetros entre concertos seguidos", ant: "os mais antigos primeiro (ano de formação ou de nascimento)", az: "por ordem alfabética"}[modo];
+    const txt = {con: "os mais conhecidos primeiro", conc: "com mais concertos registados no Musitu", km: "com mais quilómetros entre concertos seguidos", ant: "os mais antigos ainda no ativo (ano de formação ou de nascimento)", az: "por ordem alfabética"}[modo];
     $("c-art").textContent = `${fmt(l.length)} músicos e bandas, ${txt}.`;
     let ult = "";
     $("l-art").innerHTML = l.slice(0, limArt).map(k => {
@@ -280,7 +280,7 @@ function rankings(h) {
   carregaOrd().then(O => {
     const R = (ORD_MES || {}), mesN = R.m ? MM[+R.m.slice(5) - 1] : "", fmt = x => x.toLocaleString("pt-PT");
     const con = Object.keys(A).filter(s => O[s]).sort((x, y) => O[y][0] - O[x][0]).slice(0, 20).map(s => [s, ""]);
-    const ant = Object.keys(A).filter(s => O[s]?.[3] && !A[s].fim).sort((x, y) => O[x][3] - O[y][3] || O[y][0] - O[x][0]).slice(0, 20).map(s => [s, (O[s][4] === "n" ? "nasceu em " : "desde ") + O[s][3]]);
+    const ant = Object.keys(A).filter(s => O[s]?.[3] >= (O[s][4] === "n" ? 1926 : 1900) && !A[s].fim).sort((x, y) => O[x][3] - O[y][3] || O[y][0] - O[x][0]).slice(0, 20).map(s => [s, (O[s][4] === "n" ? "nasceu em " : "desde ") + O[s][3]]);
     const listas = [
       ["conc", `Quem mais tocou em ${mesN}`, "Concertos registados no Musitu este mês.", (R.conc || []).filter(x => A[x[0]]).map(([s, n]) => [s, `${n} concertos`])],
       ["km", `Quem mais viajou em ${mesN}`, "Quilómetros entre concertos seguidos, este mês.", (R.km || []).filter(x => A[x[0]]).map(([s, k]) => [s, `${fmt(k)} km`])],
