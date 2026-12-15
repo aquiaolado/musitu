@@ -468,7 +468,7 @@ def eventos_por_ligacoes(h, base, terra):
     return out
 
 
-NAO_E = re.compile(r"\b(ioga|yoga|pilates|zumba|torneio|corta-mato|caminhada|percurso pedestre|workshop|exposicao|feira|mercado|filme|conferencia|palestra|seminario|apresentacao (do|de) livro|hora do conto|futebol|futsal|basquet|desporto|xadrez|visita guiada|rastreio|formacao|missa|eucaristia)\b")
+NAO_E = re.compile(r"\b(reel rock|cinemateca|ioga|yoga|pilates|zumba|torneio|corta-mato|caminhada|percurso pedestre|workshop|exposicao|feira|mercado|filme|conferencia|palestra|seminario|apresentacao (do|de) livro|hora do conto|futebol|futsal|basquet|desporto|xadrez|visita guiada|rastreio|formacao|missa|eucaristia)\b")
 
 
 MUSICA_MAIS = re.compile(r"\b(tour|digressao|dj set|live act|hip hop|rap|rock|metal|punk|indie|kizomba|samba|soul|funk|reggae|electronica|techno|cantora?|cantautora?|fadistas?|misty fest|opera|sinfoni\w*|camerata|ensemble|big band|acustico)\b")
@@ -498,8 +498,8 @@ def tem_musico(titulo):
     conhecidos = musicos_conhecidos()
     partes = [" ".join(re.sub(r"[^a-z0-9 ]+", " ", p).split()) for p in re.split(r"\s[|+&/–—-]\s|,|:|\s[xe]\s|\.\.\.|⟡", norm(titulo))]
     partes = [p for p in partes if p]
-    if any(p in conhecidos for p in partes):
-        return True
+    if any(p in conhecidos for p in partes[:1]) or any(p in conhecidos and " " in p for p in partes[1:]):
+        return True  # nomes de uma só palavra só como primeira parte («FRANK BORZAGE | DESIRE» é um filme)
     if partes:
         pal = partes[0].split()
         return any(" ".join(pal[:k]) in conhecidos for k in range(1, min(len(pal), 5)))
@@ -678,7 +678,7 @@ def filtrar(brutos, fonte, cidades, limite, final):
         if not fonte.get("musica") and not e_musica(e):
             continue
         x = evento(preparar(e, fonte), cidades, HOJE, limite)
-        if not x:
+        if not x or (re.search(r"cinemateca", norm(x["sala"])) and "MusicEvent" not in str(e.get("@type", ""))):
             continue
         img = e.get("image")
         img = img[0] if isinstance(img, list) and img else img
