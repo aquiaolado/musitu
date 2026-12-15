@@ -47,6 +47,7 @@ function distLocal() {
   const L = st.local; if (!L) return ""; if (L.dist) return L.dist;
   let m = null, md = 1e9; for (const s of Object.values(S)) if (s.lat && s.dist) { const d = hv([L.lat, L.lon], [s.lat, s.lon]); if (d < md) { md = d; m = s.dist; } } return m || "";
 }
+let LIG = null, LIGOK = false;  // ligações dos músicos (carregaLig, mais abaixo)
 let ED = {}, ARQ = null, PORMB = {}, PORQ = {}, EU = {email: "", artistas: []};
 fetch("entrar.php?quem", {cache: "no-store"}).then(r => r.json()).then(r => { EU = r; if (EU.email && C.length && location.hash.startsWith("#a-")) rota(); }).catch(() => {});
 function entrar(a) {
@@ -235,8 +236,16 @@ function agenda() {
 }
 
 /* ---------- mapa ---------- */
+// o Leaflet (mapas) só se carrega quando aparece o primeiro mapa: não atrasa a abertura do site
+let LF = null;
+const leaflet = () => LF ||= new Promise((ok, falha) => {
+  for (const h of ["https://unpkg.com/leaflet@1.9.4/dist/leaflet.css", "https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css"]) document.head.append(Object.assign(document.createElement("link"), {rel: "stylesheet", href: h}));
+  const js = src => new Promise((y, n) => document.head.append(Object.assign(document.createElement("script"), {src, onload: y, onerror: n})));
+  js("https://unpkg.com/leaflet@1.9.4/dist/leaflet.js").then(() => js("https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js").catch(() => {})).then(ok, e => { LF = null; falha(e); });
+});
 function desenhaMapa(id, r) {
-  if (!window.L) { $(id).innerHTML = `<div class="vazio">O mapa não carregou. Verifica a ligação à internet.</div>`; return; }
+  if (!window.L) { if (!$(id).querySelector(".leaflet-container, .carrega")) $(id).innerHTML = `<div class="carrega" role="status" aria-label="A carregar o mapa"><i></i><i></i><i></i></div>`;
+    leaflet().then(() => { $(id).innerHTML = ""; desenhaMapa(id, r); }, () => { $(id).innerHTML = `<div class="vazio">O mapa não carregou. Verifica a ligação à internet.</div>`; }); return; }
   let m = mapas[id];
   if (!m) {
     m = mapas[id] = {mapa: L.map(id, {scrollWheelZoom: id === "mapa2"}).setView([39.7, -8.0], 7)};
@@ -316,6 +325,7 @@ function rankings(h) {
 }
 function ficha(a) {
   const v = A[a]; if (!v) { location.hash = "artistas"; return; }
+  if (!LIGOK) carregaLig().then(() => { if (location.hash.slice(1).split("?")[0] === "a-" + a) ficha(a); });
   const p = proximas(a), on = segue(a), prox = p.find(x => !x.c.x) || p[0];
   const links = ["web", "ig", "fb"].filter(k => v[k]).map(k => `<a href="${esc(URL_[k](v[k]))}" target="_blank" rel="noopener">${LAB[k]}</a>`).join("");
   $("v-artista").innerHTML = `<div class="ficha"><a class="volta" href="#artistas">← Músicos</a>
@@ -366,7 +376,11 @@ function sala(x) {
     <button class="btn" data-part="${esc(s.n)}||${esc(terra)}|${esc(link)}"><svg><use href="#i-part"/></svg>Partilhar</button></div>
   ${s.lat ? `<div id="mapa3" class="mapa mini"></div>` : ""}
   <h2>${r.length ? `Próximos concertos (${r.length})` : "Sem concertos marcados"}</h2>${r.map(x => bilhete(x, true)).join("") || `<div class="vazio">Não temos concertos marcados para esta sala.</div>`}</div>`;
-  if (s.lat && window.L) { if (mapas.mapa3) { mapas.mapa3.remove(); } const m = mapas.mapa3 = L.map("mapa3", {scrollWheelZoom: false, zoomControl: false}).setView([s.lat, s.lon], 15);
+  if (s.lat && !window.L) { const el = $("mapa3"); leaflet().then(() => { if ($("mapa3") === el) mini3(s); }, () => {}); return; }
+  if (s.lat) mini3(s);
+}
+function mini3(s) {
+  { if (mapas.mapa3) { mapas.mapa3.remove(); } const m = mapas.mapa3 = L.map("mapa3", {scrollWheelZoom: false, zoomControl: false}).setView([s.lat, s.lon], 15);
     L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {maxZoom: 19, attribution: "© OpenStreetMap"}).addTo(m);
     L.marker([s.lat, s.lon], {icon: L.divIcon({className: "", html: `<div class="pin" style="width:28px;height:28px">♪</div>`, iconSize: [28, 28]})}).addTo(m); }
 }
@@ -1166,6 +1180,7 @@ function rota() {
   for (const a of $("nav").children) a.classList.toggle("on", a.getAttribute("href") === "#" + (v === "artista" || v === "contratar" || v === "terra" || v === "top" || v === "lancamentos" ? "artistas" : ["sala", "evento", "agenda", "inicio", "semana", "festivais", "festival"].includes(v) ? "concertos" : v === "generos" ? "inicio" : v));
   $("filtros").hidden = !["agenda", "mapa"].includes(v); escreverEndereco();
   if (v === "generos") generos(); else if (v === "inicio") inicio(); else if (v === "evento") evento(h.slice(2)); else if (v === "agenda") agenda(); else if (v === "mapa") vistaMapa(); else if (v === "artistas") artistas(); else if (v === "seguidos") seguidos(); else if (v === "contratar") contratar(); else if (v === "semana") semana(); else if (v === "festivais") festivais(); else if (v === "festival") festival(h.slice(2)); else if (v === "lancamentos") lancamentos(); else if (v === "terra") terra(h === "terras" ? "" : h.slice(2)); else if (v === "artista") ficha(h.slice(2)); else if (v === "top") rankings(h); else sala(h.slice(2));
+  if (v === "seguidos" && !LIGOK) carregaLig().then(() => { if (location.hash.startsWith("#seguidos")) rota(); });  // «Apoia os teus» precisa das ligações (Bandcamp)
   try { window.Tu?.vista(v, h); } catch (e) { console.error(e); }
 }
 function ligar() {
@@ -1215,11 +1230,17 @@ new ResizeObserver(medir).observe(document.body); addEventListener("hashchange",
 /* ---------- ponte para assets/tu.js («tu e os teus músicos»): lê o estado sem o copiar ---------- */
 window.MU = {get A() { return A; }, get C() { return C; }, get S() { return S; }, get seg() { return seg; }, get st() { return st; }, get EU() { return EU; }, get ED() { return ED; },
   esc, pd, iso, norm, hv, somar, M, MM, W, WW, FOTO, retrato, cartao, bilhete, proximas, segue, alternar, rotuloDia, aviso, copiar, le, guarda, meuId, distLocal,
-  convitePush: () => convitePush(), pushPossivel: () => pushPossivel(), carregaOrd: () => carregaOrd(), generosJ: () => GEN ||= fetch("data/generos.json", {cache: "no-cache"}).then(r => r.ok ? r.json() : {}).catch(() => ({})), rota: () => rota(), sincAvisos: x => sincAvisos(x), pushPedir: x => pushPedir(x)};
+  convitePush: () => convitePush(), pushPossivel: () => pushPossivel(), carregaOrd: () => Promise.all([carregaOrd(), carregaLig()]).then(([o]) => o), generosJ: () => GEN ||= fetch("data/generos.json", {cache: "no-cache"}).then(r => r.ok ? r.json() : {}).catch(() => ({})), rota: () => rota(), sincAvisos: x => sincAvisos(x), pushPedir: x => pushPedir(x)};
 
 /* ---------- arranque ---------- */
 const json = u => fetch(u, {cache: u.endsWith(".php") ? "no-store" : "default"}).then(r => r.ok ? r.json() : null).catch(() => null);
-Promise.all([json("data/concelhos.json"), json("data/concertos.json"), json("data/artistas.json"), json("data/concertos_musicos.json"), json("edicoes.php"), json("data/concertos_fontes.json")]).then(([dco, dc, da, dm, de, df]) => {
+// os músicos vêm em duas partes: o essencial agora, as ligações (site, redes, MusicBrainz…) depois de a página aparecer
+// (a abrir diretamente a página de um músico, as ligações pedem-se já, ao mesmo tempo que o resto)
+const LIGJA = location.hash.startsWith("#a-") || /^\/[a-z0-9-]+\/?$/.test(location.pathname) && !/^\/(perto|semana|festivais|lancamentos)\/?$/.test(location.pathname) ? json("data/artistas_lig.json") : null;
+const carregaLig = () => LIG ||= (LIGJA || json("data/artistas_lig.json")).then(x => { for (const [k, v] of Object.entries(x || {})) { const a = A[k]; if (!a) continue;
+  for (const [c, y] of Object.entries(v)) if (a[c] === undefined) a[c] = y; if (v.mb) PORMB[v.mb] = k; if (v.q) PORQ[v.q] = k; } LIGOK = true; });
+if (location.pathname === "/" && ["", "#inicio", "#generos"].includes(location.hash)) { carregaGen(); carregaOrd(); }  // a página inicial precisa deles: pedem-se já, ao mesmo tempo
+Promise.all([json("data/concelhos.json"), json("data/concertos.json"), json("data/artistas_app.json"), json("data/concertos_musicos.json"), json("edicoes.php"), json("data/concertos_fontes.json")]).then(async ([dco, dc, da, dm, de, df]) => {
   if (!dc || !da) throw 0;
   C = dc.concertos; S = dc.salas; A = da.artistas; AL = da.alias || {}; CATS = dc.cats;
   for (const c of C) c.vf ||= dc.gerado; if (dm) for (const c of dm.concertos) c.vf ||= dm.gerado; if (df) for (const c of df.concertos) c.vf ||= df.gerado;
@@ -1230,9 +1251,17 @@ Promise.all([json("data/concelhos.json"), json("data/concertos.json"), json("dat
     for (const c of df.concertos) { const k = c.d[0] + "|" + norm(c.n).replace(/[^a-z0-9]/g, "").slice(0, 22); if (ja.has(k)) { herda(ja.get(k), c); continue; } if (!df.salas[c.l]) continue; ja.set(k, c); S[c.l] = df.salas[c.l]; C.push(c); } }
   // ligar concertos a músicos pelo nome: nomes de várias palavras em qualquer parte do título;
   // nomes de uma só palavra («Duarte», «Ferreira») só quando o título começa por eles, para não apanhar outros
-  const nomes = Object.entries(A).filter(([k, v]) => !v.fim && norm(v.n).trim().length >= 5).map(([k, v]) => { const n = norm(v.n).trim(), q = n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), varias = /\s/.test(n) && n.length >= 6;
-    return [k, new RegExp(varias ? `(^|[^a-z0-9])${q}([^a-z0-9]|$)` : `^${q}\\s*([-–—:|,(/+&]|e\\s|$)`), varias]; });
-  for (const c of C) { c.ar = (c.a || []).filter(a => A[a]); const t = norm(c.n + " " + c.s), t1 = norm(c.n).trim(); for (const [k, re, varias] of nomes) if (!c.ar.includes(k) && re.test(varias ? t : t1)) c.ar.push(k); for (const a of c.ar) (porArt[a] ||= []).push(c); }
+  // (índice pelas 3 primeiras letras: dá o mesmo que testar cada nome em cada concerto, mas sem 15 milhões de testes no arranque)
+  const ux = new Map(), um = new Map(), al = ch => ch >= "a" && ch <= "z" || ch >= "0" && ch <= "9", ordem = new Map();
+  Object.entries(A).forEach(([k, v]) => { if (v.fim) return; const n = norm(v.n).trim(); if (n.length < 5) return; ordem.set(k, ordem.size);
+    if (/\s/.test(n) && n.length >= 6) { const c3 = n.slice(0, 3); (ux.get(c3) || ux.set(c3, []).get(c3)).push([k, n]); }
+    else { const c3 = n.slice(0, 3), q = n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); (um.get(c3) || um.set(c3, []).get(c3)).push([k, new RegExp(`^${q}\\s*([-–—:|,(/+&]|e\\s|$)`)]); } });
+  for (const c of C) { c.ar = (c.a || []).filter(a => A[a]); const t = norm(c.n + " " + c.s), t1 = norm(c.n).trim(), ach = new Set();
+    for (const [k, re] of um.get(t1.slice(0, 3)) || []) if (re.test(t1)) ach.add(k);
+    for (let i = 0; i < t.length; i++) { if (i && al(t[i - 1])) continue; const cs = ux.get(t.slice(i, i + 3)); if (!cs) continue;
+      for (const [k, n] of cs) if (t.startsWith(n, i) && !al(t[i + n.length] || " ")) ach.add(k); }
+    for (const k of [...ach].sort((x, y) => ordem.get(x) - ordem.get(y))) if (!c.ar.includes(k)) c.ar.push(k);
+    for (const a of c.ar) (porArt[a] ||= []).push(c); }
   if (dm) for (const c of dm.concertos) { const a = c.a[0]; if (!A[a] || (porArt[a] || []).some(x => x.d.includes(c.d[0]))) continue; S[c.l] = dm.salas[c.l]; c.ar = [a]; C.push(c); (porArt[a] ||= []).push(c); }
   // o mesmo concerto vindo de fontes ou páginas diferentes: mesmo dia, mesma sala e mesmos músicos (ou mesmo nome) → fica um só
   { const visto = new Map(), chave = c => { const s = S[c.l] || {}; return [c.d.join(","), norm(s.n || "").replace(/[^a-z0-9]/g, "").slice(0, 10) || norm(s.c || ""), c.ar.length ? [...c.ar].sort().join("+") : norm(c.n).replace(/[^a-z0-9]/g, "").slice(0, 18)].join("|"); };
@@ -1272,7 +1301,6 @@ Promise.all([json("data/concelhos.json"), json("data/concertos.json"), json("dat
     C = C.filter(c => !fora.has(c));
     porArt = {}; for (const c of C) for (const a of c.ar || []) (porArt[a] ||= []).push(c); }
   ED = de || {};
-  for (const [k, v] of Object.entries(A)) { if (v.mb) PORMB[v.mb] = k; if (v.q) PORQ[v.q] = k; }
   if (de) {
     const centro = {}; for (const x of Object.values(S)) if (x.lat && x.c) { const k = norm(x.c), q = centro[k] ||= [0, 0, 0, x.dist]; q[0] += x.lat; q[1] += x.lon; q[2]++; }
     for (const [a, e] of Object.entries(de)) {
@@ -1302,6 +1330,7 @@ Promise.all([json("data/concelhos.json"), json("data/concertos.json"), json("dat
   if (gen && !location.hash && $("pre")) addEventListener("hashchange", () => $("pre")?.remove(), {once: true}); else $("pre")?.remove();
   const dists = [...new Set(Object.values(S).map(s => s.dist).filter(Boolean))].sort((a, b) => a.localeCompare(b, "pt"));
   for (const id of ["dist", "fdist"]) $(id).insertAdjacentHTML("beforeend", dists.map(d => `<option>${esc(d)}</option>`).join(""));
+  if (location.hash.startsWith("#a-")) await carregaLig();
   lerEndereco();
   $("estilo").insertAdjacentHTML("beforeend", Object.entries(CATS).filter(([k]) => k !== "musica").map(([k, n]) => `<option value="${esc(k)}">${esc(n)}</option>`).join(""));
   // índice de pesquisa: músicos, salas e terras
@@ -1310,8 +1339,10 @@ Promise.all([json("data/concelhos.json"), json("data/concertos.json"), json("dat
     ...Object.entries(S).filter(([l]) => porSala[l]).map(([l, s]) => ({k: norm(s.n + " " + (s.c || "")), n: s.n, t: `sala · ${s.c || ""}`, h: `#s-${l}`, peso: porSala[l].length}))];
   const g = pd(dc.gerado); $("gerado").textContent = `Dados atualizados a ${g.getDate()} de ${MM[g.getMonth()]} de ${g.getFullYear()}.`;
   ligar(); atualizarTopo(); rota(); mostrarInstalar(); pertoSozinho();
+  document.documentElement.classList.remove("a-abrir");
+  setTimeout(carregaLig, 2500);
   if (!le("viu-local", false) && !st.local && ["#concertos", "#agenda"].includes(location.hash)) { guarda("viu-local", true); setTimeout(abrirLocal, 600); }
-}).catch(() => { $("v-inicio").innerHTML = $("l-agenda").innerHTML = `<div class="vazio">Não foi possível carregar os concertos. Tenta recarregar a página.</div>`; });
+}).catch(() => { document.documentElement.classList.remove("a-abrir"); $("v-inicio").innerHTML = $("l-agenda").innerHTML = `<div class="vazio">Não foi possível carregar os concertos. Tenta recarregar a página.</div>`; });
 }
 
 /* aplicação instalável: guarda o essencial para abrir mesmo sem rede */
