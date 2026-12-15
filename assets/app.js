@@ -88,7 +88,9 @@ function filtrar(o = st) {
     else if (L && L.dist && s.dist !== L.dist) continue;
     for (const d of c.d) if (d >= de && d <= ate) out.push({c, s, d, dist});
   }
-  return out.sort((a, b) => a.d.localeCompare(b.d) || (a.c.h || "99").localeCompare(b.c.h || "99"));
+  // hora como número («2h» antes de «21h»); sem hora no fim
+  const k = h => { const m = /^(\d{1,2})h(\d{2})?/.exec(h || ""); return m ? m[1].padStart(2, "0") + (m[2] || "00") : "99"; };
+  return out.sort((a, b) => a.d.localeCompare(b.d) || k(a.c.h).localeCompare(k(b.c.h)));
 }
 
 /* ---------- bilhete ---------- */
