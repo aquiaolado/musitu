@@ -176,7 +176,7 @@ def discogs(art, cache, ini, fim):
                 ty = "a" if re.search(r"\bAlbum\b|\bLP\b", desc) else "e" if re.search(r"\bEP\b", desc) else "s" if re.search(r"\bSingle\b", desc) else "o"
                 if re.search(r"\bCompilation\b", desc):
                     ty = "x"
-                rel[chave] = [dt, ty] if re.fullmatch(r"\d{4}-\d{2}-\d{2}", dt) else []
+                rel[chave] = [dt, ty] if re.fullmatch(r"\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])", dt) else []
             if rel[chave] and rel[chave][1] != "x":
                 novos[chave] = {"a": por_dg[k], "t": (r.get("title") or "")[:140], "d": rel[chave][0], "ty": rel[chave][1], "dg": chave}
     diz(f"  lidos agora {feitos}; com data na janela: {sum(1 for x in novos.values() if ini <= x['d'] <= fim)}")
@@ -206,7 +206,7 @@ def main():
     for x in sorted(tudo.values(), key=lambda x: (x["d"], 0 if x.get("mb") else 1)):
         x["a"] = [s for s in x["a"] if s in art]
         k = (x["a"][0] if x["a"] else "", re.sub(r"\W+", "", x["t"].lower()))
-        if not x["a"] or k in vistos:
+        if not x["a"] or k in vistos or not re.fullmatch(r"\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])", x["d"]) or re.search(r"various artists|vários artistas", x["t"], re.I):
             continue
         vistos.add(k); l.append(x)
     l.sort(key=lambda x: x["d"], reverse=True)
