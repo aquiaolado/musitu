@@ -208,6 +208,67 @@ def ticketline(fonte, cidades, salas, cache_f):
     return out
 
 
+def songkick(fonte):
+    """Songkick: a agenda de cada zona («metro area») tem JSON-LD MusicEvent, 50 por página. Ficam só os de Portugal.
+    Os títulos vêm como «Artista @ Sala»: fica o nome dos artistas (estrangeiros também entram nos concertos)."""
+    out, t0 = [], time.time()
+    for metro in fonte.get("metros", []):
+        for pag in range(1, 16):
+            if time.time() - t0 > 600:
+                break
+            try:
+                h = obter(f"https://www.songkick.com/metro-areas/{metro}?page={pag}", timeout=30)[0]
+            except Exception:
+                break
+            evs = [e for e in jsonld(h) if "Event" in str(e.get("@type", ""))]
+            if not evs:
+                break
+            for e in evs:
+                loc = e.get("location") or {}
+                pais = norm(str((loc.get("address") or {}).get("addressCountry", "")))
+                if pais and pais not in ("portugal", "pt"):
+                    continue
+                artistas = [p.get("name", "") for p in (e.get("performer") or []) if isinstance(p, dict) and p.get("name")]
+                nome = " + ".join(artistas[:4]) if artistas else re.split(r" @ | at ", str(e.get("name", "")))[0]
+                e = dict(e, name=nome, url=str(e.get("url", "")).split("?")[0])
+                e["@type"] = "MusicEvent"
+                out.append(e)
+    diz(f"Songkick: {len(out)} concertos em Portugal")
+    return out
+
+
+def livenation(fonte):
+    """Live Nation Portugal: a pesquisa da página inicial (/__api/search/events) dá todos os eventos, com sala e cidade.
+    Ficam de fora os de comédia e «Outro» (espetáculos de carros, etc.)."""
+    out = []
+    for pag in range(1, 6):
+        try:
+            d = json.loads(obter_txt(f"https://www.livenation.pt/__api/search/events?culture=pt-PT&page={pag}"))
+        except Exception as e:
+            diz(f"Live Nation falhou ({type(e).__name__})")
+            break
+        docs = d.get("documents") or []
+        novos = 0
+        for x in docs:
+            gen = {g.get("key") for g in x.get("genres") or []}
+            if not gen or gen <= {"comedy", "other"} or x.get("isDeleted"):
+                continue
+            v = x.get("venue") or {}
+            dia = str(x.get("eventDate", ""))[:10]
+            hora = x.get("showTime") or ""
+            u = "https://www.livenation.pt" + x["url"] if str(x.get("url", "")).startswith("/") else x.get("url", "")
+            if any(e["url"] == u for e in out):
+                continue
+            novos += 1
+            out.append({"@type": "MusicEvent", "name": x.get("name", ""), "startDate": dia + (f"T{hora}" if re.fullmatch(r"\d\d:\d\d", hora) else ""),
+                        "url": u, "image": x.get("image", ""),
+                        "location": {"name": v.get("name", ""), "address": {"addressLocality": v.get("city", ""), "addressCountry": v.get("country", "PT")}}})
+        if not novos or len(out) >= int(d.get("total") or 0):
+            break
+    diz(f"Live Nation: {len(out)} concertos")
+    return out
+
+
 MES3 = {"jan": 1, "fev": 2, "mar": 3, "abr": 4, "mai": 5, "jun": 6, "jul": 7, "ago": 8, "set": 9, "out": 10, "nov": 11, "dez": 12}
 
 
@@ -453,6 +514,10 @@ def _ler(chave, fonte, cidades, limite):
         cf_ = _CACHE.setdefault(chave, {})
         evs = filtrar(ticketline(fonte, cidades, salas, cf_), fonte, cidades, limite, "https://www.ticketline.pt")
         return chave, evs, "ok" if evs else "eventos sem música"
+    if fonte.get("leitor") in ("songkick", "livenation"):
+        brutos = songkick(fonte) if fonte["leitor"] == "songkick" else livenation(fonte)
+        evs = filtrar(brutos, fonte, cidades, limite, fonte["web"])
+        return chave, evs, "ok" if evs else "sem concertos"
     if fonte.get("leitor") == "mic":
         evs = [x for e in mic_pt() if (x := evento(preparar(e, fonte), cidades, HOJE, limite))]
         for x in evs:
@@ -489,9 +554,12 @@ def _ler(chave, fonte, cidades, limite):
             cands.append(u)
             vistos.add(u)
     cands.sort(key=prioridade)
+    proprias = fonte.get("agenda") or []
+    proprias = [proprias] if isinstance(proprias, str) else proprias
+    cands = proprias + [c for c in cands if c not in proprias]
     if "wp-content" in html or "tribe-events" in html:
         brutos += tribe(raiz, terra) or []
-    for u in cands[:3]:
+    for u in cands[:max(3, len(proprias) + 1)]:
         try:
             h = obter(u)[0]
         except Exception:
@@ -582,7 +650,7 @@ def filtrar(brutos, fonte, cidades, limite, final):
     for x in evs:
         k = re.sub(r"\b(seg|ter|qua|qui|sex|sab|dom)[a-z-]*\b|[^a-z]+", " ", norm(x["n"])).strip()[:30]  # sem dias da semana
         conta[k] = conta.get(k, 0) + 1
-        if conta[k] <= (12 if fonte.get("leitor") == "ticketline" else 3):  # na Ticketline são digressões
+        if conta[k] <= (12 if fonte.get("leitor") in ("ticketline", "songkick", "livenation") else 3):  # na Ticketline são digressões
             out.append(x)
     return out
 

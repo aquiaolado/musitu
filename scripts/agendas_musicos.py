@@ -34,7 +34,7 @@ def obter(url, timeout=15):
     with urllib.request.urlopen(req, timeout=timeout) as r:
         if "html" not in (r.headers.get("Content-Type") or "html"):
             return "", r.geturl()
-        return r.read(1_500_000).decode("utf-8", "replace"), r.geturl()
+        return r.read(4_000_000).decode("utf-8", "replace"), r.geturl()
 
 
 class Ligacoes(HTMLParser):
