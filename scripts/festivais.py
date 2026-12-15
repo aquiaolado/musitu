@@ -25,7 +25,7 @@ MESES = {"jan": 1, "janeiro": 1, "january": 1, "fev": 2, "fevereiro": 2, "feb": 
 PATROCINIOS = {"nos", "meo", "vodafone", "ageas", "edp", "sumol", "festival", "fest", "the", "de", "do", "da", "music", "musica"}
 NAO_NOME = re.compile(r"\b(bilhetes?|tickets?|cookies?|programa|cartaz|line ?-?up|palco|stage|hor[áa]rios?|informa[çc]|contact|newsletter|comprar|buy|ver mais|ver todos|see all|"
                       r"saber mais|read more|imprensa|press|faq|campismo|camping|mapa|como chegar|parceiros|partners|politica|privacidade|termos|login|menu|"
-                      r"inscri|voluntari|merch|loja|shop|galeria|v[íi]deos?|not[íi]cias|news|sobre|about|edi[çc][õo]es|anteriores|artistas?|artists?|todos|all|dia \d|day \d)\b", re.I)
+                      r"inscri|voluntari|merch|loja|shop|contrabaix\w*|percussionist\w*|cantor\w*|compositor\w*|maestr\w*|designer|pianist\w*|violinist\w*|violoncelist\w*|guitarrist\w*|baterist\w*|diretor\w*|director\w*|produtor\w*|m[úu]sicos?|solist\w*|galeria|v[íi]deos?|not[íi]cias|news|sobre|about|edi[çc][õo]es|anteriores|artistas?|artists?|todos|all|dia \d|day \d)\b", re.I)
 
 
 def diz(*a):
@@ -281,7 +281,7 @@ def main():
     lista = ler_json("festivais_lista.json", {"festivais": {}})["festivais"]
     antes = ler_json("festivais.json", {"f": {}}).get("f", {})
     # o que se leu nos sites oficiais em dias anteriores não se perde se hoje o site falhar
-    oficiais = {s: f.get("_site") for s, f in antes.items() if f.get("_site")}
+    oficiais = {s: f.get("_site") for s, f in antes.items() if f.get("_site") and (lista.get(s, {}).get("site") or lista.get(s, {}).get("cartaz_url"))}
     extra = {s: {k: f[k] for k in ("q", "img", "desde", "wp") if f.get(k)} for s, f in antes.items()}
     for s, f in lista.items():
         for k, v in extra.get(s, {}).items():
@@ -301,13 +301,13 @@ def main():
             e = eds.setdefault(st["ano"], {"fontes": []})
             if st.get("d") and not (e.get("d") or e.get("dias")):
                 e["d"] = st["d"]
-            novos = [n for n in st.get("cartaz", []) if chave(n) not in {chave(x) for x in e.get("cartaz", [])}]
+            novos = [n for n in st.get("cartaz", []) if nome_bom(n) if chave(n) not in {chave(x) for x in e.get("cartaz", [])}]
             if novos:
                 e["cartaz"] = e.get("cartaz", []) + novos
             if st.get("url") and st["url"] not in e.get("fontes", []):
                 e["fontes"] = [st["url"]] + e.get("fontes", [])
                 e["oficial"] = st.get("lido")
-            o["_site"] = st
+            o["_site"] = dict(st, cartaz=[n for n in st.get("cartaz", []) if nome_bom(n)])
         for y, e in eds.items():
             # «nao_ligar»: homónimos estrangeiros de músicos portugueses (ex.: os Blasphemy do Canadá)
             fora = {chave(n) for n in e.pop("nao_ligar", [])}
