@@ -12,8 +12,10 @@ on:
 permissions:
   contents: write
 
+# grupo próprio: no grupo «recolha» uma corrida em espera é cancelada quando outra entra na fila (aconteceu a 15 dez 2026);
+# este só grava data/festivais.json e faz pull --rebase antes do push, por isso não choca com as outras recolhas.
 concurrency:
-  group: recolha
+  group: festivais
   cancel-in-progress: false
 
 jobs:
