@@ -253,7 +253,8 @@ function proximas(a) {
 }
 /* lista de músicos: por omissão os mais conhecidos (data/ordem.json, scripts/ordem.py); outras ordens à escolha */
 let ORD = null, ordemArt = le("ordem-art", "con");
-const carregaOrd = () => ORD ||= fetch("data/ordem.json", {cache: "no-cache"}).then(r => r.ok ? r.json() : {}).catch(() => ({})).then(x => x.o || {});
+let ORD_MES = null;
+const carregaOrd = () => ORD ||= fetch("data/ordem.json", {cache: "no-cache"}).then(r => r.ok ? r.json() : {}).catch(() => ({})).then(x => { ORD_MES = x.mes || null; return x.o || {}; });
 function artistas() {
   carregaOrd().then(O => {
     const so = $("so-datas").checked, modo = ordemArt, n = {};
@@ -272,6 +273,24 @@ function artistas() {
       return cab + cartao(k, (segue(k) ? "A seguir · " : "") + sub);
     }).join("");
     $("mais-art").hidden = l.length <= limArt;
+  });
+}
+/* rankings para partilhar: #top (e #top-conc, #top-km, #top-con, #top-ant para ir direto a um) */
+function rankings(h) {
+  carregaOrd().then(O => {
+    const R = (ORD_MES || {}), mesN = R.m ? MM[+R.m.slice(5) - 1] : "", fmt = x => x.toLocaleString("pt-PT");
+    const con = Object.keys(A).filter(s => O[s]).sort((x, y) => O[y][0] - O[x][0]).slice(0, 20).map(s => [s, ""]);
+    const ant = Object.keys(A).filter(s => O[s]?.[3] && !A[s].fim).sort((x, y) => O[x][3] - O[y][3] || O[y][0] - O[x][0]).slice(0, 20).map(s => [s, (O[s][4] === "n" ? "nasceu em " : "desde ") + O[s][3]]);
+    const listas = [
+      ["conc", `Quem mais tocou em ${mesN}`, "Concertos registados no Musitu este mês.", (R.conc || []).filter(x => A[x[0]]).map(([s, n]) => [s, `${n} concertos`])],
+      ["km", `Quem mais viajou em ${mesN}`, "Quilómetros entre concertos seguidos, este mês.", (R.km || []).filter(x => A[x[0]]).map(([s, k]) => [s, `${fmt(k)} km`])],
+      ["con", "Os mais conhecidos", "Pela Wikipédia, Wikidata, MusicBrainz, discos e concertos.", con],
+      ["ant", "Há mais tempo na estrada", "Ainda no ativo, pelo ano de formação ou de nascimento.", ant]].filter(l => l[3].length >= 3);
+    $("v-top").innerHTML = `<div class="ficha tops"><a class="volta" href="#artistas">← Músicos</a><h1>Rankings</h1>
+      ${listas.map(([k, t, sub, l]) => `<section id="top-${k}" class="top"><div class="top-cab"><div><h2>${esc(t)}</h2><p>${esc(sub)}</p></div><button class="btn txt" data-top="${k}" data-t="${esc(t)}">Partilhar</button></div>
+        <ol>${l.map(([s, v]) => `<li><a href="#a-${esc(s)}">${esc(A[s].n)}</a>${v ? `<span>${esc(v)}</span>` : ""}</li>`).join("")}</ol></section>`).join("")}</div>`;
+    for (const b of $("v-top").querySelectorAll("[data-top]")) b.onclick = () => partilhar(b.dataset.t + " · Musitu", null, null, `${location.origin}/#top-${b.dataset.top}`);
+    const alvo = h.startsWith("top-") && document.getElementById(h); if (alvo) alvo.scrollIntoView(); else scrollTo(0, 0);
   });
 }
 function ficha(a) {
@@ -897,12 +916,12 @@ function agoraConc() {
 /* ---------- rotas ---------- */
 function rota() {
   const h = location.hash.slice(1).split("?")[0] || "inicio";
-  const v = h.startsWith("a-") ? "artista" : h.startsWith("s-") ? "sala" : h.startsWith("e-") ? "evento" : h.startsWith("t-") || h === "terras" ? "terra" : h === "concertos" ? "inicio" : (["agenda", "mapa", "artistas", "seguidos", "contratar", "semana"].includes(h) ? h : "generos");
+  const v = h === "top" || h.startsWith("top-") ? "top" : h.startsWith("a-") ? "artista" : h.startsWith("s-") ? "sala" : h.startsWith("e-") ? "evento" : h.startsWith("t-") || h === "terras" ? "terra" : h === "concertos" ? "inicio" : (["agenda", "mapa", "artistas", "seguidos", "contratar", "semana"].includes(h) ? h : "generos");
   if (v === "artista" && !A[h.slice(2)] && AL[h.slice(2)]) return location.replace("#a-" + AL[h.slice(2)]);  // página junta a outra
   for (const s of document.querySelectorAll(".vista")) s.hidden = s.id !== "v-" + v;
-  for (const a of $("nav").children) a.classList.toggle("on", a.getAttribute("href") === "#" + (v === "artista" || v === "contratar" || v === "terra" ? "artistas" : ["sala", "evento", "agenda", "inicio", "semana"].includes(v) ? "concertos" : v === "generos" ? "inicio" : v));
+  for (const a of $("nav").children) a.classList.toggle("on", a.getAttribute("href") === "#" + (v === "artista" || v === "contratar" || v === "terra" || v === "top" ? "artistas" : ["sala", "evento", "agenda", "inicio", "semana"].includes(v) ? "concertos" : v === "generos" ? "inicio" : v));
   $("filtros").hidden = !["agenda", "mapa"].includes(v); escreverEndereco();
-  if (v === "generos") generos(); else if (v === "inicio") inicio(); else if (v === "evento") evento(h.slice(2)); else if (v === "agenda") agenda(); else if (v === "mapa") vistaMapa(); else if (v === "artistas") artistas(); else if (v === "seguidos") seguidos(); else if (v === "contratar") contratar(); else if (v === "semana") semana(); else if (v === "terra") terra(h === "terras" ? "" : h.slice(2)); else if (v === "artista") ficha(h.slice(2)); else sala(h.slice(2));
+  if (v === "generos") generos(); else if (v === "inicio") inicio(); else if (v === "evento") evento(h.slice(2)); else if (v === "agenda") agenda(); else if (v === "mapa") vistaMapa(); else if (v === "artistas") artistas(); else if (v === "seguidos") seguidos(); else if (v === "contratar") contratar(); else if (v === "semana") semana(); else if (v === "terra") terra(h === "terras" ? "" : h.slice(2)); else if (v === "artista") ficha(h.slice(2)); else if (v === "top") rankings(h); else sala(h.slice(2));
 }
 function ligar() {
   $("fdia").min = somar(0);

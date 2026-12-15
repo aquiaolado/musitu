@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Ordem dos músicos: em vez de A–Z, os mais conhecidos primeiro (e outras ordens à escolha).
 
-Grava data/ordem.json = {"gerado": data, "o": {slug: [notoriedade, concertos, km, ano, tipo]}}
+Grava data/ordem.json = {"gerado": data, "o": {slug: [notoriedade, concertos, km, ano, tipo]},
+                          "mes": {"m": "AAAA-MM", "conc": [[slug, n]…], "km": [[slug, km]…]}} (rankings do mês)
   - notoriedade: índice (0–100 mais ou menos) feito só com sinais abertos, nada inventado:
       visitas à Wikipédia (PT e EN, média mensal dos últimos 12 meses), número de Wikipédias e de
       dados na Wikidata, votos na MusicBrainz, ligações (site, Spotify, Bandcamp…), fotografia,
@@ -230,7 +231,13 @@ for s, v in art.items():
         a, k = 0, ""
     o[s] = [round(nt, 1), conc, km(arq.get(s, [])), a or 0, k or ""]
 
-grava("ordem.json", {"gerado": HOJE.isoformat(), "o": o}, sort_keys=True)
+# rankings do mês (para partilhar): concertos e quilómetros só com as datas deste mês
+mes = HOJE.strftime("%Y-%m")
+doMes = {s: [x for x in arq.get(s, []) if x[0].startswith(mes)] for s in art}
+rk = {"m": mes,
+      "conc": sorted(([s, len(l)] for s, l in doMes.items() if len(l) > 1), key=lambda x: (-x[1], -o[x[0]][0]))[:20],
+      "km": sorted(([s, k] for s in doMes if (k := km(doMes[s])) > 0), key=lambda x: (-x[1], -o[x[0]][0]))[:20]}
+grava("ordem.json", {"gerado": HOJE.isoformat(), "o": o, "mes": rk}, sort_keys=True)
 top = sorted(o, key=lambda s: -o[s][0])[:15]
 diz("Mais conhecidos: " + ", ".join(f"{art[s]['n']} ({o[s][0]})" for s in top))
 diz(f"Com ano: {sum(1 for x in o.values() if x[3])}; com km: {sum(1 for x in o.values() if x[2])}")

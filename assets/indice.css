@@ -44,3 +44,14 @@
 .ordem button[aria-pressed=true]{color:inherit;border-bottom-color:var(--palco)}
 .ind-col small{color:var(--suave,#777);font-size:13px;font-weight:400}
 .ind-vazio{color:var(--suave,#777)}
+.tops h1{font-size:clamp(40px,6vw,64px);margin:12px 0 8px}
+.top{margin:44px 0 0;max-width:720px}
+.top-cab{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;border-bottom:1px solid var(--linha);padding-bottom:10px}
+.top-cab h2{margin:0;font-size:26px}.top-cab p{margin:4px 0 0;color:var(--suave);font-size:15px}
+.top ol{list-style:none;counter-reset:t;margin:0;padding:0}
+.top li{counter-increment:t;display:flex;align-items:baseline;gap:14px;padding:9px 0;border-bottom:1px solid var(--linha);font-size:17px}
+.top li::before{content:counter(t);min-width:28px;font-weight:700;color:var(--suave);font-variant-numeric:tabular-nums}
+.top li:nth-child(-n+3)::before{color:var(--palco)}
+.top li a{text-decoration:none;font-weight:600;flex:1}.top li a:hover{color:var(--palco)}
+.top li span{color:var(--suave);font-size:15px;white-space:nowrap}
+.top-cab .btn{flex:none}

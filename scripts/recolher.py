@@ -243,7 +243,9 @@ def musicos_wikidata():
     occ = "wd:Q639669 wd:Q177220 wd:Q488205 wd:Q36834 wd:Q855091 wd:Q486748 wd:Q2252262 wd:Q130857 wd:Q386854 wd:Q584301 wd:Q158852 wd:Q183945 wd:Q753110"
     tipos = "wd:Q215380 wd:Q5741069 wd:Q2088357 wd:Q641066"
     res = {}
-    for nome, sel in (("pessoas", f"VALUES ?o {{{occ}}} ?a wdt:P106 ?o; wdt:P27 wd:Q45 . BIND(EXISTS{{?a wdt:P570 []}} AS ?fim)"),
+    # pessoas com outra nacionalidade além da portuguesa (ex.: brasileiros com cidadania portuguesa) só entram se nasceram cá
+    so_pt = "FILTER(NOT EXISTS{?a wdt:P27 ?np FILTER(?np NOT IN (wd:Q45, wd:Q45670))} || EXISTS{?a wdt:P19/wdt:P17 wd:Q45})"
+    for nome, sel in (("pessoas", f"VALUES ?o {{{occ}}} ?a wdt:P106 ?o; wdt:P27 wd:Q45 . {so_pt} BIND(EXISTS{{?a wdt:P570 []}} AS ?fim)"),
                       ("bandas", f"VALUES ?t {{{tipos}}} ?a wdt:P31 ?t; wdt:P495 wd:Q45 . BIND(EXISTS{{?a wdt:P576 []}} AS ?fim)")):
         q = f"SELECT DISTINCT ?a ?l ?fim WHERE {{ {sel} ?a rdfs:label ?l FILTER(LANG(?l)='pt') }}"
         try:
@@ -558,6 +560,10 @@ def so_portugueses(artistas, wd_mus, cache, antigos, sem_wd):
                 continue
         fora.append(v["n"])
         del artistas[s]
+    # lista à mão: estrangeiros que a Wikidata ou outras fontes dão como portugueses (ex.: brasileiros com cidadania portuguesa)
+    for s_ in ler_json("nao_portugueses.json", []):
+        if s_ in artistas:
+            fora.append(artistas.pop(s_)["n"])
     diz(f"  Sem origem na Wikidata mas portugueses (MusicBrainz ou nome): {len(salvos)} (ex.: {', '.join(salvos[:8])})")
     diz(f"  Ficaram fora do repositório {len(fora)} músicos estrangeiros ou sem origem conhecida: {', '.join(fora)}")
 
