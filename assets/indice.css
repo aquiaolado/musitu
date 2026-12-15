@@ -35,4 +35,6 @@
 .pc-vazio{color:var(--suave);font-size:15px}
 .pc-todos{display:inline-flex;align-items:center;gap:6px;margin-top:16px;font-weight:600;color:var(--palco);text-decoration:none}
 .pc-todos svg{width:16px;height:16px}
-@media(min-width:700px){.pc-todos{position:absolute;right:0;top:0;margin:0}}
+.pc-pe{display:flex;flex-wrap:wrap;gap:4px 22px}
+.pc-pe .pc-todos+.pc-todos{color:var(--tinta)}
+@media(min-width:700px){.pc-pe{position:absolute;right:0;top:0}.pc-pe .pc-todos{margin:0}}

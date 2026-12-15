@@ -14,6 +14,8 @@ if (isset($_GET['t'], $_GET['m'])) { pagina_terra_mes($_GET['t'], $_GET['m']); e
 if (isset($_GET['t'])) { pagina_terra($_GET['t']); exit; }
 if (isset($_GET['c'])) { pagina_concerto($_GET['c']); exit; }
 if (isset($_GET['g'])) { pagina_genero($_GET['g']); exit; }
+if (isset($_GET['s'])) { pagina_sala($_GET['s']); exit; }
+if (isset($_GET['w'])) { pagina_semana(); exit; }
 
 $a = preg_replace('~[^a-z0-9-]~', '', (string)($_GET['a'] ?? ''));
 $v = $artistas[$a] ?? null;

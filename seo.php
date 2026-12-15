@@ -25,7 +25,7 @@ function seo_dados() {
   $dados = __DIR__ . '/data';
   $fx = ["$dados/concertos.json", "$dados/concertos_fontes.json", "$dados/concertos_musicos.json", "$dados/artistas.json"];
   $fx[] = pasta_privada() . '/aprovadas.json';  // correções dos músicos («cancelado», «não é nosso»)
-  $chave = md5(implode('|', array_map(fn($f) => @filemtime($f) . ':' . @filesize($f), $fx)) . '|' . date('Y-m-d') . '|v6');
+  $chave = md5(implode('|', array_map(fn($f) => @filemtime($f) . ':' . @filesize($f), $fx)) . '|' . date('Y-m-d') . '|v7');
   $cache = pasta_privada() . '/seo_cache.json';
   $D = ler_json($cache, []);
   if (($D['k'] ?? '') === $chave) return $D;
@@ -98,13 +98,61 @@ function seo_dados() {
     $lista[$id] = ['n' => $c['n'], 'd' => $fut, 'h' => $c['h'] ?? '', 'p' => $c['p'] ?? '', 'g' => !empty($c['g']), 'i' => $c['i'] ?? '',
       'u' => ($c['u'] ?? '') ?: (($c['pg'] ?? '') ? "https://lagenda.pt/e/{$c['pg']}.html" : ''), 'ar' => $c['ar'], 'cat' => $c['c'] ?? [],
       'sala' => $s['n'] ?? '', 'cid' => $terra, 't' => seo_slug($terra), 'dist' => $s['dist'] ?? '',
-      'lat' => $s['lat'] ?? null, 'lon' => $s['lon'] ?? null, 'web' => $s['web'] ?? '', 'mor' => $s['mor'] ?? ''];
+      'lat' => $s['lat'] ?? null, 'lon' => $s['lon'] ?? null, 'web' => $s['web'] ?? '', 'mor' => $s['mor'] ?? '',
+      'l' => $c['l'], 'ss' => seo_sala_slug($s), 'conc' => seo_concelho($s)];
   }
   seo_juntar($lista);
   uasort($lista, fn($x, $y) => strcmp($x['d'][0], $y['d'][0]));
   $D = ['k' => $chave, 'c' => $lista];
   gravar_json($cache, $D);
   return $D;
+}
+
+// Concelho de uma sala, igual a concelhos() em assets/app.js: freguesias de Lisboa e Porto, nome da terra ou da sala,
+// ou o centro de concelho mais perto (até 40 km). Se mudar lá, mudar aqui (o endereço /sala/<nome> depende disto).
+function seo_concelho($s) {
+  static $CON = null, $FREG = null;
+  if ($CON === null) {
+    $CON = []; foreach (ler_json(__DIR__ . '/data/concelhos.json', []) as [$n, $la, $lo]) $CON[seo_norm($n)] = [$n, $la, $lo];
+    $FREG = [];
+    foreach (['Lisboa' => 'Ajuda,Alcântara,Alvalade,Areeiro,Arroios,Avenidas Novas,Beato,Belém,Benfica,Campo de Ourique,Campolide,Carnide,Estrela,Lumiar,Marvila,Misericórdia,Olivais,Parque das Nações,Penha de França,Santa Clara,Santa Maria Maior,Santo António,São Domingos de Benfica,São Vicente,Campo Grande,Chiado,Baixa,Bairro Alto,Alfama,Graça,Cais do Sodré,Saldanha',
+      'Porto' => 'Bonfim,Campanhã,Paranhos,Ramalde,Aldoar,Foz do Douro,Nevogilde,Lordelo do Ouro,Massarelos,Cedofeita,Santo Ildefonso,Sé,Miragaia,São Nicolau,Vitória,Ribeira,Boavista'] as $c => $t)
+      foreach (explode(',', $t) as $f) $FREG[seo_norm($f)] = $c;
+  }
+  $c = preg_replace('~\s*\(.*\)$~', '', seo_norm($s['c'] ?? '')); $parts = explode(',', seo_norm($s['n'] ?? '')); $n = trim(end($parts));
+  $r = (isset($FREG[$c]) && (empty($s['dist']) || $s['dist'] === $FREG[$c])) ? $FREG[$c] : '';
+  $r = $r ?: ($CON[$c][0] ?? $CON[$n][0] ?? $CON[seo_norm($s['n'] ?? '')][0] ?? '');
+  if (!$r && !empty($s['lat'])) {
+    $md = 1e9;
+    foreach ($CON as [$k, $la, $lo]) {
+      $ra = M_PI / 180; $x = sin(($la - $s['lat']) * $ra / 2) ** 2 + cos($s['lat'] * $ra) * cos($la * $ra) * sin(($lo - $s['lon']) * $ra / 2) ** 2;
+      $d = 12742 * asin(sqrt($x)); if ($d < $md) { $md = $d; $r = $k; }
+    }
+    if ($md > 40) $r = '';
+  }
+  return $r;
+}
+// É uma sala a sério (e não só o nome de uma terra, como nas agendas das câmaras)?
+function seo_e_sala($s) {
+  $n = seo_norm(trim($s['n'] ?? '')); if ($n === '') return false;
+  static $CON = null; $CON ??= array_flip(array_map(fn($x) => seo_norm($x[0]), ler_json(__DIR__ . '/data/concelhos.json', [])));
+  return !isset($CON[$n]) && $n !== seo_norm($s['c'] ?? '') && $n !== seo_norm($s['dist'] ?? '');
+}
+// Endereço da sala: /sala/<nome>-<concelho> (o mesmo em assets/app.js, slugSala). A mesma sala vinda de fontes diferentes fica junta.
+function seo_sala_slug($s) {
+  if (!seo_e_sala($s)) return '';
+  $a = seo_slug(preg_replace('~\s*\([^)]*\)\s*$~', '', $s['n'])); $b = seo_slug(seo_concelho($s) ?: ($s['dist'] ?? ''));
+  if ($a === '' || $a === $b) return '';
+  return $b && strpos("-$a-", "-$b-") === false ? "$a-$b" : $a;
+}
+// Ligações para juntar ao calendário: Google Calendar e ficheiro .ics (calendario.php, para Apple, Outlook e outros).
+function seo_cal($n, $d, $h, $onde, $u = '') {
+  $m = preg_match('~(\d{1,2})h(\d{2})?~', (string)$h, $mm);
+  $dt = str_replace('-', '', $d);
+  $dates = $m ? sprintf('%sT%02d%02d00/%sT%02d%02d00', $dt, $mm[1], $mm[2] ?? 0, $dt, min(23, $mm[1] + 2), $mm[2] ?? 0) : $dt . '/' . date('Ymd', strtotime("$d +1 day"));
+  $g = 'https://calendar.google.com/calendar/render?' . http_build_query(['action' => 'TEMPLATE', 'text' => $n, 'dates' => $dates, 'ctz' => 'Europe/Lisbon', 'location' => $onde, 'details' => 'Visto no Musitu' . ($u ? " · $u" : '')]);
+  $i = '/calendario.php?' . http_build_query(array_filter(['n' => $n, 'd' => $d, 'h' => $h, 'o' => $onde, 'u' => $u]));
+  return [$g, $i];
 }
 
 // Segunda passagem, como na aplicação (app.js): o mesmo concerto com títulos e salas escritos de outra maneira em
@@ -228,9 +276,12 @@ function pagina_concerto($id) {
   if (!$x) { http_response_code(404); casca('Concerto não encontrado · Musitu', 'Este concerto já aconteceu ou saiu da agenda. Vê os próximos concertos no Musitu.', "/concerto/$id", '<h1>Concerto não encontrado</h1><p>Já aconteceu ou saiu da agenda. <a href="/#concertos">Ver os próximos concertos</a>.</p>'); return; }
   $onde = seo_onde($x);
   $dias = implode(', ', array_map('seo_data', array_slice($x['d'], 0, 6)));
-  $c = '<h1>' . seo_h($x['n']) . '</h1><p>' . $dias . ($x['h'] ? ' · ' . seo_h($x['h']) : '') . '<br>' . seo_h($onde) . '</p>'
+  [$gcal, $ics] = seo_cal($x['n'], $x['d'][0], $x['h'], $onde, $x['u']);
+  $c = '<h1>' . seo_h($x['n']) . '</h1><p>' . $dias . ($x['h'] ? ' · ' . seo_h($x['h']) : '') . '<br>'
+     . ($x['ss'] ? '<a href="/sala/' . seo_h($x['ss']) . '">' . seo_h($x['sala']) . '</a>' . (seo_norm($x['sala']) !== seo_norm($x['cid']) ? ', ' . seo_h($x['cid']) : '') : seo_h($onde)) . '</p>'
      . ($x['g'] ? '<p>Entrada livre.</p>' : ($x['p'] ? '<p>' . seo_h($x['p']) . '</p>' : ''))
-     . ($x['u'] ? '<p><a href="' . seo_h($x['u']) . '" rel="nofollow">Bilhetes e informação</a></p>' : '');
+     . ($x['u'] ? '<p><a href="' . seo_h($x['u']) . '" rel="nofollow">Bilhetes e informação</a></p>' : '')
+     . '<p>Adicionar ao calendário: <a href="' . seo_h($gcal) . '" rel="nofollow">Google Calendar</a> · <a href="' . seo_h($ics) . '" rel="nofollow">Apple, Outlook e outros (.ics)</a></p>';
   $mus = array_values(array_filter($x['ar'], fn($a) => isset($A[$a])));
   if ($mus) $c .= '<h2>Músicos</h2><ul>' . implode('', array_map(fn($a) => '<li><a href="/' . seo_h($a) . '">' . seo_h($A[$a]['n']) . '</a></li>', $mus)) . '</ul>';
   $mais = array_slice(array_filter($L, fn($y, $k) => $k !== $id && $y['t'] === $x['t'], ARRAY_FILTER_USE_BOTH), 0, 10, true);
@@ -282,6 +333,8 @@ function pagina_terra($t) {
   $mus = array_values(array_filter($x['m'] ?? [], fn($a) => isset($A[$a])));
   $c = '<h1>Música ' . seo_h(seo_em($nome)) . '</h1><p>' . ($con ? count($con) . ' concertos marcados' . ($mus ? ' e ' : '') : '') . ($mus ? count($mus) . ' músicos e bandas ' . seo_h(seo_de($nome)) : '') . '.</p>';
   if ($con) $c .= '<h2>Próximos concertos ' . seo_h(seo_em($nome)) . '</h2><ul>' . implode('', array_map('seo_linha', array_keys(array_slice($con, 0, 80, true)), array_slice($con, 0, 80, true))) . '</ul>';
+  $salas = []; foreach ($con as $y) if ($y['ss']) $salas[$y['ss']] = $y['sala'];
+  if ($salas) $c .= '<h2>Salas ' . seo_h(seo_em($nome)) . '</h2><p>' . implode(' · ', array_map(fn($k, $n) => '<a href="/sala/' . seo_h($k) . '">' . seo_h($n) . '</a>', array_keys($salas), $salas)) . '</p>';
   if ($mus) { $c .= '<h2>Músicos ' . seo_h(seo_de($nome)) . '</h2><ul>'; foreach (array_slice($mus, 0, 300) as $a) $c .= '<li><a href="/' . seo_h($a) . '">' . seo_h($A[$a]['n']) . '</a></li>'; $c .= '</ul>'; }
   $meses = seo_meses($con);
   if ($meses) $c .= '<h2>Por mês</h2><p>' . implode(' · ', array_map(fn($m, $n) => '<a href="/terra/' . $t . '/' . $m . '">' . seo_h(seo_mes($m)) . "</a> ($n)", array_keys($meses), $meses)) . '</p>';
@@ -366,6 +419,66 @@ function pagina_terra_mes($t, $m) {
 function seo_dia_semana($d) {
   static $S = ['domingo', 'segunda-feira', 'terça-feira', 'quarta-feira', 'quinta-feira', 'sexta-feira', 'sábado'];
   return ucfirst($S[(int)date('w', strtotime($d))]) . ', ' . seo_data($d, false);
+}
+
+// Página de uma sala (/sala/<nome>-<concelho>): morada, mapa, próximos concertos e dados estruturados (MusicVenue).
+function pagina_sala($k) {
+  $k = preg_replace('~[^a-z0-9-]~', '', (string)$k);
+  $A = ler_json(__DIR__ . '/data/artistas.json', ['artistas' => []])['artistas'] ?? [];
+  $L = seo_dados()['c'];
+  $con = array_filter($L, fn($y) => $y['ss'] === $k);
+  if (!$con) { http_response_code(404); casca('Sala sem concertos marcados · Musitu', 'Os próximos concertos em Portugal, sala a sala.', "/sala/$k", '<h1>Sala sem concertos marcados</h1><p>Esta sala não tem concertos na agenda. <a href="/semana">Ver os concertos desta semana</a>.</p>'); return; }
+  // os dados da sala: o nome mais comum e a morada, o site e as coordenadas de quem as tiver
+  $nomes = array_count_values(array_column($con, 'sala')); arsort($nomes); $nome = array_key_first($nomes);
+  $x = reset($con);
+  foreach (['mor', 'web', 'lat', 'lon', 'dist'] as $f) foreach ($con as $y) if (!empty($y[$f])) { $x[$f] = $y[$f]; break; }
+  $terra = $x['conc'] ?: $x['cid']; $ter = $x['t'];
+  foreach ($L as $y) if ($y['t'] === seo_slug($terra)) { $ter = $y['t']; break; }
+  $mapa = $x['lat'] ? 'https://www.google.com/maps/search/?api=1&query=' . rawurlencode($x['lat'] . ',' . $x['lon']) : 'https://www.google.com/maps/search/?api=1&query=' . rawurlencode("$nome, $terra");
+  $c = '<h1>' . seo_h($nome) . '</h1><p>' . seo_h(trim(($x['mor'] ? $x['mor'] . ', ' : '') . $terra . ($x['dist'] && seo_norm($x['dist']) !== seo_norm($terra) ? ' · ' . $x['dist'] : ''), ', ')) . '</p>'
+     . '<p><a href="' . seo_h($mapa) . '" rel="nofollow">Como chegar</a>' . ($x['web'] ? ' · <a href="' . seo_h($x['web']) . '" rel="nofollow">Site da sala</a>' : '') . '</p>'
+     . '<h2>Próximos concertos em ' . seo_h($nome) . ' (' . count($con) . ')</h2><ul>' . implode('', array_map('seo_linha', array_keys(array_slice($con, 0, 100, true)), array_slice($con, 0, 100, true))) . '</ul>';
+  $outras = []; foreach ($L as $y) if (($y['conc'] ?: $y['cid']) === $terra && $y['ss'] && $y['ss'] !== $k) $outras[$y['ss']] = $y['sala'];
+  if ($outras) $c .= '<h2>Outras salas em ' . seo_h($terra) . '</h2><p>' . implode(' · ', array_map(fn($a, $b) => '<a href="/sala/' . seo_h($a) . '">' . seo_h($b) . '</a>', array_keys(array_slice($outras, 0, 30, true)), array_slice($outras, 0, 30, true))) . '</p>';
+  $c .= '<p><a href="/terra/' . seo_h($ter) . '">Música em ' . seo_h($terra) . '</a></p>';
+  $ev = []; foreach (array_slice($con, 0, 20, true) as $id => $y) foreach (seo_eventos($id, $y, $A) as $e) { unset($e['@context']); $ev[] = $e; }
+  $ld = ['@context' => 'https://schema.org', '@type' => 'MusicVenue', 'name' => $nome, 'url' => site_base() . "/sala/$k",
+    'address' => array_filter(['@type' => 'PostalAddress', 'streetAddress' => $x['mor'], 'addressLocality' => $terra, 'addressRegion' => $x['dist'], 'addressCountry' => 'PT'])]
+    + ($x['lat'] ? ['geo' => ['@type' => 'GeoCoordinates', 'latitude' => $x['lat'], 'longitude' => $x['lon']]] : []) + ($x['web'] ? ['sameAs' => [$x['web']]] : []) + ['event' => array_slice($ev, 0, 20)];
+  $prox = reset($con);
+  $desc = "Concertos em $nome, $terra: " . count($con) . (count($con) === 1 ? ' marcado' : ' marcados') . ', o próximo a ' . seo_data($prox['d'][0], false) . ' (' . $prox['n'] . '). Morada, mapa e bilhetes no Musitu.';
+  casca("$nome · concertos e agenda · $terra · Musitu", $desc, "/sala/$k", $c, $ld);
+}
+
+// «Esta semana em Portugal» (/semana): os concertos dos próximos 7 dias, dia a dia. Feita para partilhar.
+function seo_semana() {
+  $L = seo_dados()['c']; $ini = date('Y-m-d'); $fim = date('Y-m-d', strtotime('+6 days'));
+  $dias = [];
+  foreach ($L as $id => $x) foreach ($x['d'] as $d) if ($d >= $ini && $d <= $fim) { $dias[$d][$id] = $x; break; }
+  ksort($dias);
+  // em cada dia: primeiro os que têm músicos portugueses com página, depois pela hora
+  $hr = fn($x) => preg_match('~(\d{1,2})h(\d{2})?~', $x['h'], $m) ? (int)$m[1] * 60 + (int)($m[2] ?? 0) : 9999;
+  foreach ($dias as &$l) uasort($l, fn($a, $b) => [!$a['ar'], $hr($a)] <=> [!$b['ar'], $hr($b)]);
+  return [$ini, $fim, $dias];
+}
+function seo_intervalo($ini, $fim) {
+  $M = $GLOBALS['SEO_MESES'];
+  return substr($ini, 5, 2) === substr($fim, 5, 2) ? (int)substr($ini, 8) . ' a ' . seo_data($fim, false) : seo_data($ini, false) . ' a ' . seo_data($fim, false);
+}
+function pagina_semana() {
+  [$ini, $fim, $dias] = seo_semana();
+  $n = array_sum(array_map('count', $dias)); $W = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
+  $terras = []; foreach ($dias as $l) foreach ($l as $x) $terras[$x['cid']] = 1;
+  $c = '<h1>Esta semana em Portugal</h1><p>' . $n . ' concertos de ' . seo_intervalo($ini, $fim) . ', em ' . count($terras) . ' terras.</p>';
+  $todos = [];
+  foreach ($dias as $d => $l) {
+    $c .= '<h2>' . ucfirst($W[(int)date('w', strtotime($d))]) . ', ' . seo_data($d, false) . '</h2><ul>' . implode('', array_map('seo_linha', array_keys($l), $l)) . '</ul>';
+    $todos += $l;
+  }
+  $A = ler_json(__DIR__ . '/data/artistas.json', ['artistas' => []])['artistas'] ?? [];
+  $ex = []; foreach ($todos as $x) foreach ($x['ar'] as $a) if (isset($A[$a]) && count($ex) < 4) $ex[$a] = $A[$a]['n'];
+  $desc = "$n concertos em Portugal de " . seo_intervalo($ini, $fim) . ($ex ? ', com ' . implode(', ', $ex) . ' e muito mais' : '') . '. A agenda da semana, dia a dia, no Musitu.';
+  casca('Esta semana em Portugal: ' . $n . ' concertos, ' . seo_intervalo($ini, $fim) . ' · Musitu', $desc, '/semana', $c, seo_lista_ld(array_slice($todos, 0, 100, true), 'Concertos esta semana em Portugal'), site_base() . '/semana.png?' . $ini);
 }
 
 // Conteúdo da página inicial para quem a lê sem JavaScript: géneros, terras e próximos concertos.

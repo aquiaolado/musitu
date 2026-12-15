@@ -279,3 +279,13 @@ ul.arq li span{display:inline-block;min-width:96px;color:var(--suave);font-size:
 .mais-arq{margin-top:12px}
 #parec .fila{margin-top:8px}
 @media print{#ouvir .btn,#leitor,#parec{display:none}}
+/* adicionar ao calendário */
+dialog.cal{max-width:min(440px,94vw)}
+dialog.cal .cal-op{display:grid;gap:10px;margin:18px 0 6px}
+dialog.cal .btn.txt{border:0;width:100%;color:#6e6e76;font-weight:600}
+/* esta semana em Portugal */
+.semana h1{font-size:clamp(40px,7vw,72px);margin:12px 0 10px}
+.semana .sem-res{font-size:19px;margin:0 0 16px}
+.semana select.btn{appearance:auto;padding-right:14px}
+.semana .sem-dia{margin:40px 0 4px;padding-bottom:8px;border-bottom:1px solid var(--linha);font-size:28px}
+.semana .sem-dia small{font-family:"Outfit",system-ui,sans-serif;font-weight:400;font-size:16px;color:#6e6e76;margin-left:6px}

@@ -156,7 +156,7 @@ function inicio() {
     <a href="#mapa" data-q="7">Ver no mapa</a>
   </div></section>
   ${meusA.length ? `<section class="bloco"><div class="bloco-cab"><h2>Os teus músicos</h2><a href="#seguidos">Todos<svg><use href="#i-seta"/></svg></a></div><div class="fila retratos">${meusA.map(([a, p]) => cartao(a, p ? `${rotuloDia(p.d)} · ${p.s.c || p.s.n}` : "Sem datas marcadas")).join("")}</div></section>` : ""}
-  ${bloco("Esta semana", st.local ? `Perto de ${esc(zona())}` : "Em todo o país", dest, verTudo("7"))}
+  ${bloco("Esta semana", st.local ? `Perto de ${esc(zona())}` : "Em todo o país", dest, `<a href="#semana">Ver a semana<svg><use href="#i-seta"/></svg></a>`)}
   ${bloco("Este fim de semana", "", unicos(fds).slice(0, 16), verTudo("fds"))}
   ${bloco("Entrada livre", "Nos próximos 30 dias", unicos(gr).slice(0, 16), verTudo("gratis"))}
   ${bloco("Acabados de anunciar", "", novos, "")}
@@ -185,7 +185,7 @@ function evento(id) {
     <span class="tag ${c.g ? "livre" : ""}">${c.g ? "Entrada livre" : esc(c.p || "Preço por confirmar")}</span>
     <div class="botoes" style="margin-top:16px">${link ? `<a class="btn palco" href="${esc(link)}" target="_blank" rel="noopener">${c.g ? "Mais informação" : "Bilhetes e informação"}</a>` : ""}
       <button class="btn" data-cal="${esc(c.l)}|${esc(d)}|${esc(c.n)}"><svg><use href="#i-cal"/></svg>Lembrar-me</button>
-      <button class="btn" data-part="${esc(c.n)}|${esc(d)}|${esc(s.n)}|${esc(location.href)}"><svg><use href="#i-part"/></svg>Partilhar</button></div>
+      <button class="btn" data-part="${esc(c.n)}|${esc(d)}|${esc(s.n)}|${esc(location.origin + "/concerto/" + c.id)}"><svg><use href="#i-part"/></svg>Partilhar</button></div>
     ${c.s && c.s !== c.n ? `<p class="bio">${esc(c.s)}</p>` : ""}${c.h && c.h !== hr ? `<p class="meta">${esc(c.h)}</p>` : ""}
     ${outras.length ? `<p class="meta">Também ${outras.slice(0, 6).map(y => { const z = pd(y); return `${W[z.getDay()]} ${z.getDate()} ${M[z.getMonth()]}`; }).join(", ")}${outras.length > 6 ? "…" : ""}</p>` : ""}
     ${arts.length ? `<h2>Quem toca</h2><div class="fila retratos">${arts.map(a => cartao(a, segue(a) ? "A seguir" : proximas(a).length + " " + (proximas(a).length === 1 ? "concerto" : "concertos"))).join("")}</div>` : ""}
@@ -303,16 +303,39 @@ function ficha(a) {
   if ($("bedit")) $("bedit").onclick = ev => { ev.preventDefault(); editar(a); };
   if ($("bminha")) $("bminha").onclick = ev => { ev.preventDefault(); reivindicar(a); };
 }
-function sala(l) {
-  const s = S[l]; if (!s) { location.hash = "agenda"; return; }
-  const h = somar(0), r = (porSala[l] || []).flatMap(c => c.d.filter(d => d >= h).map(d => ({c, s, d, dist: null}))).sort((x, y) => x.d.localeCompare(y.d));
-  $("v-sala").innerHTML = `<div class="ficha"><a class="volta" href="#agenda">← Agenda</a><div class="cab"><div><h1>${esc(s.n)}</h1><p class="meta">${esc(s.mor || s.c || "")}${s.dist ? " · " + esc(s.dist) : ""}</p></div></div>
-  <div class="botoes">${s.web ? `<a class="btn" href="${esc(s.web)}" target="_blank" rel="noopener">Página da sala</a>` : ""}${s.lat ? `<a class="btn" href="https://www.openstreetmap.org/?mlat=${s.lat}&mlon=${s.lon}#map=17/${s.lat}/${s.lon}" target="_blank" rel="noopener"><svg><use href="#i-pin"/></svg>Como chegar</a>` : ""}</div>
+function sala(x) {
+  const ls = S[x] ? (S[x].ss ? SALAS[S[x].ss] : [x]) : SALAS[x] || [];
+  const l = ls.find(k => S[k]?.lat) || ls[0], s = S[l]; if (!s) { location.hash = "agenda"; return; }
+  const h = somar(0), r = unicos(ls.flatMap(k => porSala[k] || []).flatMap(c => c.d.filter(d => d >= h).map(d => ({c, s: S[c.l], d, dist: null})))).sort((x, y) => x.d.localeCompare(y.d) || hm(x.c) - hm(y.c));
+  const mor = ls.map(k => S[k].mor).find(Boolean) || "", web = ls.map(k => S[k].web).find(Boolean) || "", terra = s.conc || s.c || "";
+  const link = s.ss ? `${location.origin}/sala/${s.ss}` : location.href;
+  const como = s.lat ? `https://www.google.com/maps/search/?api=1&query=${s.lat},${s.lon}` : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(s.n + ", " + terra)}`;
+  $("v-sala").innerHTML = `<div class="ficha"><a class="volta" href="#agenda">← Agenda</a><div class="cab"><div><h1>${esc(s.n)}</h1><p class="meta">${esc([mor, terra].filter(Boolean).join(", "))}${s.dist && s.dist !== terra ? " · " + esc(s.dist) : ""}</p></div></div>
+  <div class="botoes"><a class="btn" href="${esc(como)}" target="_blank" rel="noopener"><svg><use href="#i-pin"/></svg>Como chegar</a>${web ? `<a class="btn" href="${esc(web)}" target="_blank" rel="noopener">Site da sala</a>` : ""}
+    <button class="btn" data-part="${esc(s.n)}||${esc(terra)}|${esc(link)}"><svg><use href="#i-part"/></svg>Partilhar</button></div>
   ${s.lat ? `<div id="mapa3" class="mapa mini"></div>` : ""}
   <h2>${r.length ? `Próximos concertos (${r.length})` : "Sem concertos marcados"}</h2>${r.map(x => bilhete(x, true)).join("") || `<div class="vazio">Não temos concertos marcados para esta sala.</div>`}</div>`;
   if (s.lat && window.L) { if (mapas.mapa3) { mapas.mapa3.remove(); } const m = mapas.mapa3 = L.map("mapa3", {scrollWheelZoom: false, zoomControl: false}).setView([s.lat, s.lon], 15);
     L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {maxZoom: 19, attribution: "© OpenStreetMap"}).addTo(m);
     L.marker([s.lat, s.lon], {icon: L.divIcon({className: "", html: `<div class="pin" style="width:28px;height:28px">♪</div>`, iconSize: [28, 28]})}).addTo(m); }
+}
+const hm = c => { const m = /(\d{1,2})h(\d{2})?/.exec(c.h || ""); return m ? +m[1] * 60 + +(m[2] || 0) : 9999; };
+/* ---------- esta semana em Portugal ---------- */
+function semana() {
+  const ini = somar(0), fim = somar(6), dist = st.local && st.local.lat == null ? st.local.dist || "" : "";
+  const r = unicos(C.flatMap(c => { const d = c.d.find(y => y >= ini && y <= fim), s = S[c.l]; return d && s && (!dist || s.dist === dist) ? [{c, s, d, dist: null}] : []; }))
+    .sort((x, y) => x.d.localeCompare(y.d) || (!x.c.ar?.length - !y.c.ar?.length) || hm(x.c) - hm(y.c));
+  const dias = porDias(r, 7), a = pd(ini), b = pd(fim);
+  const inter = a.getMonth() === b.getMonth() ? `${a.getDate()} a ${b.getDate()} de ${MM[b.getMonth()]}` : `${a.getDate()} de ${MM[a.getMonth()]} a ${b.getDate()} de ${MM[b.getMonth()]}`;
+  const terras = new Set(r.map(x => x.s.conc || x.s.c || x.s.n)).size;
+  const dists = [...new Set(Object.values(S).map(s => s?.dist).filter(Boolean))].sort((x, y) => x.localeCompare(y, "pt"));
+  $("v-semana").innerHTML = `<div class="ficha semana"><h1>Esta semana ${dist ? "em " + esc(dist) : "em Portugal"}</h1>
+  <p class="sem-res"><b>${r.length}</b> ${r.length === 1 ? "concerto" : "concertos"} de ${inter}${terras > 1 ? `, em ${terras} terras` : ""}.</p>
+  <div class="botoes"><select id="sem-dist" class="btn" aria-label="Distrito"><option value="">Todo o país</option>${dists.map(d => `<option${d === dist ? " selected" : ""}>${esc(d)}</option>`).join("")}</select>
+    <button class="btn" data-part="Esta semana ${dist ? "em " + esc(dist) : "em Portugal"}||${r.length} concertos, ${inter}|${location.origin}/semana"><svg><use href="#i-part"/></svg>Partilhar</button></div>
+  ${dias.map(g => { const x = pd(g.d); return `<h2 class="sem-dia">${rotuloDia(g.d) === WW[x.getDay()] ? WW[x.getDay()][0].toUpperCase() + WW[x.getDay()].slice(1) : rotuloDia(g.d)}, ${x.getDate()} de ${MM[x.getMonth()]} <small>${g.l.length}</small></h2>${g.l.map(y => bilhete(y)).join("")}`; }).join("")
+    || `<div class="vazio">Nada marcado esta semana${dist ? " em " + esc(dist) : ""}.</div>`}</div>`;
+  $("sem-dist").onchange = e => { st.local = e.target.value ? {dist: e.target.value, km: 50} : null; guardaFiltros(); atualizarTopo(); semana(); };
 }
 function seguidos() {
   const lista = seg.filter(a => A[a]);
@@ -620,17 +643,21 @@ function novaData(a) {
 }
 
 /* ---------- calendário e partilha ---------- */
+// «Adicionar ao calendário»: escolher Google Calendar ou o ficheiro .ics (Apple, Outlook, telemóveis), feito por calendario.php
 function calendario(l, d, n) {
   const c = C.find(x => x.l === l && x.d.includes(d) && x.n === n) || {}, s = S[l] || {};
-  const m = /(\d{1,2})h(\d{2})?/.exec(c.h || ""), dt = d.replace(/-/g, "");
-  const ini = m ? `${dt}T${m[1].padStart(2, "0")}${(m[2] || "00")}00` : dt;
-  const fim = m ? `${dt}T${String(Math.min(23, +m[1] + 2)).padStart(2, "0")}${(m[2] || "00")}00` : iso(new Date(pd(d).getTime() + 864e5)).replace(/-/g, "");
-  const e = t => String(t || "").replace(/[\\,;]/g, x => "\\" + x).replace(/\n/g, " ");
-  const ics = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Musitu//PT", "BEGIN:VEVENT", `UID:${dt}-${l}@musitu`, `DTSTAMP:${new Date().toISOString().replace(/[-:]/g, "").slice(0, 15)}Z`,
-    m ? `DTSTART;TZID=Europe/Lisbon:${ini}` : `DTSTART;VALUE=DATE:${ini}`, m ? `DTEND;TZID=Europe/Lisbon:${fim}` : `DTEND;VALUE=DATE:${fim}`,
-    `SUMMARY:${e(n)}`, `LOCATION:${e([s.n, s.c].filter(Boolean).join(", "))}`, `DESCRIPTION:${e("Visto no Musitu · " + (c.u || s.web || ""))}`, "END:VEVENT", "END:VCALENDAR"].join("\r\n");
-  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([ics], {type: "text/calendar"})); a.download = "concerto.ics"; a.click();
-  aviso("Abre o ficheiro para o juntar ao teu calendário");
+  const m = /(\d{1,2})h(\d{2})?/.exec(c.h || ""), dt = d.replace(/-/g, ""), p2 = v => String(v).padStart(2, "0");
+  const datas = m ? `${dt}T${p2(m[1])}${m[2] || "00"}00/${dt}T${p2(Math.min(23, +m[1] + 2))}${m[2] || "00"}00` : `${dt}/${iso(new Date(pd(d).getTime() + 864e5)).replace(/-/g, "")}`;
+  const onde = [s.n, s.c && s.c !== s.n ? s.c : ""].filter(Boolean).join(", "), u = c.u || (c.pg ? `https://lagenda.pt/e/${c.pg}.html` : "") || s.web || "";
+  const g = "https://calendar.google.com/calendar/render?" + new URLSearchParams({action: "TEMPLATE", text: n, dates: datas, ctz: "Europe/Lisbon", location: onde, details: "Visto no Musitu" + (u ? " · " + u : "")});
+  const ics = "/calendario.php?" + new URLSearchParams(Object.fromEntries(Object.entries({n, d, h: c.h || "", o: onde, u}).filter(([, v]) => v)));
+  let dl = $("dcal");
+  if (!dl) { dl = document.createElement("dialog"); dl.id = "dcal"; dl.className = "folha cal"; document.body.append(dl); dl.addEventListener("click", e => { if (e.target === dl || e.target.closest("a,[data-fecha]")) dl.close(); }); }
+  const x = pd(d);
+  dl.innerHTML = `<h2>Adicionar ao calendário</h2><p class="meta">${esc(n)} · ${WW[x.getDay()]}, ${x.getDate()} de ${MM[x.getMonth()]}${m ? " · " + esc(m[0]) : ""}</p>
+  <div class="cal-op"><a class="btn" href="${esc(g)}" target="_blank" rel="noopener">Google Calendar</a><a class="btn" href="${esc(ics)}">Apple, Outlook e outros</a></div>
+  <button class="btn txt" data-fecha>Cancelar</button>`;
+  dl.showModal();
 }
 function partilhar(n, d, s, link) {
   const txt = d ? `${n} · ${pd(d).getDate()} de ${MM[pd(d).getMonth()]}${s ? " · " + s : ""}` : n;
@@ -647,6 +674,7 @@ let CONC = {};  // concelho → distrito
 const FREG = {Lisboa: "Ajuda,Alcântara,Alvalade,Areeiro,Arroios,Avenidas Novas,Beato,Belém,Benfica,Campo de Ourique,Campolide,Carnide,Estrela,Lumiar,Marvila,Misericórdia,Olivais,Parque das Nações,Penha de França,Santa Clara,Santa Maria Maior,Santo António,São Domingos de Benfica,São Vicente,Campo Grande,Chiado,Baixa,Bairro Alto,Alfama,Graça,Cais do Sodré,Saldanha",
   Porto: "Bonfim,Campanhã,Paranhos,Ramalde,Aldoar,Foz do Douro,Nevogilde,Lordelo do Ouro,Massarelos,Cedofeita,Santo Ildefonso,Sé,Miragaia,São Nicolau,Vitória,Ribeira,Boavista"};
 let ATIVOS = new Set();  // concelhos com concertos
+let SALAS = {};  // endereço da sala → chaves de S (a mesma sala pode vir de várias fontes)
 function concelhos(lista) {
   const porNome = {}; for (const [n, lat, lon] of lista) porNome[norm(n)] = [n, lat, lon];
   const freg = {}; for (const [c, t] of Object.entries(FREG)) for (const f of t.split(",")) freg[norm(f)] = c;
@@ -662,6 +690,15 @@ function concelhos(lista) {
   for (const [c, o] of Object.entries(conta)) CONC[c] = Object.entries(o).sort((a, b) => b[1] - a[1])[0][0];
   for (const s of Object.values(S)) if (s && !s.dist && CONC[s.conc]) s.dist = CONC[s.conc];
   ATIVOS = new Set(Object.entries(S).filter(([l, s]) => s?.conc && porSala[l]).map(([, s]) => s.conc));
+  // salas a sério (não só o nome de uma terra) com endereço próprio /sala/<nome>-<concelho>, como seo_sala_slug() em seo.php
+  SALAS = {};
+  for (const [l, s] of Object.entries(S)) {
+    if (!s) continue; const n = norm((s.n || "").trim());
+    if (!n || porNome[n] || n === norm(s.c) || n === norm(s.dist)) { s.ss = ""; continue; }
+    const a = slugT(s.n.replace(/\s*\([^)]*\)\s*$/, "")), b = slugT(s.conc || s.dist || "");
+    s.ss = !a || a === b ? "" : b && !`-${a}-`.includes(`-${b}-`) ? `${a}-${b}` : a;
+    if (s.ss) (SALAS[s.ss] ||= []).push(l);
+  }
 }
 const opConc = (el, dist, todos) => { el.innerHTML = `<option value="">${todos}</option>` + Object.keys(CONC).filter(c => CONC[c] === dist && ATIVOS.has(c)).sort((a, b) => a.localeCompare(b, "pt")).map(c => `<option>${esc(c)}</option>`).join(""); };
 /* endereço partilhável: #agenda?distrito=Porto&concelho=Matosinhos&quando=fds */
@@ -752,7 +789,7 @@ function agoraConc() {
     <div class="pc-f1">${[["hoje", "Hoje"], ["fds", "Fim de semana"], ["7", "7 dias"]].map(([k, t]) => `<button data-iq="${k}" aria-pressed="${k === quandoIni}">${t}</button>`).join("")}
     <select id="ini-dist" aria-label="Distrito"><option value="">Todo o país</option>${dists.map(d => `<option${d === distSel ? " selected" : ""}>${esc(d)}</option>`).join("")}</select></div>
     <div class="pc-lista">${u.slice(0, max).map(linha).join("") || `<p class="pc-vazio">Nada marcado${distSel ? " em " + esc(distSel) : ""}. Experimenta outra data ou todo o país.</p>`}</div>
-    ${u.length ? `<a class="pc-todos" href="#agenda" data-q="${quandoIni}">Ver ${u.length > max ? "todos os " + u.length : "na agenda"}<svg><use href="#i-seta"/></svg></a>` : ""}</div>`;
+    <div class="pc-pe">${u.length ? `<a class="pc-todos" href="#agenda" data-q="${quandoIni}">Ver ${u.length > max ? "todos os " + u.length : "na agenda"}<svg><use href="#i-seta"/></svg></a>` : ""}<a class="pc-todos" href="#semana">Esta semana em Portugal<svg><use href="#i-seta"/></svg></a></div></div>`;
   el.querySelector(".pc-f1").onclick = e => { const b = e.target.closest("[data-iq]"); if (b) { quandoIni = b.dataset.iq; agoraConc(); } };
   $("ini-dist").onchange = e => { st.local = e.target.value ? {dist: e.target.value, km: 50} : null; guardaFiltros(); atualizarTopo(); agoraConc(); };
 }
@@ -760,12 +797,12 @@ function agoraConc() {
 /* ---------- rotas ---------- */
 function rota() {
   const h = location.hash.slice(1).split("?")[0] || "inicio";
-  const v = h.startsWith("a-") ? "artista" : h.startsWith("s-") ? "sala" : h.startsWith("e-") ? "evento" : h.startsWith("t-") || h === "terras" ? "terra" : h === "concertos" ? "inicio" : (["agenda", "mapa", "artistas", "seguidos", "contratar"].includes(h) ? h : "generos");
+  const v = h.startsWith("a-") ? "artista" : h.startsWith("s-") ? "sala" : h.startsWith("e-") ? "evento" : h.startsWith("t-") || h === "terras" ? "terra" : h === "concertos" ? "inicio" : (["agenda", "mapa", "artistas", "seguidos", "contratar", "semana"].includes(h) ? h : "generos");
   if (v === "artista" && !A[h.slice(2)] && AL[h.slice(2)]) return location.replace("#a-" + AL[h.slice(2)]);  // página junta a outra
   for (const s of document.querySelectorAll(".vista")) s.hidden = s.id !== "v-" + v;
-  for (const a of $("nav").children) a.classList.toggle("on", a.getAttribute("href") === "#" + (v === "artista" || v === "contratar" || v === "terra" ? "artistas" : ["sala", "evento", "agenda", "inicio"].includes(v) ? "concertos" : v === "generos" ? "inicio" : v));
+  for (const a of $("nav").children) a.classList.toggle("on", a.getAttribute("href") === "#" + (v === "artista" || v === "contratar" || v === "terra" ? "artistas" : ["sala", "evento", "agenda", "inicio", "semana"].includes(v) ? "concertos" : v === "generos" ? "inicio" : v));
   $("filtros").hidden = !["agenda", "mapa"].includes(v); escreverEndereco();
-  if (v === "generos") generos(); else if (v === "inicio") inicio(); else if (v === "evento") evento(h.slice(2)); else if (v === "agenda") agenda(); else if (v === "mapa") vistaMapa(); else if (v === "artistas") artistas(); else if (v === "seguidos") seguidos(); else if (v === "contratar") contratar(); else if (v === "terra") terra(h === "terras" ? "" : h.slice(2)); else if (v === "artista") ficha(h.slice(2)); else sala(h.slice(2));
+  if (v === "generos") generos(); else if (v === "inicio") inicio(); else if (v === "evento") evento(h.slice(2)); else if (v === "agenda") agenda(); else if (v === "mapa") vistaMapa(); else if (v === "artistas") artistas(); else if (v === "seguidos") seguidos(); else if (v === "contratar") contratar(); else if (v === "semana") semana(); else if (v === "terra") terra(h === "terras" ? "" : h.slice(2)); else if (v === "artista") ficha(h.slice(2)); else sala(h.slice(2));
 }
 function ligar() {
   $("fdia").min = somar(0);
@@ -882,8 +919,8 @@ Promise.all([json("data/concelhos.json"), json("data/concertos.json"), json("dat
   }
   for (const c of C) { (porSala[c.l] ||= []).push(c); c.id = c.pg || (c.l + "-" + hash(c.n + c.d[0]).toString(36)).replace(/[^a-z0-9-]/gi, ""); }
   concelhos(dco || []);
-  const curto = location.pathname.replace(/^\/+|\/+$/g, ""), terra = /^terra\/([a-z0-9-]+)$/.exec(curto), conc = /^concerto\/([a-zA-Z0-9-]+)$/.exec(curto), gen = /^genero\/[a-z0-9-]+$/.test(curto);
-  if (curto && !location.hash) history.replaceState(null, "", "/" + (terra ? "#t-" + terra[1] : conc ? (C.some(c => c.id === conc[1]) ? "#e-" + conc[1] : "") : A[curto] ? "#a-" + curto : A[AL[curto]] ? "#a-" + AL[curto] : ""));
+  const curto = location.pathname.replace(/^\/+|\/+$/g, ""), terra = /^terra\/([a-z0-9-]+)$/.exec(curto), conc = /^concerto\/([a-zA-Z0-9-]+)$/.exec(curto), salaU = /^sala\/([a-z0-9-]+)$/.exec(curto), gen = /^genero\/[a-z0-9-]+$/.test(curto);
+  if (curto && !location.hash) history.replaceState(null, "", "/" + (curto === "semana" ? "#semana" : salaU ? (SALAS[salaU[1]] ? "#s-" + salaU[1] : "") : terra ? "#t-" + terra[1] : conc ? (C.some(c => c.id === conc[1]) ? "#e-" + conc[1] : "") : A[curto] ? "#a-" + curto : A[AL[curto]] ? "#a-" + AL[curto] : ""));
   // página de género: fica a lista escrita no servidor por cima da rede, até se mudar de página
   if (gen && !location.hash && $("pre")) addEventListener("hashchange", () => $("pre")?.remove(), {once: true}); else $("pre")?.remove();
   const dists = [...new Set(Object.values(S).map(s => s.dist).filter(Boolean))].sort((a, b) => a.localeCompare(b, "pt"));

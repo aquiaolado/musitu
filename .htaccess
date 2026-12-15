@@ -16,6 +16,9 @@ RewriteRule ^terra/([a-z0-9-]+)/([0-9]{4}-[0-9]{2})/?$ pagina.php?t=$1&m=$2 [L,Q
 RewriteRule ^terra/([a-z0-9-]+)/?$ pagina.php?t=$1 [L,QSA]
 RewriteRule ^concerto/([a-zA-Z0-9-]+)/?$ pagina.php?c=$1 [L,QSA]
 RewriteRule ^genero/([a-z0-9-]+)/?$ pagina.php?g=$1 [L,QSA]
+RewriteRule ^sala/([a-z0-9-]+)/?$ pagina.php?s=$1 [L,QSA]
+RewriteRule ^semana/?$ pagina.php?w=1 [L,QSA]
+RewriteRule ^semana\.png$ semana-og.php [L,QSA]
 RewriteRule ^([a-z0-9-]+)/$ /$1 [R=301,L]
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME} !-d

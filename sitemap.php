@@ -1,5 +1,5 @@
 <?php
-// Mapa do site para os motores de busca: músicos, concelhos, géneros e cada concerto futuro (só no musitu.pt).
+// Mapa do site para os motores de busca: músicos, concelhos, géneros, salas, a semana e cada concerto futuro (só no musitu.pt).
 require __DIR__ . '/comum.php';
 require __DIR__ . '/seo.php';
 if (!e_publico()) { http_response_code(404); exit; }
@@ -14,6 +14,8 @@ $terras = array_keys(ler_json("$dados/terras.json", []));
 foreach ($L as $x) $terras[] = $x['t'];
 foreach (array_unique($terras) as $t) echo "<url><loc>$b/terra/$t</loc><lastmod>$dia</lastmod><changefreq>daily</changefreq></url>\n";
 foreach (seo_terra_meses() as $tm) echo "<url><loc>$b/terra/$tm</loc><lastmod>$dia</lastmod><changefreq>daily</changefreq></url>\n";
+echo "<url><loc>$b/semana</loc><lastmod>" . date('Y-m-d') . "</lastmod><changefreq>daily</changefreq><priority>0.9</priority></url>\n";
+foreach (array_unique(array_filter(array_column($L, 'ss'))) as $s) echo "<url><loc>$b/sala/$s</loc><lastmod>$dia</lastmod><changefreq>daily</changefreq></url>\n";
 foreach ($L as $id => $x) echo "<url><loc>$b/concerto/" . htmlspecialchars($id, ENT_XML1) . "</loc><lastmod>$dia</lastmod><changefreq>weekly</changefreq></url>\n";
 foreach (($art['artistas'] ?? []) as $k => $v) echo "<url><loc>$b/$k</loc><lastmod>$dia</lastmod><changefreq>" . (empty($v['fim']) ? 'daily' : 'monthly') . "</changefreq></url>\n";
 echo '</urlset>';
