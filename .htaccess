@@ -1,6 +1,7 @@
 # Musitu: endereços curtos e páginas legíveis pelos motores de busca
 DirectoryIndex index.php index.html
 Options -Indexes
+AddType application/manifest+json .webmanifest
 RewriteEngine On
 # o endereço antigo (subdomínio do Lagenda) passa a levar ao musitu.pt
 RewriteCond %{HTTP_HOST} ^musitu\.lagenda\.pt$ [NC]
