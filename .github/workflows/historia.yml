@@ -9,7 +9,7 @@ on:
         description: "Minutos a ler (Wikipédia, Wikidata, Commons)"
         default: "40"
       so:
-        description: "Só estes músicos (slugs separados por vírgulas), para testar"
+        description: "Só estes músicos (slugs separados por vírgulas), ou sem-fotos"
         default: ""
 
 permissions:

@@ -335,7 +335,7 @@ def fotografias(cat, nome, principal):
 
 
 # ---------- Openverse (fotografias com licença livre do Flickr e de outros arquivos) ----------
-OV_MAX = int(os.environ.get("OPENVERSE_MAX", "150"))   # pedidos por corrida (o Openverse limita pedidos anónimos por dia)
+OV_MAX = int(os.environ.get("OPENVERSE_MAX", "2500"))   # pedidos por corrida (o Openverse limita pedidos anónimos por dia)
 OV_LIC = {"by", "by-sa", "cc0", "pdm"}
 MUSICA = re.compile(r"concert|concerto|live|ao vivo|band|banda|festival|music|musica|gig|stage|palco|tour|show|fado|rock|jazz|hip ?hop|rap|metal|punk|dj|singer|cantor|cantora|fadista|guitar|guitarra", re.I)
 _ov = {"n": 0, "pausa": 0.0}
@@ -348,7 +348,7 @@ def openverse(nome):
     n = norm(nome)
     if len(n) < 4:
         return []
-    espera = 4.0 - (time.time() - _ov["pausa"])
+    espera = 1.5 - (time.time() - _ov["pausa"])
     if espera > 0:
         time.sleep(espera)
     _ov["pausa"] = time.time(); _ov["n"] += 1
@@ -388,7 +388,9 @@ def main():
     limite = date.fromordinal(date.today().toordinal() - RELER_DIAS).isoformat()
 
     todos = [s for s, v in art.items() if re.fullmatch(r"Q\d+", v.get("q") or "") or v.get("wp")]
-    if SO:
+    if SO == ["sem-fotos"]:  # só quem ainda não tem fotografia nenhuma (para o Openverse)
+        fila = [s for s in todos if not art[s].get("img") and not hist.get(s, {}).get("f") and not hist.get(s, {}).get("o")]
+    elif SO:
         fila = [s for s in SO if s in art]
     else:
         fila = sorted((s for s in todos if cache.get(s, "") < limite), key=lambda s: (cache.get(s, ""), not art[s].get("img"), s))
