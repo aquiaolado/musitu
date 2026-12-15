@@ -1,0 +1,56 @@
+name: Lançamentos novos e alinhamentos
+
+on:
+  schedule:
+    - cron: "31 6 * * *"   # todos os dias às 06:31 UTC, longe da recolha diária
+  workflow_dispatch:
+    inputs:
+      dias:
+        description: "Dias para trás a ler na MusicBrainz (vazio = automático)"
+        default: ""
+      alin_max:
+        description: "Máximo de pedidos ao setlist.fm"
+        default: "1300"
+      alin_so:
+        description: "setlist.fm só para estes músicos (slugs separados por vírgulas)"
+        default: ""
+
+permissions:
+  contents: write
+
+concurrency:
+  group: recolha
+  cancel-in-progress: false
+
+jobs:
+  lancamentos:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Lançamentos (MusicBrainz, Cover Art Archive, Discogs)
+        run: python3 -u scripts/lancamentos.py
+        env:
+          DISCOGS_TOKEN: ${{ secrets.DISCOGS_TOKEN }}
+          LANC_DIAS_DEPOIS: ${{ inputs.dias || '60' }}
+      - name: Concertos passados e alinhamentos (setlist.fm)
+        if: always()
+        run: python3 -u scripts/alinhamentos.py
+        env:
+          SETLISTFM_KEY: ${{ secrets.SETLISTFM_KEY }}
+          ALIN_MAX: ${{ inputs.alin_max || '1300' }}
+          ALIN_SO: ${{ inputs.alin_so || '' }}
+      - name: Gravar no repositório (o Hostinger publica sozinho)
+        if: always()
+        run: |
+          git config user.name "Musitu (recolha)"
+          git config user.email "noreply@github.com"
+          mkdir -p data/alinhamentos
+          git add data/lancamentos.json data/_cache_lancamentos.json data/alinhamentos data/_cache_alinhamentos.json 2>/dev/null || git add data/lancamentos.json data/_cache_lancamentos.json
+          if git diff --cached --quiet; then echo "Sem novidades."; exit 0; fi
+          git commit -m "Lançamentos e alinhamentos: $(date -u +%Y-%m-%d)"
+          git pull --rebase -X theirs origin main
+          git push
