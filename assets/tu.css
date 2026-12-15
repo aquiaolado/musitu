@@ -1,0 +1,49 @@
+/* «Tu e os teus músicos» (assets/tu.js): poucas regras, as cores e botões são os de app.css */
+.tu-ev{display:contents}
+.tu-vao:empty{display:none}
+.tu-sec{margin-top:44px}
+.tu-sec>h2{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px}
+.tu-sec>h2 small{font-size:15px;font-weight:400;color:var(--suave)}
+.tu-perg{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;padding:14px 0;border-top:1px solid var(--linha)}
+.tu-mini{padding:10px 0;border-top:1px solid var(--linha);display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline}
+.tu-mini b{min-width:7.5em}
+.tu-mini .ic{margin-left:auto;background:none;border:0;color:var(--suave);cursor:pointer;font-size:18px;min-width:44px;min-height:32px}
+.tu-rec{border-left:3px solid var(--palco);padding:4px 0 4px 16px;margin:18px 0;max-width:640px}
+.tu-rec small{color:var(--suave);font-size:14px}
+.tu-rec p{margin:4px 0 0;font-size:18px;line-height:1.45}
+.tu-rec .ic{background:none;border:0;padding:0;color:var(--suave);text-decoration:underline;cursor:pointer;font-size:14px;margin-top:6px}
+.tu-reclink{text-decoration:none;display:block}
+.tu-apoia{margin:28px 0}
+.tu-apoia h2{margin-bottom:2px}
+.tu-apoios{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:18px}
+.tu-apoios a{text-decoration:none;display:grid;gap:4px}
+.tu-apoios .ft{aspect-ratio:1;border-radius:50%;overflow:hidden;max-width:120px}
+.tu-apoios span:last-child{font-size:14px;color:var(--suave)}
+.tu-nums{display:flex;flex-wrap:wrap;gap:16px 40px;margin:8px 0 16px}
+.tu-nums div{display:grid}
+.tu-nums b{font-size:44px;font-weight:800;line-height:1}
+.tu-nums div:first-child b{color:var(--palco)}
+.tu-nums span{color:var(--suave);font-size:14px}
+.tu-form{margin-top:24px;max-width:640px;display:grid;gap:10px}
+.tu-form h3{margin:0}
+.tu-form textarea,.tu-form select{width:100%;font-size:16px;padding:12px;border:1px solid var(--linha);border-radius:10px;background:var(--papel)}
+.tu-form label{display:grid;gap:4px}
+.tu-encher form{display:grid;gap:14px}
+.tu-encher{width:min(760px,96vw);max-width:min(760px,96vw);max-height:90vh}
+.tu-tabs,.tu-gens{display:flex;flex-wrap:wrap;gap:8px}
+.tu-tabs button,.tu-gens button{min-height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--linha);background:var(--papel);cursor:pointer}
+.tu-tabs [aria-selected=true],.tu-gens [aria-pressed=true]{background:var(--tinta);color:var(--papel);border-color:var(--tinta)}
+.tu-esc{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:14px;margin-top:6px}
+.tu-c{display:grid;gap:6px;justify-items:center;text-align:center;background:none;border:0;padding:4px;cursor:pointer;font-size:14px;line-height:1.25}
+.tu-c .ft{width:84px;aspect-ratio:1;border-radius:50%;overflow:hidden;outline:3px solid transparent;outline-offset:2px}
+.tu-c .ft .av{font-size:28px}
+.tu-c.on .ft{outline-color:var(--palco)}
+.tu-c.on b::before{content:"✓ ";color:var(--palco)}
+.tu-linha{display:flex;gap:8px;margin-top:4px}
+.tu-linha input{flex:1;font-size:16px;padding:10px 12px;border:1px solid var(--linha);border-radius:10px;background:var(--papel)}
+.tu-encher label{display:grid;gap:2px;font-weight:600}
+.tu-encher input[type=file]{font-weight:400;margin-top:6px}
+.tu-conv{margin-top:14px}
+.tu-c .ft .av,.tu-apoios .ft .av{display:grid;place-items:center;width:100%;height:100%;border-radius:0}
+#tu-porque .cart span{white-space:normal;overflow:visible}
+.tu-encher .meta{font-weight:400}

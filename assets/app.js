@@ -10,8 +10,8 @@ const norm = s => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLow
 const hv = (a, b) => { const r = Math.PI/180, x = Math.sin((b[0]-a[0])*r/2)**2 + Math.cos(a[0]*r)*Math.cos(b[0]*r)*Math.sin((b[1]-a[1])*r/2)**2; return 12742*Math.asin(Math.sqrt(x)); };
 const hoje0 = () => { const h = new Date(); return new Date(h.getFullYear(), h.getMonth(), h.getDate()); };
 const somar = n => { const h = hoje0(); return iso(new Date(h.getFullYear(), h.getMonth(), h.getDate() + n)); };
-const LAB = {web:"Site oficial", ig:"Instagram", fb:"Facebook", yt:"YouTube", sp:"Spotify", bc:"Bandcamp"};
-const URL0 = {web:x=>x, ig:x=>`https://www.instagram.com/${x}/`, fb:x=>`https://www.facebook.com/${x}`, yt:x=>`https://www.youtube.com/channel/${x}`, sp:x=>`https://open.spotify.com/artist/${x}`, bc:x=>`https://${x}.bandcamp.com/`};
+const LAB = {web:"Site oficial", ig:"Instagram", fb:"Facebook", yt:"YouTube", sp:"Spotify", bc:"Bandcamp", loja:"Loja e merch", pat:"Patreon ou apoio mensal"};
+const URL0 = {web:x=>x, ig:x=>`https://www.instagram.com/${x}/`, fb:x=>`https://www.facebook.com/${x}`, yt:x=>`https://www.youtube.com/channel/${x}`, sp:x=>`https://open.spotify.com/artist/${x}`, bc:x=>`https://${x}.bandcamp.com/`, loja:x=>x, pat:x=>x};
 const URL_ = new Proxy(URL0, {get: (o, k) => x => /^https?:/.test(x) ? x : o[k](x)});
 const CORES = ["#111111","#2b2b30","#ff3b30","#0b7d4b","#45454d","#b3261e"];
 const av = (n, g) => { const h = [...n].reduce((a, c) => a * 31 + c.charCodeAt(0) >>> 0, 7); const ini = n.replace(/[^\p{L}\p{N} ]/gu, "").split(/\s+/).filter(Boolean).slice(0, 2).map(p => p[0]).join("").toUpperCase() || "♪"; return `<span class="av${g ? " g" : ""}" style="background:${CORES[h % CORES.length]}" aria-hidden="true">${esc(ini)}</span>`; };
@@ -48,7 +48,7 @@ function distLocal() {
   let m = null, md = 1e9; for (const s of Object.values(S)) if (s.lat && s.dist) { const d = hv([L.lat, L.lon], [s.lat, s.lon]); if (d < md) { md = d; m = s.dist; } } return m || "";
 }
 let ED = {}, ARQ = null, PORMB = {}, PORQ = {}, EU = {email: "", artistas: []};
-fetch("entrar.php?quem", {cache: "no-store"}).then(r => r.json()).then(r => { EU = r; if (EU.email && location.hash.startsWith("#a-")) rota(); }).catch(() => {});
+fetch("entrar.php?quem", {cache: "no-store"}).then(r => r.json()).then(r => { EU = r; if (EU.email && C.length && location.hash.startsWith("#a-")) rota(); }).catch(() => {});
 function entrar(a) {
   const d = document.createElement("dialog");
   d.innerHTML = `<form method="dialog"><h2>Entrar</h2><p class="meta">Escreve o email que usaste quando atualizaste a página de ${esc(A[a].n)}. Enviamos-te um link para entrares, sem palavra-passe.</p>
@@ -1157,6 +1157,7 @@ function rota() {
   for (const a of $("nav").children) a.classList.toggle("on", a.getAttribute("href") === "#" + (v === "artista" || v === "contratar" || v === "terra" || v === "top" || v === "lancamentos" ? "artistas" : ["sala", "evento", "agenda", "inicio", "semana", "festivais", "festival"].includes(v) ? "concertos" : v === "generos" ? "inicio" : v));
   $("filtros").hidden = !["agenda", "mapa"].includes(v); escreverEndereco();
   if (v === "generos") generos(); else if (v === "inicio") inicio(); else if (v === "evento") evento(h.slice(2)); else if (v === "agenda") agenda(); else if (v === "mapa") vistaMapa(); else if (v === "artistas") artistas(); else if (v === "seguidos") seguidos(); else if (v === "contratar") contratar(); else if (v === "semana") semana(); else if (v === "festivais") festivais(); else if (v === "festival") festival(h.slice(2)); else if (v === "lancamentos") lancamentos(); else if (v === "terra") terra(h === "terras" ? "" : h.slice(2)); else if (v === "artista") ficha(h.slice(2)); else if (v === "top") rankings(h); else sala(h.slice(2));
+  try { window.Tu?.vista(v, h); } catch (e) { console.error(e); }
 }
 function ligar() {
   $("fdia").min = somar(0);
@@ -1201,6 +1202,11 @@ function ligar() {
 const medir = () => { const t = document.querySelector(".topo").offsetHeight, f = $("filtros").hidden ? 0 : $("filtros").offsetHeight;
   document.documentElement.style.setProperty("--topo", t + "px"); document.documentElement.style.setProperty("--cab", (t + f) + "px"); };
 new ResizeObserver(medir).observe(document.body); addEventListener("hashchange", () => setTimeout(medir, 0));
+
+/* ---------- ponte para assets/tu.js («tu e os teus músicos»): lê o estado sem o copiar ---------- */
+window.MU = {get A() { return A; }, get C() { return C; }, get S() { return S; }, get seg() { return seg; }, get st() { return st; }, get EU() { return EU; }, get ED() { return ED; },
+  esc, pd, iso, norm, hv, somar, M, MM, W, WW, FOTO, retrato, cartao, bilhete, proximas, segue, alternar, rotuloDia, aviso, copiar, le, guarda, meuId, distLocal,
+  convitePush: () => convitePush(), pushPossivel: () => pushPossivel(), carregaOrd: () => carregaOrd(), generosJ: () => GEN ||= fetch("data/generos.json", {cache: "no-cache"}).then(r => r.ok ? r.json() : {}).catch(() => ({})), rota: () => rota(), sincAvisos: x => sincAvisos(x), pushPedir: x => pushPedir(x)};
 
 /* ---------- arranque ---------- */
 const json = u => fetch(u, {cache: u.endsWith(".php") ? "no-store" : "default"}).then(r => r.ok ? r.json() : null).catch(() => null);

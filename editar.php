@@ -16,7 +16,7 @@ $agora = time(); $lim[$ip] = array_values(array_filter($lim[$ip] ?? [], fn($t) =
 if (count($lim[$ip]) >= 10) { http_response_code(429); echo '{"ok":false,"erro":"Demasiadas propostas. Tenta mais tarde."}'; exit; }
 $lim[$ip][] = $agora; gravar_json("$p/limites.json", $lim);
 $lig = [];
-foreach (['web','ig','fb','yt','sp','bc'] as $k) { $v = url_ok($d['lig'][$k] ?? ''); if ($v !== '') $lig[$k] = $v; }
+foreach (['web','ig','fb','yt','sp','bc','loja','pat'] as $k) { $v = url_ok($d['lig'][$k] ?? ''); if ($v !== '') $lig[$k] = $v; }
 $conc = [];
 foreach (array_slice($d['concertos'] ?? [], 0, 10) as $c) {
   $data = preg_match('~^\d{4}-\d{2}-\d{2}$~', $c['d'] ?? '') ? $c['d'] : '';
