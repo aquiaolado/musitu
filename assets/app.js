@@ -981,7 +981,7 @@ Promise.all([json("data/concelhos.json"), json("data/concertos.json"), json("dat
   }
   for (const c of C) { (porSala[c.l] ||= []).push(c); c.id = c.pg || (c.l + "-" + hash(c.n + c.d[0]).toString(36)).replace(/[^a-z0-9-]/gi, ""); }
   concelhos(dco || []);
-  const curto = location.pathname.replace(/^\/+|\/+$/g, ""), terra = /^terra\/([a-z0-9-]+)$/.exec(curto), conc = /^concerto\/([a-zA-Z0-9-]+)$/.exec(curto), salaU = /^sala\/([a-z0-9-]+)$/.exec(curto), gen = /^genero\/[a-z0-9-]+$/.test(curto);
+  const curto = location.pathname.replace(/^\/+|\/+$/g, ""), terra = /^terra\/([a-z0-9-]+)(?:\/\d{4}-\d{2})?$/.exec(curto), conc = /^concerto\/([a-zA-Z0-9-]+)$/.exec(curto), salaU = /^sala\/([a-z0-9-]+)$/.exec(curto), gen = /^genero\/[a-z0-9-]+$/.test(curto);
   if (curto && !location.hash) history.replaceState(null, "", "/" + (curto === "semana" ? "#semana" : salaU ? (SALAS[salaU[1]] ? "#s-" + salaU[1] : "") : terra ? "#t-" + terra[1] : conc ? (C.some(c => c.id === conc[1]) ? "#e-" + conc[1] : "") : A[curto] ? "#a-" + curto : A[AL[curto]] ? "#a-" + AL[curto] : ""));
   // página de género: fica a lista escrita no servidor por cima da rede, até se mudar de página
   if (gen && !location.hash && $("pre")) addEventListener("hashchange", () => $("pre")?.remove(), {once: true}); else $("pre")?.remove();
