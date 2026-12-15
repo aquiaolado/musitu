@@ -33,7 +33,8 @@ jobs:
         env:
           HISTORIA_MINUTOS: ${{ inputs.minutos || '40' }}
           HISTORIA_SO: ${{ inputs.so || '' }}
-          OPENVERSE_TOKEN: ${{ secrets.OPENVERSE_TOKEN }}
+          OPENVERSE_CLIENT_ID: ${{ secrets.OPENVERSE_CLIENT_ID }}
+          OPENVERSE_CLIENT_SECRET: ${{ secrets.OPENVERSE_CLIENT_SECRET }}
       - name: Gravar no repositório (o Hostinger publica sozinho)
         if: always()
         run: |

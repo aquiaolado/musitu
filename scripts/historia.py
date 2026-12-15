@@ -22,8 +22,19 @@ UA = "Musitu/1.0 (https://musitu.pt; historia dos musicos) python-urllib"
 MINUTOS = float(os.environ.get("HISTORIA_MINUTOS", "40"))
 SO = [s for s in os.environ.get("HISTORIA_SO", "").split(",") if s]
 RELER_DIAS = 45
+# desde dez 2026 o Openverse recusa pedidos sem chave (401): segredos OPENVERSE_CLIENT_ID e OPENVERSE_CLIENT_SECRET
+# (registo gratuito em https://api.openverse.org/v1/#tag/auth/operation/register); a chave de cada corrida pede-se no início
 OV_TOKEN = os.environ.get("OPENVERSE_TOKEN", "")
-SEM_OV = not OV_TOKEN  # desde dez 2026 o Openverse recusa pedidos sem chave (401)
+if not OV_TOKEN and os.environ.get("OPENVERSE_CLIENT_ID") and os.environ.get("OPENVERSE_CLIENT_SECRET"):
+    try:
+        _rq = urllib.request.Request("https://api.openverse.org/v1/auth_tokens/token/", method="POST", headers={"User-Agent": UA},
+                                     data=urllib.parse.urlencode({"grant_type": "client_credentials", "client_id": os.environ["OPENVERSE_CLIENT_ID"],
+                                                                  "client_secret": os.environ["OPENVERSE_CLIENT_SECRET"]}).encode())
+        with urllib.request.urlopen(_rq, timeout=30) as _r:
+            OV_TOKEN = json.loads(_r.read().decode()).get("access_token", "")
+    except Exception as _e:
+        print(f"Openverse: não deu a chave ({_e})", flush=True)
+SEM_OV = not OV_TOKEN
 PARTES = 32
 ANO_HOJE = date.today().year
 
