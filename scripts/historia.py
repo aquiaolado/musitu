@@ -22,7 +22,8 @@ UA = "Musitu/1.0 (https://musitu.pt; historia dos musicos) python-urllib"
 MINUTOS = float(os.environ.get("HISTORIA_MINUTOS", "40"))
 SO = [s for s in os.environ.get("HISTORIA_SO", "").split(",") if s]
 RELER_DIAS = 45
-SEM_OV = os.environ.get("SEM_OPENVERSE") == "1"
+OV_TOKEN = os.environ.get("OPENVERSE_TOKEN", "")
+SEM_OV = not OV_TOKEN  # desde dez 2026 o Openverse recusa pedidos sem chave (401)
 PARTES = 32
 ANO_HOJE = date.today().year
 
@@ -62,20 +63,24 @@ def norm(t):
 
 
 _ultimo = [0.0]
+INTERVALO = float(os.environ.get("HISTORIA_INTERVALO", "0.5"))  # segundos entre pedidos (um de cada vez)
 
 
-def obter(url, timeout=60, tentativas=3):
+def obter(url, timeout=60, tentativas=3, cab=None):
     for i in range(tentativas):
-        espera = 1.0 - (time.time() - _ultimo[0])
+        espera = INTERVALO - (time.time() - _ultimo[0])
         if espera > 0:
             time.sleep(espera)
         _ultimo[0] = time.time()
         try:
-            req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "application/json"})
+            req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "application/json", **(cab or {})})
             with urllib.request.urlopen(req, timeout=timeout) as r:
                 return json.loads(r.read().decode("utf-8"))
         except urllib.error.HTTPError as e:
             if e.code in (404, 400):
+                return {}
+            if e.code in (401, 403) or (e.code == 429 and "openverse" in url):
+                _ov["n"] = OV_MAX if "openverse" in url else _ov["n"]  # sem acesso: não insistir hoje
                 return {}
             diz(f"  {e.code} em {url[:90]}; espera {10 * (i + 1)} s"); time.sleep(10 * (i + 1))
         except Exception as e:
@@ -337,7 +342,8 @@ def openverse(nome):
         time.sleep(espera)
     _ov["pausa"] = time.time(); _ov["n"] += 1
     d = obter("https://api.openverse.org/v1/images/?" + urllib.parse.urlencode(
-        {"q": f'"{nome}"', "license": ",".join(sorted(OV_LIC)), "category": "photograph", "page_size": "40", "mature": "false"}), timeout=40, tentativas=2)
+        {"q": f'"{nome}"', "license": ",".join(sorted(OV_LIC)), "category": "photograph", "page_size": "40", "mature": "false"}), timeout=40, tentativas=2,
+        cab={"Authorization": "Bearer " + OV_TOKEN})
     r = []
     uma = len(n.split()) == 1
     for x in d.get("results") or []:

@@ -22,7 +22,7 @@ concurrency:
 jobs:
   historia:
     runs-on: ubuntu-latest
-    timeout-minutes: 70
+    timeout-minutes: 340
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -33,7 +33,9 @@ jobs:
         env:
           HISTORIA_MINUTOS: ${{ inputs.minutos || '40' }}
           HISTORIA_SO: ${{ inputs.so || '' }}
+          OPENVERSE_TOKEN: ${{ secrets.OPENVERSE_TOKEN }}
       - name: Gravar no repositório (o Hostinger publica sozinho)
+        if: always()
         run: |
           git config user.name "Musitu (recolha)"
           git config user.email "noreply@github.com"
