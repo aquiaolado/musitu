@@ -23,7 +23,7 @@ from recolher import MUSICA, NAO_INICIO, NAO_MUSICA, limpar_titulo, sparql, titu
 
 AGENDA = re.compile(r"agenda|eventos?\b|programa(cao|ção)?|espetaculos|cultura", re.I)
 NAO_AGENDA = re.compile(r"formulario|rss|desporto|atendimento|marcacao|regulamento|candidatura|\.pdf|login|contacto|noticia-|/en/|/es/|/fr/|lang=en", re.I)
-VERSAO = 7  # quando o leitor melhora, sobe-se este número e todas as fontes são relidas
+VERSAO = 8  # quando o leitor melhora, sobe-se este número e todas as fontes são relidas
 ORCAMENTO = 30 * 60  # segundos; o que não couber fica para amanhã
 HOJE = date.today().isoformat()
 am.UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36 Musitu/1.0"
@@ -208,6 +208,67 @@ def ticketline(fonte, cidades, salas, cache_f):
     return out
 
 
+def songkick(fonte):
+    """Songkick: a agenda de cada zona («metro area») tem JSON-LD MusicEvent, 50 por página. Ficam só os de Portugal.
+    Os títulos vêm como «Artista @ Sala»: fica o nome dos artistas (estrangeiros também entram nos concertos)."""
+    out, t0 = [], time.time()
+    for metro in fonte.get("metros", []):
+        for pag in range(1, 16):
+            if time.time() - t0 > 600:
+                break
+            try:
+                h = obter(f"https://www.songkick.com/metro-areas/{metro}?page={pag}", timeout=30)[0]
+            except Exception:
+                break
+            evs = [e for e in jsonld(h) if "Event" in str(e.get("@type", ""))]
+            if not evs:
+                break
+            for e in evs:
+                loc = e.get("location") or {}
+                pais = norm(str((loc.get("address") or {}).get("addressCountry", "")))
+                if pais and pais not in ("portugal", "pt"):
+                    continue
+                artistas = [p.get("name", "") for p in (e.get("performer") or []) if isinstance(p, dict) and p.get("name")]
+                nome = " + ".join(artistas[:4]) if artistas else re.split(r" @ | at ", str(e.get("name", "")))[0]
+                e = dict(e, name=nome, url=str(e.get("url", "")).split("?")[0])
+                e["@type"] = "MusicEvent"
+                out.append(e)
+    diz(f"Songkick: {len(out)} concertos em Portugal")
+    return out
+
+
+def livenation(fonte):
+    """Live Nation Portugal: a pesquisa da página inicial (/__api/search/events) dá todos os eventos, com sala e cidade.
+    Ficam de fora os de comédia e «Outro» (espetáculos de carros, etc.)."""
+    out = []
+    for pag in range(1, 6):
+        try:
+            d = json.loads(obter_txt(f"https://www.livenation.pt/__api/search/events?culture=pt-PT&page={pag}"))
+        except Exception as e:
+            diz(f"Live Nation falhou ({type(e).__name__})")
+            break
+        docs = d.get("documents") or []
+        novos = 0
+        for x in docs:
+            gen = {g.get("key") for g in x.get("genres") or []}
+            if not gen or gen <= {"comedy", "other"} or x.get("isDeleted"):
+                continue
+            v = x.get("venue") or {}
+            dia = str(x.get("eventDate", ""))[:10]
+            hora = x.get("showTime") or ""
+            u = "https://www.livenation.pt" + x["url"] if str(x.get("url", "")).startswith("/") else x.get("url", "")
+            if any(e["url"] == u for e in out):
+                continue
+            novos += 1
+            out.append({"@type": "MusicEvent", "name": x.get("name", ""), "startDate": dia + (f"T{hora}" if re.fullmatch(r"\d\d:\d\d", hora) else ""),
+                        "url": u, "image": x.get("image", ""),
+                        "location": {"name": v.get("name", ""), "address": {"addressLocality": v.get("city", ""), "addressCountry": v.get("country", "PT")}}})
+        if not novos or len(out) >= int(d.get("total") or 0):
+            break
+    diz(f"Live Nation: {len(out)} concertos")
+    return out
+
+
 MES3 = {"jan": 1, "fev": 2, "mar": 3, "abr": 4, "mai": 5, "jun": 6, "jul": 7, "ago": 8, "set": 9, "out": 10, "nov": 11, "dez": 12}
 
 
@@ -249,7 +310,7 @@ def data_texto(t):
     return dt.isoformat() + hora
 
 
-LIXO = re.compile(r"^(adicionar|ler mais|saber mais|ver mais|ver todos?|mais info|\+ ?info|partilhar|partilha|agenda|em destaque|destaques?|proximos eventos|detalhes|inscri|bilhetes|comprar|reservar|imprimir|voltar|seguinte|anterior|todos os eventos|mais|ver no mapa|eventos? -|(musica|concertos?|teatro|danca|cinema|exposicoes?|cultura)$|\d{1,2}[:h]\d{2}$)", re.I)
+LIXO = re.compile(r"^(exibir evento|google agenda|adicionar|ler mais|saber mais|ver mais|ver todos?|mais info|\+ ?info|partilhar|partilha|agenda|em destaque|destaques?|proximos eventos|detalhes|inscri|bilhetes|comprar|reservar|imprimir|voltar|seguinte|anterior|todos os eventos|mais|ver no mapa|eventos? -|(musica|concertos?|teatro|danca|cinema|exposicoes?|cultura)$|\d{1,2}[:h]\d{2}$)", re.I)
 CLASSE = re.compile(r'<(article|li|div|a)\b[^>]*class="([^"]*\b[\w-]*(event|evento|agenda|card|item|post|entry|destaque|teaser)[\w-]*\b[^"]*)"[^>]*>', re.I)
 NAO_BLOCO = re.compile(r"menu|nav|field__item|breadcrumb|footer|header|social|cookie|lang|slick-slide|dropdown", re.I)
 ETIQUETA = re.compile(r'<(span|div|p|a|li)\b[^>]*class="[^"]*(tag|categ|tipo|label|badge|genre|genero|field--name-field-category)[^"]*"[^>]*>(.*?)</\1>', re.I | re.S)
@@ -410,18 +471,61 @@ def eventos_por_ligacoes(h, base, terra):
 NAO_E = re.compile(r"\b(ioga|yoga|pilates|zumba|torneio|corta-mato|caminhada|percurso pedestre|workshop|exposicao|feira|mercado|filme|conferencia|palestra|seminario|apresentacao (do|de) livro|hora do conto|futebol|futsal|basquet|desporto|xadrez|visita guiada|rastreio|formacao|missa|eucaristia)\b")
 
 
+MUSICA_MAIS = re.compile(r"\b(tour|digressao|dj set|live act|hip hop|rap|rock|metal|punk|indie|kizomba|samba|soul|funk|reggae|electronica|techno|cantora?|cantautora?|fadistas?|misty fest|opera|sinfoni\w*|camerata|ensemble|big band|acustico)\b")
+_MUSICOS = None
+
+
+def musicos_conhecidos():
+    """Nomes dos músicos do Musitu com ficha musical (MusicBrainz, Discogs ou Spotify), normalizados.
+    Um título com o nome de um músico conhecido é um concerto, mesmo sem a palavra «concerto» («CAMANÉ | POP ROCK»)."""
+    global _MUSICOS
+    if _MUSICOS is None:
+        _MUSICOS = set()
+        try:
+            for a in json.load(open(os.path.join(DADOS, "artistas.json"), encoding="utf-8"))["artistas"].values():
+                if a.get("mb") or a.get("dg") or a.get("sp"):
+                    n = re.sub(r"[^a-z0-9 ]+", " ", norm(a.get("n", ""))).split()
+                    if len(n) >= 2 or (n and len(n[0]) >= 5):
+                        _MUSICOS.add(" ".join(n))
+        except Exception:
+            pass
+    return _MUSICOS
+
+
+def tem_musico(titulo):
+    """Nome de um músico conhecido no título: uma parte inteira do título («Dealema», «Márcia + Samuel Úria»)
+    ou o começo do título («Glockenwise Vale tudo…»). No meio de uma frase não conta (há bandas chamadas «Os Comuns»)."""
+    conhecidos = musicos_conhecidos()
+    partes = [" ".join(re.sub(r"[^a-z0-9 ]+", " ", p).split()) for p in re.split(r"\s[|+&/–—-]\s|,|:|\s[xe]\s|\.\.\.|⟡", norm(titulo))]
+    partes = [p for p in partes if p]
+    if any(p in conhecidos for p in partes):
+        return True
+    if partes:
+        pal = partes[0].split()
+        return any(" ".join(pal[:k]) in conhecidos for k in range(1, min(len(pal), 5)))
+    return False
+
+
 def e_musica(e):
     t = " ".join(str(x) for x in (e.get("name"), e.get("description", "")[:300], e.get("genre", ""), e.get("keywords", "")))
     tipo = str(e.get("@type", ""))
     nome = norm(str(e.get("name", "")))
     if "MusicEvent" in tipo:
         return True
-    return bool(MUSICA.search(norm(t))) and not NAO_MUSICA.search(nome)
+    if NAO_MUSICA.search(nome):
+        return False
+    return bool(MUSICA.search(norm(t)) or MUSICA_MAIS.search(norm(t)) or tem_musico(str(e.get("name", ""))))
+
+
+INGLES = {"lisbon": "Lisboa", "oporto": "Porto", "porto city": "Porto", "braga city": "Braga"}
 
 
 def preparar(e, fonte):
     """Garante que o evento tem uma terra: se a agenda não diz onde é, é no concelho da fonte."""
     e = dict(e)
+    m = re.match(r"(\d{4})-(\d{1,2})-(\d{1,2})(?:T(\d{1,2})[:-](\d{2}))?", str(e.get("startDate", "")))
+    if m:
+        e["startDate"] = f"{m[1]}-{int(m[2]):02d}-{int(m[3]):02d}" + (f"T{int(m[4]):02d}:{m[5]}" if m[4] else "")
     loc = e.get("location")
     if isinstance(loc, list):
         loc = loc[0] if loc else None
@@ -430,6 +534,8 @@ def preparar(e, fonte):
     loc = dict(loc)
     adr = loc.get("address")
     adr = dict(adr) if isinstance(adr, dict) else {"streetAddress": str(adr or "")}
+    if norm(str(adr.get("addressLocality", ""))) in INGLES:
+        adr["addressLocality"] = INGLES[norm(str(adr["addressLocality"]))]
     if not adr.get("addressLocality") and not fonte.get("nacional"):
         adr["addressLocality"] = fonte.get("cidade") or fonte["n"]
     adr.setdefault("addressCountry", "PT")
@@ -453,6 +559,10 @@ def _ler(chave, fonte, cidades, limite):
         cf_ = _CACHE.setdefault(chave, {})
         evs = filtrar(ticketline(fonte, cidades, salas, cf_), fonte, cidades, limite, "https://www.ticketline.pt")
         return chave, evs, "ok" if evs else "eventos sem música"
+    if fonte.get("leitor") in ("songkick", "livenation"):
+        brutos = songkick(fonte) if fonte["leitor"] == "songkick" else livenation(fonte)
+        evs = filtrar(brutos, fonte, cidades, limite, fonte["web"])
+        return chave, evs, "ok" if evs else "sem concertos"
     if fonte.get("leitor") == "mic":
         evs = [x for e in mic_pt() if (x := evento(preparar(e, fonte), cidades, HOJE, limite))]
         for x in evs:
@@ -489,9 +599,12 @@ def _ler(chave, fonte, cidades, limite):
             cands.append(u)
             vistos.add(u)
     cands.sort(key=prioridade)
+    proprias = fonte.get("agenda") or []
+    proprias = [proprias] if isinstance(proprias, str) else proprias
+    cands = proprias + [c for c in cands if c not in proprias]
     if "wp-content" in html or "tribe-events" in html:
         brutos += tribe(raiz, terra) or []
-    for u in cands[:3]:
+    for u in cands[:max(3, len(proprias) + 1)]:
         try:
             h = obter(u)[0]
         except Exception:
@@ -582,7 +695,7 @@ def filtrar(brutos, fonte, cidades, limite, final):
     for x in evs:
         k = re.sub(r"\b(seg|ter|qua|qui|sex|sab|dom)[a-z-]*\b|[^a-z]+", " ", norm(x["n"])).strip()[:30]  # sem dias da semana
         conta[k] = conta.get(k, 0) + 1
-        if conta[k] <= (12 if fonte.get("leitor") == "ticketline" else 3):  # na Ticketline são digressões
+        if conta[k] <= (12 if fonte.get("leitor") in ("ticketline", "songkick", "livenation") else 3):  # na Ticketline são digressões
             out.append(x)
     return out
 
@@ -623,6 +736,13 @@ def carregar():
     try:
         for f in json.load(open(os.path.join(DADOS, "fontes.json"), encoding="utf-8")):
             fontes["f:" + f["web"]] = f
+    except Exception:
+        pass
+    try:  # todos os concelhos (a lista da Wikidata não traz Lisboa nem as Calhetas/Lagoas dos Açores)
+        for n, la, lo in json.load(open(os.path.join(DADOS, "concelhos.json"), encoding="utf-8")):
+            k = norm(re.sub(r"\s*\(.*\)", "", n))
+            if len(k) >= 4 and k not in cidades:
+                cidades[k] = (la, lo)
     except Exception:
         pass
     for f in fontes.values():  # a terra de cada fonte também serve para localizar os eventos

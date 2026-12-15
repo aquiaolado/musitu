@@ -14,7 +14,7 @@ import agendas_fontes as af  # noqa: E402
 from agendas_musicos import Ligacoes, diz, jsonld  # noqa: E402
 
 LIMITE = 90
-NAVV = 4  # sobe quando o leitor melhora: todas as fontes voltam a ser abertas
+NAVV = 5  # sobe quando o leitor melhora: todas as fontes voltam a ser abertas
 ORCAMENTO = 25 * 60
 
 
@@ -120,8 +120,11 @@ def main():
                 html, final = ler_pagina(pg, f["web"], 1200)
                 brutos += jsonld(html)
                 cands = candidatos_agenda(html, final)
+                proprias = f.get("agenda") or []
+                proprias = [proprias] if isinstance(proprias, str) else proprias
+                cands = proprias + [c for c in cands if c not in proprias]
                 estado = "sem ligação para a agenda" if not cands else "agenda sem eventos de música"
-                for u in cands[:2]:
+                for u in cands[:max(2, len(proprias))]:
                     h2, u2 = ler_pagina(pg, u)
                     achados = jsonld(h2) or af.microdados(h2, u2)
                     brutos += achados or af.agenda_texto(h2, u2, terra) or eventos_da_pagina(pg, terra) or af.eventos_por_ligacoes(h2, u2, terra)
