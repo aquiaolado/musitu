@@ -18,4 +18,4 @@ jobs:
         continue-on-error: true
       - run: |
           git config user.name diag; git config user.email noreply@github.com
-          git checkout -B "${GITHUB_REF_NAME}-out"; git add -f out; git commit -qm "resultado"; git push -f origin "${GITHUB_REF_NAME}-out"
+          git checkout -B "${GITHUB_REF_NAME}-out"; tar czf out.tgz out; git rm -rq --cached out 2>/dev/null || true; git add -f out.tgz; git commit -qm "resultado"; git push -f origin "${GITHUB_REF_NAME}-out"
