@@ -13,6 +13,7 @@ foreach (array_keys(ler_json("$dados/generos.json", [])['f'] ?? []) as $g) echo 
 $terras = array_keys(ler_json("$dados/terras.json", []));
 foreach ($L as $x) $terras[] = $x['t'];
 foreach (array_unique($terras) as $t) echo "<url><loc>$b/terra/$t</loc><lastmod>$dia</lastmod><changefreq>daily</changefreq></url>\n";
+foreach (seo_terra_meses() as $tm) echo "<url><loc>$b/terra/$tm</loc><lastmod>$dia</lastmod><changefreq>daily</changefreq></url>\n";
 foreach ($L as $id => $x) echo "<url><loc>$b/concerto/" . htmlspecialchars($id, ENT_XML1) . "</loc><lastmod>$dia</lastmod><changefreq>weekly</changefreq></url>\n";
 foreach (($art['artistas'] ?? []) as $k => $v) echo "<url><loc>$b/$k</loc><lastmod>$dia</lastmod><changefreq>" . (empty($v['fim']) ? 'daily' : 'monthly') . "</changefreq></url>\n";
 echo '</urlset>';

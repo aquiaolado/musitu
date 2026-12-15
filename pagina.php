@@ -10,6 +10,7 @@ $M = ['', 'janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', '
 $foto = fn($v) => !empty($v['img']) ? 'https://commons.wikimedia.org/wiki/Special:FilePath/' . $v['img'] . '?width=800' : '';
 
 require __DIR__ . '/seo.php';
+if (isset($_GET['t'], $_GET['m'])) { pagina_terra_mes($_GET['t'], $_GET['m']); exit; }
 if (isset($_GET['t'])) { pagina_terra($_GET['t']); exit; }
 if (isset($_GET['c'])) { pagina_concerto($_GET['c']); exit; }
 if (isset($_GET['g'])) { pagina_genero($_GET['g']); exit; }
@@ -24,9 +25,14 @@ $lista = concertos_do_musico($a, $v);
 $bio = $ap['bio'] ?? '';
 $n = $v['n'];
 $prox = $lista[0] ?? null;
+// as pesquisas que trazem gente são «nome + concertos», «bilhetes + nome», «nome + agenda» e «nome + terra» (Search Console, dez 2026)
+$anos = array_values(array_unique(array_map(fn($x) => substr($x['d'], 0, 4), $lista)));
+$cur = fn($x) => (int)substr($x['d'], 8) . ' ' . mb_substr($M[(int)substr($x['d'], 5, 2)], 0, 3) . ' em ' . ($x['cidade'] ?: $x['sala']);
 $desc = $prox
-  ? "Próximo concerto de $n: " . (int)substr($prox['d'], 8) . ' de ' . $M[(int)substr($prox['d'], 5, 2)] . ' em ' . trim($prox['sala'] . ', ' . $prox['cidade'], ', ') . '. ' . count($lista) . ' concertos marcados. Agenda sempre atualizada no Musitu.'
-  : (!empty($v['fim']) ? "$n: discos, membros e história, no Musitu, o portal de todos os músicos portugueses." : "Agenda de concertos de $n, sempre atualizada. Segue para saberes quando toca perto de ti.");
+  ? "Próximos concertos de $n: " . implode(', ', array_map($cur, array_slice($lista, 0, 3))) . (count($lista) > 3 ? ' e mais ' . (count($lista) - 3) : '') . '. Bilhetes, horas e salas, sempre atualizados.'
+  : (!empty($v['fim']) ? "$n: onde ouvir, concertos passados e músicos parecidos, no Musitu, o portal de todos os músicos portugueses." : "Agenda de concertos de $n, sempre atualizada. Ainda sem datas marcadas: segue para saberes quando toca perto de ti.");
+$titulo = $prox ? "$n: concertos " . implode(' e ', array_slice($anos, 0, 2)) . ', agenda e bilhetes · Musitu'
+  : (!empty($v['fim']) ? "$n: música, história e onde ouvir · Musitu" : "$n: concertos e agenda " . date('Y') . ' · Musitu');
 $eventos = []; $feitos = [];
 $c = '<h1>' . $h($n) . '</h1>' . (!empty($ap['verificado']) ? '<p>Página verificada: gerida pelo próprio projeto.</p>' : '') . ($bio ? '<p>' . $h($bio) . '</p>' : '');
 if ($lista) {
@@ -102,4 +108,4 @@ $mesmo = array_values(array_filter([$v['web'] ?? '', !empty($v['ig']) ? 'https:/
   !empty($v['sp']) ? 'https://open.spotify.com/artist/' . $v['sp'] : '', !empty($v['q']) ? 'https://www.wikidata.org/wiki/' . $v['q'] : '', !empty($v['mb']) ? 'https://musicbrainz.org/artist/' . $v['mb'] : '']));
 $mesmo = array_values(array_unique(array_merge($mesmo, array_values($ouvir))));
 $ld = ['@context' => 'https://schema.org', '@type' => 'MusicGroup', 'name' => $n, 'url' => site_base() . "/$a", 'sameAs' => $mesmo] + ($foto($v) ? ['image' => $foto($v)] : []) + ($bio ? ['description' => $bio] : []) + ($eventos ? ['event' => array_slice($eventos, 0, 30)] : []) + ($gl ? ['genre' => array_map(fn($k) => $G['f'][$k], $gl)] : []);
-casca("$n · concertos e agenda · Musitu", $desc, "/$a", $c, $ld, $foto($v));
+casca($titulo, $desc, "/$a", $c, $ld, $foto($v));

@@ -184,6 +184,26 @@ function seo_eventos($id, $x, $A) {
   return $ev;
 }
 
+// «em Lisboa», mas «no Porto», «na Covilhã»: concelhos que levam artigo.
+function seo_artigo($t) {
+  static $O = null, $A = null;
+  $O ??= array_flip(['porto', 'funchal', 'seixal', 'barreiro', 'montijo', 'cartaxo', 'entroncamento', 'fundao', 'sabugal', 'bombarral', 'cadaval', 'crato', 'redondo', 'alandroal', 'gaviao', 'sardoal', 'marco de canaveses', 'peso da regua', 'nordeste', 'porto santo', 'porto moniz', 'corvo', 'alvito', 'porto de mos']);
+  $A ??= array_flip(['amadora', 'maia', 'moita', 'covilha', 'guarda', 'nazare', 'lourinha', 'figueira da foz', 'batalha', 'mealhada', 'murtosa', 'lousa', 'trofa', 'chamusca', 'golega', 'serta', 'azambuja', 'ribeira grande', 'praia da vitoria', 'povoa de varzim', 'povoa de lanhoso', 'vidigueira', 'calheta', 'madalena', 'horta', 'ponta do sol', 'ribeira brava', 'lagoa', 'anadia', 'marinha grande', 'ericeira', 'vila nova de cerveira']);
+  $k = trim(seo_norm($t));
+  return isset($O[$k]) ? 'o' : (isset($A[$k]) ? 'a' : '');
+}
+function seo_em($t) { $a = seo_artigo($t); return ($a ? "n$a " : 'em ') . $t; }
+function seo_de($t) { $a = seo_artigo($t); return ($a ? "d$a " : 'de ') . $t; }
+// Títulos escritos todos em maiúsculas ficam mais legíveis no Google: «13º FESTIVAL…» → «13º Festival…».
+function seo_titulo($t) {
+  $up = preg_match_all('~\p{Lu}~u', $t); $lo = preg_match_all('~\p{Ll}~u', $t);
+  if ($up < 6 || $lo * 4 > $up) return $t;
+  $t = mb_convert_case(mb_strtolower($t), MB_CASE_TITLE);
+  $t = preg_replace_callback('~(?<=\s)(De|Da|Do|Dos|Das|E|Em|No|Na|Com|O|A|Os|As|Para|Ao)(?=\s)~u', fn($m) => mb_strtolower($m[1]), $t);
+  $t = preg_replace_callback('~(?<=\d)\p{Lu}~u', fn($m) => mb_strtolower($m[0]), $t);  // 13º, 2ª
+  return preg_replace_callback('~\b[IVXLC][ivxlc]+\b~u', fn($m) => preg_match('~^M{0,3}(CM|CD|D?C{0,3})(XC|XL|L?X{0,3})(IX|IV|V?I{0,3})$~', mb_strtoupper($m[0])) ? mb_strtoupper($m[0]) : $m[0], $t);  // XIX
+}
+
 $GLOBALS['SEO_MESES'] = ['', 'janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
 function seo_data($d, $ano = true) { $M = $GLOBALS['SEO_MESES']; return (int)substr($d, 8) . ' de ' . $M[(int)substr($d, 5, 2)] . ($ano ? ' de ' . substr($d, 0, 4) : ''); }
 function seo_onde($x) { return seo_norm($x['sala']) === seo_norm($x['cid']) || !$x['sala'] ? $x['cid'] : trim($x['sala'] . ', ' . $x['cid'], ', '); }
@@ -214,10 +234,15 @@ function pagina_concerto($id) {
   $mus = array_values(array_filter($x['ar'], fn($a) => isset($A[$a])));
   if ($mus) $c .= '<h2>Músicos</h2><ul>' . implode('', array_map(fn($a) => '<li><a href="/' . seo_h($a) . '">' . seo_h($A[$a]['n']) . '</a></li>', $mus)) . '</ul>';
   $mais = array_slice(array_filter($L, fn($y, $k) => $k !== $id && $y['t'] === $x['t'], ARRAY_FILTER_USE_BOTH), 0, 10, true);
-  if ($mais) $c .= '<h2>Mais concertos em ' . seo_h($x['cid']) . '</h2><ul>' . implode('', array_map('seo_linha', array_keys($mais), $mais)) . '</ul><p><a href="/terra/' . seo_h($x['t']) . '">Música em ' . seo_h($x['cid']) . '</a></p>';
-  $desc = seo_data($x['d'][0]) . ($x['h'] ? ', ' . $x['h'] : '') . ", $onde." . ($x['g'] ? ' Entrada livre.' : '') . ' Datas, hora, bilhetes e mais concertos perto, no Musitu.';
+  if ($mais) $c .= '<h2>Mais concertos ' . seo_h(seo_em($x['cid'])) . '</h2><ul>' . implode('', array_map('seo_linha', array_keys($mais), $mais)) . '</ul><p><a href="/terra/' . seo_h($x['t']) . '">Música ' . seo_h(seo_em($x['cid'])) . '</a></p>';
+  // o que se pesquisa: «nome + terra», «nome + bilhetes», «nome + data»
+  $nm = $mus ? implode(', ', array_map(fn($a) => $A[$a]['n'], array_slice($mus, 0, 2))) : '';
+  $desc = ($x['g'] ? 'Entrada livre. ' : '') . seo_data($x['d'][0]) . (count($x['d']) > 1 ? ' (e mais ' . (count($x['d']) - 1) . (count($x['d']) > 2 ? ' datas)' : ' data)') : '') . ($x['h'] ? ', ' . $x['h'] : '') . ", $onde."
+        . ($nm && mb_stripos($x['n'], $nm) === false ? " Com $nm." : '') . ($x['p'] && !$x['g'] ? ' ' . rtrim(mb_substr($x['p'], 0, 40), '. ') . '.' : '')
+        . ($x['u'] ? ' Hora, bilhetes e mais concertos ' . seo_em($x['cid']) . '.' : ' Hora, morada e mais concertos ' . seo_em($x['cid']) . '.');
   $ev = seo_eventos($id, $x, $A);
-  casca($x['n'] . ' · ' . seo_data($x['d'][0], false) . ' · ' . $x['cid'] . ' · Musitu', $desc, "/concerto/$id", $c, count($ev) === 1 ? $ev[0] : $ev, $ev[0]['image'][0] ?? '');
+  $tit = mb_strlen($x['n']) > 55 ? rtrim(mb_substr($x['n'], 0, 52)) . '…' : $x['n']; $tit = seo_titulo($tit);
+  casca($tit . ' · ' . $x['cid'] . ', ' . seo_data($x['d'][0]) . ' · Musitu', $desc, "/concerto/$id", $c, count($ev) === 1 ? $ev[0] : $ev, $ev[0]['image'][0] ?? '');
 }
 
 function pagina_genero($g) {
@@ -239,7 +264,10 @@ function pagina_genero($g) {
   $c .= '<h2>Músicos</h2><ul>' . implode('', array_map(fn($a) => '<li><a href="/' . seo_h($a) . '">' . seo_h($A[$a]['n']) . '</a></li>', array_slice(array_keys($mus), 0, 400))) . '</ul>';
   $c .= '<p>Outros géneros: ' . implode(' · ', array_map(fn($k, $n) => '<a href="/genero/' . $k . '">' . seo_h($n) . '</a>', array_keys($G['f']), $G['f'])) . '</p>';
   $ex = implode(', ', array_map(fn($a) => $A[$a]['n'], array_slice(array_keys($mus), 0, 4)));
-  casca("$nome em Portugal: músicos e concertos · Musitu", "$nome português: " . count($mus) . " músicos e bandas, como $ex, e os próximos concertos" . ($con ? ' (' . count($con) . ' marcados)' : '') . '.', "/genero/$g", $c, $con ? seo_lista_ld($con, "Concertos de $nome") : null);
+  $nc = count(array_filter($L, fn($x) => array_intersect($x['ar'], array_keys($mus))));
+  casca("$nome: concertos " . date('Y') . " e músicos portugueses · Musitu",
+    ($nc ? "$nc concertos de " . mb_strtolower($nome) . ' marcados em Portugal, o próximo a ' . seo_data(reset($con)['d'][0], false) . ' em ' . reset($con)['cid'] . '. ' : '')
+    . count($mus) . " músicos e bandas, como $ex. Agenda sempre atualizada.", "/genero/$g", $c, $con ? seo_lista_ld($con, "Concertos de $nome") : null);
 }
 
 function pagina_terra($t) {
@@ -252,12 +280,92 @@ function pagina_terra($t) {
   if (!$x && !$con) { http_response_code(404); casca('Concelho não encontrado · Musitu', 'Concertos e músicos de Portugal.', "/terra/$t"); return; }
   $nome = $x['n'] ?? reset($con)['cid'];
   $mus = array_values(array_filter($x['m'] ?? [], fn($a) => isset($A[$a])));
-  $c = '<h1>Música em ' . seo_h($nome) . '</h1><p>' . ($con ? count($con) . ' concertos marcados' . ($mus ? ' e ' : '') : '') . ($mus ? count($mus) . ' músicos e bandas de ' . seo_h($nome) : '') . '.</p>';
-  if ($con) $c .= '<h2>Próximos concertos em ' . seo_h($nome) . '</h2><ul>' . implode('', array_map('seo_linha', array_keys(array_slice($con, 0, 80, true)), array_slice($con, 0, 80, true))) . '</ul>';
-  if ($mus) { $c .= '<h2>Músicos de ' . seo_h($nome) . '</h2><ul>'; foreach (array_slice($mus, 0, 300) as $a) $c .= '<li><a href="/' . seo_h($a) . '">' . seo_h($A[$a]['n']) . '</a></li>'; $c .= '</ul>'; }
-  $desc = $con ? 'Concertos em ' . $nome . ': ' . count($con) . ' marcados, o próximo a ' . seo_data(reset($con)['d'][0], false) . '. ' . ($mus ? count($mus) . ' músicos e bandas do concelho.' : 'Agenda sempre atualizada.')
-               : 'Músicos, bandas, filarmónicas e coros de ' . $nome . ', e os próximos concertos no concelho.';
-  casca("Concertos em $nome e músicos do concelho · Musitu", $desc, "/terra/$t", $c, $con ? seo_lista_ld(array_slice($con, 0, 80, true), "Concertos em $nome") : null);
+  $c = '<h1>Música ' . seo_h(seo_em($nome)) . '</h1><p>' . ($con ? count($con) . ' concertos marcados' . ($mus ? ' e ' : '') : '') . ($mus ? count($mus) . ' músicos e bandas ' . seo_h(seo_de($nome)) : '') . '.</p>';
+  if ($con) $c .= '<h2>Próximos concertos ' . seo_h(seo_em($nome)) . '</h2><ul>' . implode('', array_map('seo_linha', array_keys(array_slice($con, 0, 80, true)), array_slice($con, 0, 80, true))) . '</ul>';
+  if ($mus) { $c .= '<h2>Músicos ' . seo_h(seo_de($nome)) . '</h2><ul>'; foreach (array_slice($mus, 0, 300) as $a) $c .= '<li><a href="/' . seo_h($a) . '">' . seo_h($A[$a]['n']) . '</a></li>'; $c .= '</ul>'; }
+  $meses = seo_meses($con);
+  if ($meses) $c .= '<h2>Por mês</h2><p>' . implode(' · ', array_map(fn($m, $n) => '<a href="/terra/' . $t . '/' . $m . '">' . seo_h(seo_mes($m)) . "</a> ($n)", array_keys($meses), $meses)) . '</p>';
+  $c = str_replace('</h1>', '</h1>' . seo_migalhas([['Concertos por terra', '/#concertos'], [$nome, '']]), $c);
+  $desc = $con ? 'Agenda de concertos ' . seo_em($nome) . ': ' . (count($con) === 1 ? '1 marcado, a ' : count($con) . ' marcados, o próximo a ') . seo_data(reset($con)['d'][0], false) . ' (' . seo_titulo(reset($con)['n']) . '). Datas, salas e bilhetes.' . ($mus ? ' E ' . count($mus) . ' músicos e bandas do concelho.' : '')
+               : 'Músicos, bandas, filarmónicas e coros ' . seo_de($nome) . ', e os próximos concertos no concelho.';
+  $m2 = array_slice(array_keys($meses), 0, 2);
+  $um = count(array_unique(array_map(fn($m) => substr($m, 0, 4), $m2))) === 1;
+  $tit = $con ? 'Concertos ' . seo_em($nome) . ': agenda ' . implode(' e ', array_map(fn($m) => seo_mes($m, false) . ($um ? '' : ' ' . substr($m, 0, 4)), $m2)) . ($um ? ' ' . substr($m2[0], 0, 4) : '') . ' · Musitu'
+              : 'Música ' . seo_em($nome) . ': músicos e bandas do concelho · Musitu';
+  casca($tit, $desc, "/terra/$t", $c, $con ? seo_lista_ld(array_slice($con, 0, 80, true), "Concertos " . seo_em($nome)) : null);
+}
+
+// Meses com concertos (cada concerto conta no mês de cada dia futuro), por ordem.
+function seo_meses($con) {
+  $m = []; foreach ($con as $x) foreach (array_unique(array_map(fn($d) => substr($d, 0, 7), $x['d'])) as $k) $m[$k] = ($m[$k] ?? 0) + 1;
+  ksort($m); return $m;
+}
+function seo_mes($m, $ano = true) { return $GLOBALS['SEO_MESES'][(int)substr($m, 5, 2)] . ($ano ? ' de ' . substr($m, 0, 4) : ''); }
+// Caminho visível (Início › Terra › Mês) e os mesmos dados para o Google (BreadcrumbList).
+function seo_migalhas($itens) {
+  $l = ['<a href="/">Início</a>']; foreach ($itens as [$n, $u]) $l[] = $u ? '<a href="' . seo_h($u) . '">' . seo_h($n) . '</a>' : seo_h($n);
+  return '<p style="font-size:.85em">' . implode(' › ', $l) . '</p>';
+}
+function seo_migalhas_ld($itens) {
+  $base = site_base(); $l = [['@type' => 'ListItem', 'position' => 1, 'name' => 'Musitu', 'item' => "$base/"]]; $i = 2;
+  foreach ($itens as [$n, $u]) $l[] = ['@type' => 'ListItem', 'position' => $i++, 'name' => $n] + ($u ? ['item' => $base . $u] : []);
+  return ['@context' => 'https://schema.org', '@type' => 'BreadcrumbList', 'itemListElement' => $l];
+}
+// Terras e meses que valem uma página própria (para o sitemap): pelo menos 2 concertos nesse mês.
+function seo_terra_meses() {
+  $r = []; $por = [];
+  foreach (seo_dados()['c'] as $x) $por[$x['t']][] = $x;
+  foreach ($por as $t => $con) foreach (seo_meses($con) as $m => $n) if ($n >= 2) $r[] = "$t/$m";
+  return $r;
+}
+
+// «Concertos em Lisboa em dezembro de 2026» (/terra/lisboa/2026-12): é assim que muita gente pesquisa.
+function pagina_terra_mes($t, $m) {
+  $t = preg_replace('~[^a-z0-9-]~', '', (string)$t);
+  if (!preg_match('~^(\d{4})-(0[1-9]|1[0-2])$~', (string)$m)) { http_response_code(404); casca('Página não encontrada · Musitu', 'Concertos e músicos de Portugal.', "/terra/$t"); return; }
+  $L = seo_dados()['c'];
+  $todos = array_filter($L, fn($y) => $y['t'] === $t);
+  $con = [];
+  foreach ($todos as $id => $y) { $ds = array_values(array_filter($y['d'], fn($d) => substr($d, 0, 7) === $m)); if ($ds) $con[$id] = ['d' => $ds] + $y; }
+  uasort($con, fn($a, $b) => strcmp($a['d'][0], $b['d'][0]));
+  $x = ler_json(__DIR__ . '/data/terras.json', [])[$t] ?? null;
+  if (!$todos && !$x) { http_response_code(404); casca('Concelho não encontrado · Musitu', 'Concertos e músicos de Portugal.', "/terra/$t/$m"); return; }
+  $nome = $x['n'] ?? reset($todos)['cid'];
+  $mes = seo_mes($m);
+  $meses = seo_meses($todos);
+  $em = seo_em($nome);
+  $mig = [['Concertos ' . $em, "/terra/$t"], [ucfirst($mes), '']];
+  $c = '<h1>Concertos ' . seo_h($em) . ' em ' . seo_h($mes) . '</h1>' . seo_migalhas($mig);
+  if ($con) {
+    $livres = count(array_filter($con, fn($y) => $y['g']));
+    $salas = array_values(array_unique(array_filter(array_map(fn($y) => seo_norm($y['sala']) === seo_norm($y['cid']) ? '' : $y['sala'], $con))));
+    $c .= '<p>' . count($con) . (count($con) === 1 ? ' concerto marcado ' : ' concertos marcados ') . seo_h($em) . ' em ' . seo_h(seo_mes($m, false)) . ($livres ? ", $livres de entrada livre" : '') . '.'
+        . ($salas ? ' Em ' . seo_h(implode(', ', array_slice($salas, 0, 5))) . (count($salas) > 5 ? ' e outras salas' : '') . '.' : '') . '</p>';
+    // agrupados por dia
+    $dia = '';
+    foreach ($con as $id => $y) {
+      if ($y['d'][0] !== $dia) { $c .= ($dia ? '</ul>' : '') . '<h2>' . seo_h(seo_dia_semana($y['d'][0])) . '</h2><ul>'; $dia = $y['d'][0]; }
+      $c .= seo_linha($id, $y);
+    }
+    $c .= '</ul>';
+  } else $c .= '<p>Ainda não há concertos marcados ' . seo_h($em) . ' em ' . seo_h(seo_mes($m, false)) . '. <a href="/terra/' . $t . '">Ver todos os próximos concertos ' . seo_h($em) . '</a>.</p>';
+  $outros = array_diff_key($meses, [$m => 1]);
+  if ($outros) $c .= '<h2>Outros meses</h2><p>' . implode(' · ', array_map(fn($k, $n) => '<a href="/terra/' . $t . '/' . $k . '">' . seo_h(seo_mes($k)) . "</a> ($n)", array_keys($outros), $outros)) . '</p>';
+  $c .= '<p><a href="/terra/' . $t . '">Música ' . seo_h($em) . ': todos os concertos e músicos do concelho</a></p>';
+  // páginas sem concertos ou de meses passados não interessam ao Google
+  $vazia = !$con || $m < date('Y-m');
+  $prim = reset($con);
+  $desc = $con ? count($con) . (count($con) === 1 ? ' concerto ' : ' concertos ') . $em . ' em ' . seo_mes($m, false) . ', a começar a ' . seo_data($prim['d'][0], false) . ' com ' . seo_titulo($prim['n']) . '. Datas, horas, salas e bilhetes, sempre atualizados.'
+               : "Concertos $em em $mes: a agenda ainda está vazia. Vê os próximos concertos no concelho.";
+  $ld = ['@context' => 'https://schema.org', '@graph' => [seo_migalhas_ld($mig)]];
+  if ($con) { $il = seo_lista_ld(array_slice($con, 0, 100, true), "Concertos $em em $mes"); unset($il['@context']); $ld['@graph'][] = $il; }
+  unset($ld['@graph'][0]['@context']);
+  if ($vazia) { http_response_code($con ? 200 : 404); header('X-Robots-Tag: noindex, follow'); }
+  casca("Concertos $em em $mes" . ($con ? ' (' . count($con) . ')' : '') . ' · Musitu', $desc, "/terra/$t/$m", $c, $ld);
+}
+function seo_dia_semana($d) {
+  static $S = ['domingo', 'segunda-feira', 'terça-feira', 'quarta-feira', 'quinta-feira', 'sexta-feira', 'sábado'];
+  return ucfirst($S[(int)date('w', strtotime($d))]) . ', ' . seo_data($d, false);
 }
 
 // Conteúdo da página inicial para quem a lê sem JavaScript: géneros, terras e próximos concertos.
