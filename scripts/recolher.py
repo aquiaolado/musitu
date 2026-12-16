@@ -477,10 +477,77 @@ def nao_musicos(conc, artistas, cache, sem_wd):
     nao = mao | {s_ for s_, v in cache.items() if isinstance(v, dict) and v.get("nm")}
     antes = len(conc)
     conc[:] = [c for c in conc if not (c["a"] and all(a in nao for a in c["a"]))]
-    fora = sorted(s_ for s_ in nao if s_ in artistas and not artistas[s_].get("so_wd"))
+    # slugs e ocupações valem para os do Lagenda; QID ou MusicBrainz na lista valem para todos (reis, escritores…
+    # que só vêm da Wikidata/MusicBrainz). Um slug não chega: «manuel-cardoso» humorista ≠ Manuel Cardoso, o compositor.
+    fora = sorted(s_ for s_, v in artistas.items() if v.get("q") in mao or v.get("mb") in mao
+                  or (s_ in nao and not v.get("so_wd")))
     for s_ in fora:
         del artistas[s_]
     diz(f"  Humor, magia e teatro: {antes - len(conc)} eventos e {len(fora)} fichas tiradas ({', '.join(fora)})")
+
+
+# Figuras que a Wikidata/MusicBrainz trazem como «compositor» ou «letrista» ocasional mas não são músicos:
+# reis e príncipes (D. Pedro IV, D. João IV, D. Dinis…), poetas cujos versos foram cantados (Pessoa, Camões…),
+# atores, humoristas, futebolistas. Na dúvida fica: só sai quem a Wikidata descreve como outra coisa.
+MUS_DESC = re.compile(r"cantor|cantora|cantador|músic|music|pianist|guitarr|guitarist|maestr|fadist|rapper|\bDJ\b|disc jockey|organist|violin|"
+                      r"capela|vocal|baterista|drummer|baixista|bassist|acordeon|accordion|percuss|saxof|tecladista|arranjador|flautista|"
+                      r"harpista|trompet|clarinet|cravista|contrabaix|violoncel|cellist|compositor|composer|letrista|lyricist|songwriter|"
+                      r"singer|\bband\b|\bbanda\b|grupo|\bduo\b|fado|trovador|rock|jazz|hip.hop|orquestra|orchestra|\bcoro\b|choir|ensemble|"
+                      r"soprano|tenor|barítono|baritone|mezzo|conductor|orfeão|orpheon|sound|sonor|produtor", re.I)
+NAO_DESC = re.compile(r"\b(poeta|poetisa|escritor|escritora|ator|atriz|actor|actriz|humorista|comediante|político|política|jornalista|"
+                      r"romancista|dramaturgo|pintor|pintora|filósofo|historiador|historiadora|futebolista|apresentador|apresentadora|"
+                      r"realizador|realizadora|cineasta|arquiteto|médico|advogado|writer|poet|actress|comedian|politician|journalist|"
+                      r"novelist|dramatist|playwright|painter|footballer|philosopher|historian|film director|filmmaker|architect|"
+                      r"physician|screenwriter|roteirista|guionista|diplomata|diplomat)\b", re.I)
+REAL_DESC = re.compile(r"^\s*(último\s+)?(rei|rainha|imperador|imperatriz|príncipe|princesa|infante|infanta|beato católico e imperador)\b", re.I)
+REAL_OCUP = "wd:Q116 wd:Q2304859 wd:Q719039 wd:Q2478141"
+MUS_RAIZ = "wd:Q639669 wd:Q36834 wd:Q822146 wd:Q753110 wd:Q183945 wd:Q130857 wd:Q158852 wd:Q177220 wd:Q488205"
+
+
+def figuras_nao_musicos(artistas, conc, sem_wd):
+    """Tira reis, escritores, atores e afins que entram como «compositor» (Wikidata) ou como autores de letras (MusicBrainz).
+    Sai quem é rei/rainha/príncipe, ou quem não tem nenhuma ocupação musical na Wikidata e é descrito como poeta, ator,
+    político, futebolista… Guarda o veredicto em data/_cache_figuras.json (q → 1 sai / 0 fica; mb → q)."""
+    cf = ler_json("_cache_figuras.json", {"q": {}, "mb": {}})
+    if not sem_wd:
+        mbs = sorted({v["mb"] for v in artistas.values() if v.get("mb") and not v.get("q") and v["mb"] not in cf["mb"]})
+        for i in range(0, len(mbs), 80):
+            lote = " ".join(f'"{m}"' for m in mbs[i:i + 80])
+            try:
+                achou = {b["m"]["value"]: b["a"]["value"].rsplit("/", 1)[1] for b in sparql(f"SELECT ?m ?a WHERE {{ VALUES ?m {{{lote}}} ?a wdt:P434 ?m }}")}
+                for m in mbs[i:i + 80]:
+                    cf["mb"][m] = achou.get(m, "")
+            except Exception as e:
+                diz(f"  Wikidata (MusicBrainz → QID) falhou neste lote ({e})")
+            time.sleep(1)
+        qs = sorted({q for q in [v.get("q") or cf["mb"].get(v.get("mb", ""), "") for v in artistas.values()] if q and q not in cf["q"]})
+        for i in range(0, len(qs), 150):
+            lote = " ".join("wd:" + q for q in qs[i:i + 150])
+            q = (f"SELECT ?a ?hum ?real ?mus ?pt ?en WHERE {{ VALUES ?a {{{lote}}} BIND(EXISTS{{?a wdt:P31 wd:Q5}} AS ?hum) "
+                 f"BIND(EXISTS{{VALUES ?r {{{REAL_OCUP}}} ?a wdt:P106 ?r}} AS ?real) "
+                 f"BIND(EXISTS{{VALUES ?m {{{MUS_RAIZ}}} ?a wdt:P106/wdt:P279* ?m}} AS ?mus) "
+                 "OPTIONAL{?a schema:description ?pt FILTER(LANG(?pt)='pt')} OPTIONAL{?a schema:description ?en FILTER(LANG(?en)='en')} }")
+            try:
+                res = sparql(q)
+                for k in qs[i:i + 150]:
+                    cf["q"].setdefault(k, 0)
+                for b in res:
+                    k = b["a"]["value"].rsplit("/", 1)[1]
+                    pt, en = b.get("pt", {}).get("value", ""), b.get("en", {}).get("value", "")
+                    desc = pt + " | " + en
+                    hum = b["hum"]["value"] == "true"
+                    real = b["real"]["value"] == "true" or bool(REAL_DESC.search(pt))
+                    so_outra = b["mus"]["value"] != "true" and not MUS_DESC.search(desc) and bool(NAO_DESC.search(desc))
+                    cf["q"][k] = int(hum and (real or so_outra)) or cf["q"].get(k, 0)
+            except Exception as e:
+                diz(f"  Wikidata (figuras) falhou neste lote ({e})")
+            time.sleep(2)
+        gravar("_cache_figuras.json", cf)
+    com_conc = {a for c in conc for a in c["a"]}  # quem tem concertos marcados fica (atores que também cantam)
+    fora = sorted(s_ for s_, v in artistas.items() if s_ not in com_conc and cf["q"].get(v.get("q") or cf["mb"].get(v.get("mb", ""), "")))
+    for s_ in fora:
+        del artistas[s_]
+    diz(f"  Reis, escritores e atores que não são músicos: {len(fora)} fichas tiradas")
 
 
 def juntar_repetidos(artistas, conc):
@@ -694,6 +761,7 @@ def main():
     diz(f"  MusicBrainz: mais {ganhos} músicos com terra ({sum(1 for v in artistas.values() if v.get('terra'))} no total)")
     alias = juntar_repetidos(artistas, conc)
     nao_musicos(conc, artistas, cache, sem_wd)
+    figuras_nao_musicos(artistas, conc, sem_wd)
     so_portugueses(artistas, wd_mus, cache, antigos, sem_wd)
     # endereços antigos de páginas juntas continuam a funcionar (os de recolhas anteriores também)
     alias = {k: v for k, v in {**ler_json("artistas.json", {}).get("alias", {}), **alias}.items() if k not in artistas and v in artistas}
