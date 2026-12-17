@@ -1,0 +1,73 @@
+/* «Ir a concertos» (assets/ir.js): preto, branco e o vermelho do palco; muito espaço */
+.ir{max-width:880px;margin:0 auto}
+.ir h1{font-size:clamp(36px,6vw,64px);letter-spacing:-.02em;margin:0 0 6px}
+.ir-cab{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 16px}
+.ir-cab h1,.ir-cab h2{margin:0}
+.ir-txt{font-size:19px;line-height:1.5;max-width:640px}
+.ir-nota{margin-top:36px}
+/* entrada: as ferramentas em letras grandes */
+.ir-ferr{display:grid;margin-top:28px}
+.ir-ferr a{display:grid;gap:2px;padding:20px 0;border-top:1px solid var(--linha);text-decoration:none}
+.ir-ferr a:last-child{border-bottom:1px solid var(--linha)}
+.ir-ferr b{font-size:clamp(24px,4vw,38px);letter-spacing:-.01em;line-height:1.15}
+.ir-ferr span{color:var(--suave)}
+.ir-ferr a:hover b{color:var(--palco)}
+.ir-ini{display:flex;flex-wrap:wrap;gap:6px 22px;margin:4px 0 22px}
+.ir-ini a{color:var(--suave);text-decoration:none;font-weight:600}
+.ir-ini a:hover{color:var(--palco)}
+/* perguntas: opções grandes */
+.ir-ops{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin:8px 0 18px}
+.ir-op{display:grid;gap:2px;text-align:left;padding:20px;border:1px solid var(--linha);border-radius:18px;background:var(--papel);cursor:pointer;color:inherit;font:inherit}
+.ir-op b{font-size:22px;line-height:1.2}
+.ir-op span{color:var(--suave);font-size:15px}
+.ir-op:hover,.ir-op:focus-visible{border-color:var(--palco);outline:0}
+.ir-op:hover b{color:var(--palco)}
+.ir-op.pequeno{padding:14px 16px}
+.ir-op.pequeno b{font-size:18px}
+.ir-ops:has(.pequeno){grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+.ir-atras{background:none;border:0;color:var(--suave);text-decoration:underline;cursor:pointer;font:inherit;font-size:15px;min-height:40px;padding:0}
+.ir-onde{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;margin:12px 0}
+.ir-sel{display:grid;gap:6px;color:var(--suave);font-size:15px;margin:10px 0}
+.ir-sel select,.ir-sel input{font-size:17px;padding:11px 12px;border:1px solid var(--linha);border-radius:10px;background:var(--papel);color:var(--tinta);min-width:220px;max-width:100%}
+.ir-onde .ir-sel{margin:0;display:flex;align-items:center;gap:10px}
+.ir-chk{display:flex;gap:8px;align-items:center;margin:4px 0 10px}
+.ir-chips{flex-wrap:wrap;margin:6px 0 14px}
+.ir-gens{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 14px}
+.ir-gens button{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--linha);background:var(--papel);cursor:pointer;font:inherit;font-size:15px;font-weight:600;color:inherit}
+.ir-gens button[aria-pressed=true]{background:var(--tinta);border-color:var(--tinta);color:var(--papel)}
+.ir-res{margin-top:24px}
+.ir .botoes{margin-top:24px}
+.ir h2{margin-top:40px}
+/* combinar com amigos */
+.ir-juntar{max-width:640px}
+.ir-det{margin-top:36px}
+.ir-det summary{cursor:pointer;color:var(--suave)}
+.ir-grupos{padding-left:18px}
+.ir-grupos li{margin:6px 0}
+/* faltam-me estes */
+.ir-faltam{display:grid;margin-top:12px}
+.ir-f{display:grid;grid-template-columns:72px 1fr;gap:16px;align-items:center;padding:16px 0;border-top:1px solid var(--linha)}
+.ir-f .ft{width:72px;height:72px;border-radius:50%;overflow:hidden;display:block}
+.ir-f .ft img,.ir-f .ft .av{width:100%;height:100%;object-fit:cover;display:grid;place-items:center;border-radius:0}
+.ir-f>div{display:grid;gap:2px}
+.ir-f b{font-size:20px}
+.ir-f b a{text-decoration:none}
+.ir-prox{font-weight:600;color:var(--palco);text-decoration:none}
+/* escapadinha */
+.ir-terra{margin-top:44px}
+.ir-terra .ir-cab{border-bottom:1px solid var(--linha);padding-bottom:8px;margin-bottom:6px}
+/* página do concerto */
+.ir-antes:not(:has(.ir-mus-a,button)){display:none}
+.ir-antes,.ir-so{margin-top:36px;max-width:720px}
+.ir-antes h2,.ir-so h2{margin:0 0 10px}
+.ir-lemb{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}
+.ir-lemb svg{width:18px;height:18px}
+.ir-mus-a h3{margin:26px 0 2px}
+.ir-ecra{border:0;padding:0;width:100vw;height:100vh;max-width:none;max-height:none;background:#111;color:#fff}
+.ir-ecra form{height:100%;display:grid;place-content:center;justify-items:center;text-align:center;gap:10px;padding:24px}
+.ir-ecra-m{font-size:clamp(72px,22vw,220px);font-weight:800;letter-spacing:-.04em;line-height:1;margin:0}
+.ir-ecra-m span{color:var(--palco)}
+.ir-ecra p{font-size:22px;margin:0}
+.ir-ecra .meta{color:#bbb}
+.ir-ecra .btn{margin-top:24px}
+@media (max-width:560px){.ir-ops{grid-template-columns:1fr}.ir-op{padding:16px}.ir-onde .ir-sel{display:grid}}

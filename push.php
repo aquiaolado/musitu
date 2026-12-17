@@ -7,6 +7,7 @@
 //   POST {acao:"desligar", e}                    → apaga este aparelho
 //   POST {acao:"ver", e}                         → (service worker) notificações por mostrar
 //   POST {acao:"trocar", e, sub}                 → (service worker) o navegador renovou o endereço (e = o antigo)
+//   POST {acao:"lembrar", e, c, d, t, h, s, on}  → lembrete na manhã do concerto (ir_dia.php); c = id do concerto
 require __DIR__ . '/comum.php';
 require_once __DIR__ . '/notificar.php';
 header('Content-Type: application/json; charset=utf-8');
@@ -41,7 +42,7 @@ if ($acao === 'ligar') {
   if (!$e) sai(['erro' => 'Este navegador não deu um endereço válido.'], 400);
   if (!isset($todos[$i]) && count($todos) >= 50000) sai(['erro' => 'Não foi possível.'], 503);
   $a = array_values(array_unique(array_filter(array_map($slug, (array)($d['a'] ?? [])), fn($x) => isset($art[$x]))));
-  $todos[$i] = ['e' => $e, 'a' => array_slice($a, 0, 500), 'z' => $zona($d['z'] ?? ''), 'p' => [], 'desde' => $todos[$i]['desde'] ?? date('Y-m-d')];
+  $todos[$i] = ['e' => $e, 'a' => array_slice($a, 0, 500), 'z' => $zona($d['z'] ?? ''), 'p' => [], 'l' => $todos[$i]['l'] ?? [], 'desde' => $todos[$i]['desde'] ?? date('Y-m-d')];
   $nome = count($a) === 1 ? $art[$a[0]]['n'] : (count($a) ? 'um dos ' . count($a) . ' músicos que segues' : 'os músicos que seguires');
   $cod = pu_entregar($todos, $i, [['t' => 'Notificações ligadas', 'b' => "Avisamos-te aqui quando $nome anunciar um concerto novo.", 'u' => '/#seguidos']]);
   $res['envio'] = $cod;
@@ -60,6 +61,12 @@ if ($acao === 'ligar') {
 } elseif ($acao === 'trocar') {
   $novo = $sub($d['sub'] ?? []);
   if ($novo) { $x = $todos[$i]; unset($todos[$i]); $x['e'] = $novo; $todos[$id($novo)] = $x; }
+} elseif ($acao === 'lembrar') {
+  $c = substr(preg_replace('~[^a-zA-Z0-9-]~', '', (string)($d['c'] ?? '')), 0, 80); $dia = (string)($d['d'] ?? '');
+  if (!$c || !preg_match('~^\d{4}-\d\d-\d\d$~', $dia)) $res = ['erro' => 'Pedido inválido'];
+  elseif (empty($d['on'])) unset($todos[$i]['l'][$c]);
+  else { $todos[$i]['l'][$c] = ['d' => $dia, 't' => limpa($d['t'] ?? '', 90), 'h' => limpa($d['h'] ?? '', 12), 's' => limpa($d['s'] ?? '', 80)];
+         $todos[$i]['l'] = array_slice($todos[$i]['l'], -60, null, true); }
 } else $res = ['erro' => 'Pedido inválido'];
 
 gravar_json($f, $todos);

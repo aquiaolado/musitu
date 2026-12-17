@@ -11,3 +11,5 @@ if (function_exists('fastcgi_finish_request')) fastcgi_finish_request();
 avisos_do_dia();
 require __DIR__ . '/semanal.php';
 newsletter_semanal();
+require __DIR__ . '/ir_dia.php';
+ir_do_dia();

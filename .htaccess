@@ -26,6 +26,8 @@ RewriteRule ^semana/?$ pagina.php?w=1 [L,QSA]
 RewriteRule ^lancamentos/?$ pagina.php?l=1 [L,QSA]
 RewriteRule ^perto/?$ index.php [L,QSA]
 RewriteRule ^este/?$ index.php [L,QSA]
+RewriteRule ^ir/?$ index.php [L,QSA]
+RewriteRule ^combinar/([a-z0-9]{10})/?$ index.php [L,QSA]
 # área para programadores (programadores.php) e dossiê de imprensa de cada músico (dossie.php)
 RewriteRule ^programadores/?$ programadores.php [L,QSA]
 RewriteRule ^([a-z0-9-]+)/dossie/?$ dossie.php?a=$1 [L,QSA]

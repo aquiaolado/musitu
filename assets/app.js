@@ -1176,16 +1176,17 @@ function festivaisDe(a) {
 function rota() {
   if (location.hash === "#perto") { history.replaceState(null, "", "#agenda"); rota(); return pedirPerto(st.local?.lat != null ? st.local.km : 30, rota); }
   const h = location.hash.slice(1).split("?")[0] || "inicio";
-  const v = h === "top" || h.startsWith("top-") ? "top" : h.startsWith("a-") ? "artista" : h.startsWith("s-") ? "sala" : h.startsWith("e-") ? "evento" : h.startsWith("t-") || h === "terras" ? "terra" : h.startsWith("f-") ? "festival" : h === "concertos" ? "inicio" : (["agenda", "mapa", "artistas", "seguidos", "contratar", "semana", "lancamentos", "festivais", "este"].includes(h) ? h : "generos");
+  const v = h === "top" || h.startsWith("top-") ? "top" : h.startsWith("a-") ? "artista" : h.startsWith("s-") ? "sala" : h.startsWith("e-") ? "evento" : h.startsWith("t-") || h === "terras" ? "terra" : h.startsWith("f-") ? "festival" : h === "ir" || h.startsWith("ir-") ? "ir" : h === "concertos" ? "inicio" : (["agenda", "mapa", "artistas", "seguidos", "contratar", "semana", "lancamentos", "festivais", "este"].includes(h) ? h : "generos");
   if (v === "artista" && !A[h.slice(2)] && AL[h.slice(2)]) return location.replace("#a-" + AL[h.slice(2)]);  // página junta a outra
   for (const s of document.querySelectorAll(".vista")) s.hidden = s.id !== "v-" + v;
-  for (const a of $("nav").children) a.classList.toggle("on", a.getAttribute("href") === "#" + (v === "artista" || v === "contratar" || v === "terra" || v === "top" || v === "lancamentos" || v === "este" ? "artistas" : ["sala", "evento", "agenda", "inicio", "semana", "festivais", "festival"].includes(v) ? "concertos" : v === "generos" ? "inicio" : v));
+  for (const a of $("nav").children) a.classList.toggle("on", a.getAttribute("href") === "#" + (v === "artista" || v === "contratar" || v === "terra" || v === "top" || v === "lancamentos" || v === "este" ? "artistas" : ["sala", "evento", "agenda", "inicio", "semana", "festivais", "festival", "ir"].includes(v) ? "concertos" : v === "generos" ? "inicio" : v));
   $("filtros").hidden = !["agenda", "mapa"].includes(v); escreverEndereco();
   if (v === "contratar") { location.replace("/programadores"); return; }
   if (v === "generos") generos(); else if (v === "inicio") inicio(); else if (v === "evento") evento(h.slice(2)); else if (v === "agenda") agenda(); else if (v === "mapa") vistaMapa(); else if (v === "artistas") artistas(); else if (v === "seguidos") seguidos(); else if (v === "contratar") contratar(); else if (v === "semana") semana(); else if (v === "festivais") festivais(); else if (v === "festival") festival(h.slice(2)); else if (v === "lancamentos") lancamentos(); else if (v === "terra") terra(h === "terras" ? "" : h.slice(2)); else if (v === "artista") ficha(h.slice(2)); else if (v === "top") rankings(h); else if (v === "sala") sala(h.slice(2));  // «este» é desenhada por assets/este.js
   if (v === "seguidos" && !LIGOK) carregaLig().then(() => { if (location.hash.startsWith("#seguidos")) rota(); });  // «Apoia os teus» precisa das ligações (Bandcamp)
   try { window.Tu?.vista(v, h); } catch (e) { console.error(e); }
   try { window.Este?.vista(v, h); } catch (e) { console.error(e); }
+  try { window.Ir?.vista(v, h); } catch (e) { console.error(e); }  // assets/ir.js: ferramentas para ir a concertos (#ir)
 }
 function ligar() {
   $("fdia").min = somar(0);
@@ -1233,14 +1234,14 @@ new ResizeObserver(medir).observe(document.body); addEventListener("hashchange",
 
 /* ---------- ponte para assets/tu.js («tu e os teus músicos»): lê o estado sem o copiar ---------- */
 window.MU = {get A() { return A; }, get C() { return C; }, get S() { return S; }, get seg() { return seg; }, get st() { return st; }, get EU() { return EU; }, get ED() { return ED; },
-  esc, pd, iso, norm, hv, somar, M, MM, W, WW, FOTO, retrato, cartao, bilhete, proximas, segue, alternar, rotuloDia, aviso, copiar, le, guarda, meuId, distLocal,
+  esc, pd, iso, norm, hv, somar, M, MM, W, WW, FOTO, retrato, cartao, bilhete, proximas, segue, alternar, rotuloDia, aviso, copiar, le, guarda, meuId, distLocal, alin,
   convitePush: () => convitePush(), pushPossivel: () => pushPossivel(), carregaOrd: () => Promise.all([carregaOrd(), carregaLig()]).then(([o]) => o), generosJ: () => GEN ||= fetch("data/generos.json", {cache: "no-cache"}).then(r => r.ok ? r.json() : {}).catch(() => ({})), rota: () => rota(), sincAvisos: x => sincAvisos(x), pushPedir: x => pushPedir(x)};
 
 /* ---------- arranque ---------- */
 const json = u => fetch(u, {cache: u.endsWith(".php") ? "no-store" : "default"}).then(r => r.ok ? r.json() : null).catch(() => null);
 // os músicos vêm em duas partes: o essencial agora, as ligações (site, redes, MusicBrainz…) depois de a página aparecer
 // (a abrir diretamente a página de um músico, as ligações pedem-se já, ao mesmo tempo que o resto)
-const LIGJA = location.hash.startsWith("#a-") || /^\/[a-z0-9-]+\/?$/.test(location.pathname) && !/^\/(perto|semana|festivais|lancamentos|este)\/?$/.test(location.pathname) ? json("data/artistas_lig.json") : null;
+const LIGJA = location.hash.startsWith("#a-") || /^\/[a-z0-9-]+\/?$/.test(location.pathname) && !/^\/(perto|semana|festivais|lancamentos|este|ir|combinar\/[a-z0-9]+)\/?$/.test(location.pathname) ? json("data/artistas_lig.json") : null;
 const carregaLig = () => LIG ||= (LIGJA || json("data/artistas_lig.json")).then(x => { for (const [k, v] of Object.entries(x || {})) { const a = A[k]; if (!a) continue;
   for (const [c, y] of Object.entries(v)) if (a[c] === undefined) a[c] = y; if (v.mb) PORMB[v.mb] = k; if (v.q) PORQ[v.q] = k; } LIGOK = true; });
 if (location.pathname === "/" && ["", "#inicio", "#generos"].includes(location.hash)) { carregaGen(); carregaOrd(); }  // a página inicial precisa deles: pedem-se já, ao mesmo tempo
@@ -1329,7 +1330,7 @@ Promise.all([json("data/concelhos.json"), json("data/concertos.json"), json("dat
   for (const c of C) { (porSala[c.l] ||= []).push(c); c.id = c.pg || (c.l + "-" + hash(c.n + c.d[0]).toString(36)).replace(/[^a-z0-9-]/gi, ""); }
   concelhos(dco || []);
   const curto = location.pathname.replace(/^\/+|\/+$/g, ""), terra = /^terra\/([a-z0-9-]+)(?:\/\d{4}-\d{2})?$/.exec(curto), conc = /^concerto\/([a-zA-Z0-9-]+)$/.exec(curto), salaU = /^sala\/([a-z0-9-]+)$/.exec(curto), fesU = /^festival\/([a-z0-9-]+)$/.exec(curto), gen = /^genero\/[a-z0-9-]+$/.test(curto);
-  if (curto && !location.hash) history.replaceState(null, "", "/" + (curto === "semana" ? "#semana" : curto === "festivais" ? "#festivais" : fesU ? "#f-" + fesU[1] : curto === "perto" ? "#perto" : curto === "este" ? "#este" : curto === "lancamentos" ? "#lancamentos" : salaU ? (SALAS[salaU[1]] ? "#s-" + salaU[1] : "") : terra ? "#t-" + terra[1] : conc ? (C.some(c => c.id === conc[1]) ? "#e-" + conc[1] : "") : A[curto] ? "#a-" + curto : A[AL[curto]] ? "#a-" + AL[curto] : ""));
+  if (curto && !location.hash) history.replaceState(null, "", "/" + (curto === "semana" ? "#semana" : curto === "festivais" ? "#festivais" : fesU ? "#f-" + fesU[1] : curto === "perto" ? "#perto" : curto === "este" ? "#este" : curto === "ir" ? "#ir" : /^combinar\/[a-z0-9]{10}$/.test(curto) ? "#ir-amigos-" + curto.slice(9) : curto === "lancamentos" ? "#lancamentos" : salaU ? (SALAS[salaU[1]] ? "#s-" + salaU[1] : "") : terra ? "#t-" + terra[1] : conc ? (C.some(c => c.id === conc[1]) ? "#e-" + conc[1] : "") : A[curto] ? "#a-" + curto : A[AL[curto]] ? "#a-" + AL[curto] : ""));
   // página de género: fica a lista escrita no servidor por cima da rede, até se mudar de página
   if (gen && !location.hash && $("pre")) addEventListener("hashchange", () => $("pre")?.remove(), {once: true}); else $("pre")?.remove();
   const dists = [...new Set(Object.values(S).map(s => s.dist).filter(Boolean))].sort((a, b) => a.localeCompare(b, "pt"));
