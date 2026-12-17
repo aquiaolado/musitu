@@ -1,0 +1,31 @@
+/* «Este ou este?» (assets/este.js): dois músicos lado a lado; preto, branco e o vermelho do palco */
+.este{max-width:880px;margin:0 auto}
+.este-cab{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 16px}
+.este-cab h1{margin:0;font-size:clamp(40px,7vw,72px);letter-spacing:-.02em}
+.este-barra{height:3px;background:var(--linha);margin:14px 0 36px;border-radius:3px;overflow:hidden}
+.este-barra i{display:block;height:100%;background:var(--palco);transition:width .3s}
+.este-par{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:clamp(12px,3vw,32px)}
+.este-ou{font-size:clamp(18px,3vw,28px);font-weight:300;color:var(--suave)}
+.este-c{display:grid;justify-items:center;gap:8px;text-align:center;background:none;border:0;padding:8px;cursor:pointer;color:inherit;font:inherit;border-radius:20px;position:relative}
+.este-c .ft{width:100%;max-width:300px;aspect-ratio:1;border-radius:50%;overflow:hidden;outline:4px solid transparent;outline-offset:4px;transition:outline-color .15s,transform .15s}
+.este-c .ft img{width:100%;height:100%;object-fit:cover;display:block}
+.este-c .ft .av{display:grid;place-items:center;width:100%;height:100%;border-radius:0;font-size:clamp(40px,8vw,84px)}
+.este-c b{font-size:clamp(20px,3vw,30px);line-height:1.15;margin-top:6px;overflow-wrap:anywhere}
+.este-c small{color:var(--suave);font-size:14px;line-height:1.35;min-height:2.7em}
+.este-c kbd{display:none;font:inherit;font-size:13px;color:var(--suave)}
+.este-c:hover .ft,.este-c:focus-visible .ft{outline-color:var(--palco);transform:scale(1.02)}
+.este-c:focus-visible{outline:0}
+@media (hover:hover) and (pointer:fine){.este-c kbd{display:block}}
+.este-mais{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 14px;margin-top:22px}
+.este-mais .ic{background:none;border:0;color:var(--suave);text-decoration:underline;cursor:pointer;font:inherit;font-size:15px;min-height:40px}
+.este-fim h2{margin:40px 0 4px}
+.este-fim .tu-esc{margin-top:18px}
+.este-fim .botoes{margin-top:36px}
+.este-fim .tu-c[disabled]{cursor:default;opacity:.7}
+/* entrada na página inicial */
+.este-ini{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px;text-decoration:none;padding:6px 0 18px;margin-bottom:8px;border-bottom:1px solid var(--linha)}
+.este-ini b{font-size:clamp(26px,4vw,40px);letter-spacing:-.01em}
+.este-ini span{color:var(--suave)}
+.este-ini svg{width:22px;height:22px;color:var(--palco);align-self:center}
+.este-ini:hover b{color:var(--palco)}
+@media (max-width:560px){.este-par{gap:6px}.este-ou{font-size:16px}.este-c{padding:2px}.este-c small{font-size:13px}}

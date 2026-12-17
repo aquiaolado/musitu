@@ -207,7 +207,7 @@ function seguidos() {
   if (!lista.length) {
     el.innerHTML = `<div class="ficha tu-meus"><div class="cab"><h1>Os teus músicos</h1></div>
       <p class="bio">Segue os músicos de que gostas: os concertos deles aparecem aqui, avisamos-te quando anunciarem datas novas e recebes os recados que eles deixarem.</p>
-      <div class="botoes"><button class="btn pri" data-tu="encher-g">Escolher por género</button><button class="btn" data-tu="encher-o">Importar do Spotify, Last.fm ou ListenBrainz</button><a class="btn" href="#artistas">Procurar músicos</a></div>${diarioHTML()}</div>`;
+      <div class="botoes"><a class="btn pri" href="#este">Este ou este?</a><button class="btn" data-tu="encher-g">Escolher por género</button><button class="btn" data-tu="encher-o">Importar do Spotify, Last.fm ou ListenBrainz</button><a class="btn" href="#artistas">Procurar músicos</a></div>${diarioHTML()}</div>`;
     return;
   }
   const r = lista.flatMap(U.proximas).sort((x, y) => x.d.localeCompare(y.d));
