@@ -204,10 +204,13 @@ let antes = null;  // concertos dos teus músicos já vistos na visita anterior 
 function seguidos() {
   const el = $("v-seguidos"); if (!el) return;
   const lista = U.seg.filter(a => U.A[a]), h = hoje();
+  // gostos do «Este ou este?» (assets/este.js): à parte de seguir
+  const gostos = U.le("gostos", []).filter(a => U.A[a] && !U.segue(a)).reverse();
+  const gostosHTML = gostos.length ? `<section class="tu-sec" id="tu-gostos"><h2>Os teus gostos <small>do «Este ou este?», sem seguir</small></h2><p class="meta">Só neste aparelho. Abre um para o seguires, se quiseres. <button class="ic tu-esquecer" data-gostos="esquecer">Esquecer os gostos</button></p><div class="fila retratos">${gostos.slice(0, 40).map(a => { const n = U.proximas(a).length; return U.cartao(a, n ? plural(n, "concerto", "concertos") : U.A[a].terra || ""); }).join("")}</div><p class="meta"><a href="#este">Mais «Este ou este?»</a></p></section>` : "";
   if (!lista.length) {
     el.innerHTML = `<div class="ficha tu-meus"><div class="cab"><h1>Os teus músicos</h1></div>
       <p class="bio">Segue os músicos de que gostas: os concertos deles aparecem aqui, avisamos-te quando anunciarem datas novas e recebes os recados que eles deixarem.</p>
-      <div class="botoes"><a class="btn pri" href="#este">Este ou este?</a><button class="btn" data-tu="encher-g">Escolher por género</button><button class="btn" data-tu="encher-o">Importar do Spotify, Last.fm ou ListenBrainz</button><a class="btn" href="#artistas">Procurar músicos</a></div>${diarioHTML()}</div>`;
+      <div class="botoes"><a class="btn pri" href="#este">Este ou este?</a><button class="btn" data-tu="encher-g">Escolher por género</button><button class="btn" data-tu="encher-o">Importar do Spotify, Last.fm ou ListenBrainz</button><a class="btn" href="#artistas">Procurar músicos</a></div>${gostosHTML}${diarioHTML()}</div>`;
     return;
   }
   const r = lista.flatMap(U.proximas).sort((x, y) => x.d.localeCompare(y.d));
@@ -230,6 +233,7 @@ function seguidos() {
     <div class="convite" style="margin-top:32px"><div><h2>Avisos por email</h2><p>Recebe um email quando algum destes músicos anunciar um concerto.</p></div><button class="btn${U.pushPossivel() ? "" : " pri"}" data-acao="email-*">Quero receber avisos</button></div>
     <section class="tu-sec" id="tu-porque" hidden><h2>Porque segues…</h2><div class="fila retratos"></div></section>
     ${apoia.length ? `<section class="tu-sec"><h2>Apoia os teus</h2><p class="meta">Comprar um disco ou uma t-shirt é a forma mais direta de ajudar quem faz a música.</p><div class="tu-apoios">${apoia.map(a => { const v = U.A[a]; const u = v.bc ? (/^https?:/.test(v.bc) ? v.bc : `https://${v.bc}.bandcamp.com/`) : v.loja || v.pat; return `<a href="${e(u)}" target="_blank" rel="noopener"><span class="ft">${U.retrato(a)}</span><b>${e(v.n)}</b><span>${v.bc ? "Bandcamp" : v.loja ? "Loja" : "Apoio mensal"}</span></a>`; }).join("")}</div></section>` : ""}
+    ${gostosHTML}
     <section class="tu-sec"><h2>Quem segues</h2><div class="grelha">${lista.map(a => U.cartao(a, `${U.proximas(a).length || "Sem"} ${U.proximas(a).length === 1 ? "concerto" : "concertos"}`)).join("")}</div></section>
     ${diarioHTML()}</div>`;
   json("recado.php?a=" + lista.slice(0, 300).map(encodeURIComponent).join(",")).then(rr => {
@@ -286,6 +290,7 @@ document.addEventListener("click", ev => {
   if (s) { const k = s.dataset.sim, v = Object.values(vou).find(y => y.id + "|" + y.d === k); if (v) { marcarEstive(v, true); delete vou[v.id]; gVou(); U.aviso("Guardado no teu diário"); } seguidos(); }
   if (n) { nao[n.dataset.nao] = 1; U.guarda("nao-estive", nao); const id = n.dataset.nao.split("|")[0]; delete vou[id]; gVou(); seguidos(); }
   if (x) { delete diario[x.dataset.tirar]; gDiario(); seguidos(); }
+  if (ev.target.closest("[data-gostos=esquecer]")) { U.guarda("gostos", []); U.aviso("Gostos esquecidos"); seguidos(); }
 });
 window.Tu = {
   vista(v, h) {

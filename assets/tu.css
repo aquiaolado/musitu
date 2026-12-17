@@ -47,3 +47,4 @@
 .tu-c .ft .av,.tu-apoios .ft .av{display:grid;place-items:center;width:100%;height:100%;border-radius:0}
 #tu-porque .cart span{white-space:normal;overflow:visible}
 .tu-encher .meta{font-weight:400}
+.tu-esquecer{background:none;border:0;padding:0 0 0 6px;color:var(--suave);text-decoration:underline;cursor:pointer;font:inherit}

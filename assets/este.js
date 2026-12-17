@@ -2,7 +2,9 @@
    - Primeiras rondas: os mais conhecidos de géneros diferentes (data/ordem.json, notoriedade).
    - Depois: músicos parecidos com os que escolheste (data/generos.json, como os «Músicos parecidos» da página do músico),
      com uma ronda sim, uma não, um género ainda por provar, para não ficar preso num só.
-   - «Os dois» e «Não conheço nenhum»; no fim segues de uma vez os que escolheste e outros parecidos.
+   - «Os dois» e «Não conheço nenhum».
+   - As escolhas são «gostos», guardados à parte neste aparelho (localStorage musitu-gostos): servem para sugerir músicos
+     e aparecem em «Os meus», mas NÃO são seguir. No fim tudo vem desmarcado; só segue quem a pessoa marcar.
    Lê o estado de app.js por window.MU; app.js chama Este.vista() quando se abre #este. Nada sai do navegador além do «seguir». */
 {
 const U = window.MU;
@@ -34,8 +36,10 @@ function parece(s, base) {
   }
   return t / Math.sqrt(base.length) + (mesmaTerra ? 1.5 : 0);
 }
-const base = () => [...new Set([...j.esc, ...U.seg.filter(a => U.A[a] && G.a?.[a])])];
-const livre = s => !j.vistos.has(s) && !U.segue(s);
+const gostos = () => U.le("gostos", []).filter(a => U.A[a]);
+const guardaGostos = () => U.guarda("gostos", [...new Set([...j.antes, ...j.esc])]);
+const base = () => [...new Set([...j.esc, ...j.antes, ...U.seg].filter(a => U.A[a] && G.a?.[a]))];
+const livre = s => !j.vistos.has(s) && !U.segue(s) && !j.antes.includes(s);
 function pontos(s, b) {
   return parece(s, b) + fama(s) * 4 + (j.gosto[G.a[s]] || 0) + (U.proximas(s).length ? 1 : 0) + (temFoto(s) ? 0.8 : 0) + Math.random() * 0.8;
 }
@@ -74,7 +78,7 @@ const cartaoE = (s, lado) => `<button class="este-c" data-este="${e(s)}" aria-la
   <span class="ft">${U.retrato(s)}</span><b>${e(U.A[s].n)}</b><small>${e(sub(s))}</small><kbd aria-hidden="true">${lado}</kbd></button>`;
 
 function inicio(guardar) {
-  j = {ronda: 0, pares: 0, esc: [], vistos: new Set(), gosto: {}, provados: new Set(), saltou: false, atual: null, hist: [], ...(guardar || {})};
+  j = {ronda: 0, pares: 0, esc: [], vistos: new Set(), gosto: {}, provados: new Set(), saltou: false, atual: null, hist: [], antes: gostos(), ...(guardar || {})};
   ronda();
 }
 function ronda() {
@@ -99,11 +103,11 @@ function escolher(quais) {
   for (const s of quais) { if (!j.esc.includes(s)) j.esc.push(s); j.gosto[G.a[s]] = (j.gosto[G.a[s]] || 0) + 1; }
   for (const s of [x, y].filter(s => !quais.includes(s))) j.gosto[G.a[s]] = (j.gosto[G.a[s]] || 0) - 0.5;
   if (quais.length) j.ronda++; else j.saltou = true;
-  ronda();
+  guardaGostos(); ronda();
 }
 function voltar() {
   const h = j.hist.pop(); if (!h) return;
-  Object.assign(j, {esc: h.esc, gosto: h.gosto, ronda: h.ronda, saltou: false});
+  Object.assign(j, {esc: h.esc, gosto: h.gosto, ronda: h.ronda, saltou: false}); guardaGostos();
   desenha(h.par);
 }
 
@@ -111,17 +115,17 @@ function fim() {
   const el = $("v-este"); if (!el) return; j.atual = null;
   const b = base(), ja = new Set([...j.esc, ...U.seg]);
   const recs = b.length ? P.filter(s => !ja.has(s)).map(s => [s, parece(s, b) + fama(s) * 3 + (U.proximas(s).length ? 1.5 : 0) + (temFoto(s) ? 0.5 : 0)]).sort((x, y) => y[1] - x[1]).slice(0, 12).map(x => x[0]) : [];
-  j.marca = new Set(j.esc.filter(s => !U.segue(s)));
+  j.marca = new Set();  // nada marcado: seguir é uma escolha à parte
   const toque = s => `<button class="tu-c${j.marca.has(s) || U.segue(s) ? " on" : ""}" data-este-t="${e(s)}" aria-pressed="${j.marca.has(s) || U.segue(s)}"${U.segue(s) ? " disabled" : ""}><span class="ft">${U.retrato(s)}</span><b>${e(U.A[s].n)}</b></button>`;
   el.innerHTML = `<div class="ficha este este-fim">
-    <div class="este-cab"><h1>${j.esc.length ? "Os teus músicos" : "Não escolheste nenhum"}</h1>
-    <p class="meta">${j.esc.length ? "Toca para tirar ou juntar. Ao seguir, os concertos deles aparecem em «Os meus» e avisamos-te das datas novas." : "Experimenta outra vez: aparecem outros."}</p></div>
-    ${j.esc.length ? `<div class="tu-esc">${j.esc.map(toque).join("")}</div>` : ""}
+    <div class="este-cab"><h1>${j.esc.length ? "Os teus gostos" : "Não escolheste nenhum"}</h1>
+    <p class="meta">${j.esc.length ? "Ficam guardados neste aparelho, em «Os meus», e servem para te mostrarmos músicos parecidos. Seguir é outra coisa: marca só quem queres seguir, para veres os concertos e receberes avisos das datas novas." : "Experimenta outra vez: aparecem outros."}</p></div>
+    ${j.esc.length ? `<h2>Escolheste ${j.esc.length === 1 ? "1 músico" : j.esc.length + " músicos"}</h2><div class="tu-esc">${j.esc.map(toque).join("")}</div>` : ""}
     ${recs.length ? `<h2>Também te podem agradar</h2><div class="tu-esc">${recs.map(toque).join("")}</div>` : ""}
-    <div class="botoes">${j.esc.length || recs.length ? `<button class="btn pri" data-este-acao="seguir" id="este-seg"></button>` : ""}<button class="btn" data-este-acao="outra">Mais 10 rondas</button></div></div>`;
+    <div class="botoes">${j.esc.length || recs.length ? `<button class="btn pri" data-este-acao="seguir" id="este-seg"></button>` : ""}<button class="btn" data-este-acao="outra">Mais 10 rondas</button>${j.esc.length ? `<a class="btn" href="#seguidos">Ver os meus</a>` : ""}</div></div>`;
   contaSeg();
 }
-function contaSeg() { const b = $("este-seg"); if (!b) return; const n = j.marca.size; b.disabled = !n; b.textContent = n ? `Seguir ${n === 1 ? "1 músico" : n + " músicos"}` : "Escolhe pelo menos um"; }
+function contaSeg() { const b = $("este-seg"); if (!b) return; const n = j.marca.size; b.disabled = !n; b.textContent = n ? `Seguir ${n === 1 ? "1 músico" : n + " músicos"}` : "Marca quem queres seguir"; }
 /* seguir vários de uma vez (como em tu.js: sem voltar a desenhar a página a cada um) */
 function seguirTodos() {
   const l = [...j.marca].filter(s => U.A[s] && !U.segue(s)); if (!l.length) return;
@@ -147,7 +151,7 @@ document.addEventListener("click", ev => {
   else if (a === "voltar") voltar();
   else if (a === "fim") fim();
   else if (a === "seguir") seguirTodos();
-  else if (a === "outra") inicio({esc: j.esc.filter(s => !U.segue(s)), vistos: j.vistos, gosto: j.gosto, provados: j.provados});
+  else if (a === "outra") inicio({vistos: j.vistos, gosto: j.gosto, provados: j.provados});
 });
 document.addEventListener("keydown", ev => {
   if (!j?.atual || $("v-este")?.hidden || !document.querySelector(".este-par") || ev.target.closest("input,textarea,select")) return;
@@ -162,6 +166,7 @@ function convite(n = 0) {
 }
 
 window.Este = {
+  gostos,
   vista(v) {
     if (v === "generos") return convite();
     if (v !== "este") return;
