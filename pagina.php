@@ -34,11 +34,8 @@ $prox = $lista[0] ?? null;
 // as pesquisas que trazem gente são «nome + concertos», «bilhetes + nome», «nome + agenda» e «nome + terra» (Search Console, dez 2026)
 $anos = array_values(array_unique(array_map(fn($x) => substr($x['d'], 0, 4), $lista)));
 $cur = fn($x) => (int)substr($x['d'], 8) . ' ' . mb_substr($M[(int)substr($x['d'], 5, 2)], 0, 3) . ' em ' . ($x['cidade'] ?: $x['sala']);
-$desc = $prox
-  ? "Próximos concertos de $n: " . implode(', ', array_map($cur, array_slice($lista, 0, 3))) . (count($lista) > 3 ? ' e mais ' . (count($lista) - 3) : '') . '. Bilhetes, horas e salas, sempre atualizados.'
-  : (!empty($v['fim']) ? "$n: onde ouvir, concertos passados e músicos parecidos, no Musitu, o portal de todos os músicos portugueses." : "Agenda de concertos de $n, sempre atualizada. Ainda sem datas marcadas: segue para saberes quando toca perto de ti.");
-$titulo = $prox ? "$n: concertos " . implode(' e ', array_slice($anos, 0, 2)) . ', agenda e bilhetes · Musitu'
-  : (!empty($v['fim']) ? "$n: música, história e onde ouvir · Musitu" : "$n: concertos e agenda " . date('Y') . ' · Musitu');
+$desc = $prox ? "Próximos concertos de $n: " . implode(', ', array_map($cur, array_slice($lista, 0, 3))) . (count($lista) > 3 ? ' e mais ' . (count($lista) - 3) : '') . '. Bilhetes, horas e salas, sempre atualizados.' : '';
+$titulo = $prox ? "$n: concertos " . implode(' e ', array_slice($anos, 0, 2)) . ', agenda e bilhetes · Musitu' : '';  // sem datas: ver no fim, conforme o que a página tem
 $eventos = []; $feitos = [];
 // história e fotografias (data/historia/NN.json, feito por scripts/historia.py; NN = soma dos códigos das letras % 32)
 $hi = ler_json(sprintf('%s/historia/%02d.json', $dados, array_sum(array_map('ord', str_split($a))) % 32), [])[$a] ?? [];
@@ -49,6 +46,11 @@ if (!$bio && !empty($hi['t'])) $c .= implode('', array_map(fn($p) => '<p>' . $h(
 $fac = [];
 if (!empty($hi['ini'])) $fac[] = (!empty($hi['g']) || !empty($hi['m']) ? 'Formados em ' : 'Em atividade desde ') . (int)$hi['ini'] . (!empty($hi['de']) && (!empty($hi['g']) || !empty($hi['m'])) ? ', em ' . $h($hi['de']) : '');
 if (!empty($hi['fim'])) $fac[] = (!empty($hi['g']) || !empty($hi['m']) ? 'Separaram-se em ' : 'Até ') . (int)$hi['fim'];
+// idade (data/idades.json, da Wikidata, por scripts/idades.py)
+[$nas, $mor] = (ler_json("$dados/idades.json", [])[$a] ?? []) + ['', ''];
+$dpt = fn($d) => strlen($d) === 10 ? 'a ' . (int)substr($d, 8) . ' de ' . $M[(int)substr($d, 5, 2)] . ' de ' . substr($d, 0, 4) : "em $d";
+$idade = strlen($nas) === 10 && (!$mor || strlen($mor) === 10) ? (new DateTime($nas))->diff(new DateTime($mor ?: 'today'))->y : 0;
+if ($nas) $c .= '<p>Nasceu ' . $dpt($nas) . ($idade && !$mor ? " ($idade anos)" : '') . ($mor ? '. Morreu ' . $dpt($mor) . ($idade ? ", com $idade anos" : '') : '') . '. <small>Fonte: <a href="https://www.wikidata.org/wiki/' . $h($v['q'] ?? '') . '" rel="noopener">Wikidata</a></small></p>';
 if ($fac) $c .= '<p>' . implode(' · ', $fac) . '</p>';
 if ($lista) {
   // cada concerto com ligação para a sua página e dados estruturados completos (sala, morada, bilhetes)
@@ -89,6 +91,12 @@ if (!empty($hi['m'])) {
   foreach ($hi['m'] as [$mn, $mq, $mi, $mf]) $c .= '<li>' . $h($mn) . (($mi || $mf) ? ' (' . implode('–', array_filter([$mi, $mf])) . ')' : '') . '</li>';
   $c .= '</ul>';
 }
+// discos e membros do Discogs (data/discos/NN.json, NN = id % 32), como discogsHtml() em app.js
+$dx = !empty($v['dg']) ? (ler_json(sprintf('%s/discos/%02d.json', $dados, $v['dg'] % 32), [])[$v['dg']] ?? []) : [];
+$dis = $dx['d'] ?? [];
+if (empty($hi['m'])) foreach (['m' => 'Membros', 'gr' => 'Fez parte de'] as $k => $t) if (!empty($dx[$k])) $c .= "<h2>$t</h2><ul>" . implode('', array_map(fn($x) => '<li>' . $h($x) . '</li>', array_slice($dx[$k], 0, 30))) . '</ul>';
+if ($dis) $c .= '<h2>Discos</h2><ul>' . implode('', array_map(fn($x) => '<li>' . ($x[0] ? (int)$x[0] . ' · ' : '') . $h($x[1]) . (!empty($x[2]) ? ' · ' . $h($x[2]) : '') . '</li>', array_slice($dis, 0, 60))) . '</ul>';
+if ($dx) $c .= '<p><small>Data provided by <a href="https://www.discogs.com/artist/' . (int)$v['dg'] . '" rel="noopener">Discogs</a></small></p>';
 $fes = seo_festivais_do($a);
 if ($fes) $c .= '<h2>Festivais</h2><ul>' . implode('', array_map(fn($k, $x) => '<li><a href="/festival/' . $h($k) . '">' . $h($x[0] . ' ' . $x[1]) . '</a> · ' . $h($x[2]) . '</li>', array_keys($fes), $fes)) . '</ul>';
 if (empty($v['fim'])) $c .= '<p><a href="/' . $h($a) . '/dossie">Dossiê de imprensa e contacto para programadores</a></p>';
@@ -163,5 +171,19 @@ if (!empty($gen['a'][$a])) {
 $mesmo = array_values(array_filter([$v['web'] ?? '', !empty($v['ig']) ? 'https://www.instagram.com/' . $v['ig'] : '', !empty($v['fb']) ? 'https://www.facebook.com/' . $v['fb'] : '',
   !empty($v['sp']) ? 'https://open.spotify.com/artist/' . $v['sp'] : '', !empty($v['q']) ? 'https://www.wikidata.org/wiki/' . $v['q'] : '', !empty($v['mb']) ? 'https://musicbrainz.org/artist/' . $v['mb'] : '']));
 $mesmo = array_values(array_unique(array_merge($mesmo, array_values($ouvir))));
-$ld = ['@context' => 'https://schema.org', '@type' => 'MusicGroup', 'name' => $n, 'url' => site_base() . "/$a", 'sameAs' => $mesmo] + ($foto($v) ? ['image' => $foto($v)] : []) + ($bio ? ['description' => $bio] : (!empty($hi['t'][0]) ? ['description' => $hi['t'][0]] : [])) + (!empty($hi['ini']) ? ['foundingDate' => (string)$hi['ini']] : []) + (!empty($hi['f']) ? ['image' => array_values(array_filter(array_merge([$foto($v)], array_map(fn($x) => 'https://commons.wikimedia.org/wiki/Special:FilePath/' . rawurlencode($x[0]) . '?width=800', array_slice($hi['f'], -3)))))] : []) + ($eventos ? ['event' => array_slice($eventos, 0, 30)] : []) + ($gl ? ['genre' => array_map(fn($k) => $G['f'][$k], $gl)] : []);
+// Sem datas marcadas, o título e o resumo dizem só o que a página tem mesmo (nada de «agenda 2027»).
+if (!$prox) {
+  $tem = array_filter([$passados ? 'concertos' : '', $dis ? 'discos' : '', $ouvir ? 'onde ouvir' : '', !empty($hi['h']) || !empty($hi['t']) ? 'história' : '']);
+  if (!$passados && empty($v['fim'])) $tem[] = 'concertos';
+  $tem = array_slice(array_values($tem), 0, 3);
+  $titulo = "$n: " . ($tem ? (count($tem) > 1 ? implode(', ', array_slice($tem, 0, -1)) . ' e ' : '') . end($tem) : 'música portuguesa') . ' · Musitu';
+  $f = [];
+  $ds = array_values(array_filter(array_column($dis, 0)));
+  if ($dis) $f[] = count($dis) . (count($dis) === 1 ? ' disco' : ' discos') . ($ds ? (min($ds) === max($ds) ? ' (' . min($ds) . ')' : ' (' . min($ds) . ' a ' . max($ds) . ')') : '') . ', como «' . mb_substr($dis[count($dis) - 1][1], 0, 50) . '»';
+  if ($passados) $f[] = 'último concerto a ' . (int)substr($passados[0][0], 8) . ' de ' . $M[(int)substr($passados[0][0], 5, 2)] . ' de ' . substr($passados[0][0], 0, 4) . (($passados[0][2] ?: $passados[0][1]) ? ' em ' . ($passados[0][2] ?: $passados[0][1]) : '');
+  if ($idade && !$mor) array_unshift($f, "$idade anos, nasceu " . $dpt($nas));
+  $desc = $n . ($gl ? ' (' . mb_strtolower($G['f'][$gl[0]]) . (!empty($v['terra']) ? ', ' . $v['terra'] : '') . ')' : (!empty($v['terra']) ? " ({$v['terra']})" : '')) . ($f ? ': ' . implode('; ', $f) : '') . '.'
+    . (empty($v['fim']) ? ' Sem concertos marcados neste momento: segue para saberes do próximo.' : '');
+}
+$ld = ['@context' => 'https://schema.org', '@type' => $nas ? ['Person', 'MusicGroup'] : 'MusicGroup', 'name' => $n, 'url' => site_base() . "/$a", 'sameAs' => $mesmo] + ($nas ? ['birthDate' => $nas] : []) + ($mor ? ['deathDate' => $mor] : []) + ($foto($v) ? ['image' => $foto($v)] : []) + ($bio ? ['description' => $bio] : (!empty($hi['t'][0]) ? ['description' => $hi['t'][0]] : [])) + (!empty($hi['ini']) ? ['foundingDate' => (string)$hi['ini']] : []) + (!empty($hi['f']) ? ['image' => array_values(array_filter(array_merge([$foto($v)], array_map(fn($x) => 'https://commons.wikimedia.org/wiki/Special:FilePath/' . rawurlencode($x[0]) . '?width=800', array_slice($hi['f'], -3)))))] : []) + ($eventos ? ['event' => array_slice($eventos, 0, 30)] : []) + ($gl ? ['genre' => array_map(fn($k) => $G['f'][$k], $gl)] : []);
 casca($titulo, $desc, "/$a", $c, $ld, $foto($v) ?: ($hi['o'][0][0] ?? ''));

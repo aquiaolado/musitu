@@ -25,7 +25,7 @@ function seo_dados() {
   $dados = __DIR__ . '/data';
   $fx = ["$dados/concertos.json", "$dados/concertos_fontes.json", "$dados/concertos_musicos.json", "$dados/artistas.json"];
   $fx[] = pasta_privada() . '/aprovadas.json';  // correções dos músicos («cancelado», «não é nosso»)
-  $chave = md5(implode('|', array_map(fn($f) => @filemtime($f) . ':' . @filesize($f), $fx)) . '|' . date('Y-m-d') . '|v9');
+  $chave = md5(implode('|', array_map(fn($f) => @filemtime($f) . ':' . @filesize($f), $fx)) . '|' . date('Y-m-d') . '|v10');
   $cache = pasta_privada() . '/seo_cache.json';
   $D = ler_json($cache, []);
   if (($D['k'] ?? '') === $chave) return $D;
@@ -97,7 +97,7 @@ function seo_dados() {
     if (!$fut || !$s) continue;
     $id = ($c['pg'] ?? '') ?: preg_replace('~[^a-z0-9-]~i', '', $c['l'] . '-' . seo_hash($c['n'] . $c['d'][0]));
     $C[$c['_o'] ?? $i]['_id'] = $id;
-    $terra = $s['c'] ?: $s['n'];
+    $terra = $s['c'] ?: (seo_concelho($s) ?: $s['n']);  // sem terra na fonte: o concelho, e não o nome da sala
     if ($terra === mb_strtolower($terra)) $terra = mb_convert_case($terra, MB_CASE_TITLE);
     $terra = preg_replace_callback('~ (De|Da|Do|Dos|Das|E) ~u', fn($m) => ' ' . mb_strtolower($m[1]) . ' ', $terra);
     $lista[$id] = ['n' => $c['n'], 'd' => $fut, 'h' => $c['h'] ?? '', 'p' => $c['p'] ?? '', 'g' => !empty($c['g']), 'b' => empty($c['g']) ? ($c['b'] ?? '') : '', 'i' => $c['i'] ?? '',
@@ -111,7 +111,45 @@ function seo_dados() {
   uasort($lista, fn($x, $y) => strcmp($x['d'][0], $y['d'][0]));
   $D = ['k' => $chave, 'c' => $lista];
   gravar_json($cache, $D);
+  seo_registar($lista);
   return $D;
+}
+
+// Registo de todos os concertos que já tiveram página (musitu_privado/seo_ids.json): o endereço depende do título e da sala,
+// por isso muda quando a fonte os reescreve. Com o registo, o endereço antigo leva ao novo e os concertos passados
+// continuam a ter página, em vez de «não encontrado». 'm' = dia da última mudança a sério (para o lastmod do sitemap).
+// data/concertos_antigos.json tem os endereços de 10 dez 2026 a 1 jan 2027, tirados do histórico do repositório.
+const SEO_REG = ['n', 'd', 'h', 'sala', 'cid', 't', 'dist', 'conc', 'ss', 'ar'];
+function seo_registo() {
+  $f = pasta_privada() . '/seo_ids.json';
+  return is_file($f) ? ler_json($f, []) : ler_json(__DIR__ . '/data/concertos_antigos.json', []);
+}
+function seo_registar($lista) {
+  $R = seo_registo(); $hoje = date('Y-m-d'); $novo = !$R;
+  foreach ($lista as $id => $x) {
+    $e = array_intersect_key($x, array_flip(SEO_REG)) + ['x' => $x['x'] ?? '']; $o = $R[$id] ?? null;
+    $e['m'] = $o['m'] ?? ($novo ? '' : $hoje);
+    // dias que já passaram não contam como mudança
+    if ($o) { $dias = fn($z) => array_values(array_filter($z['d'], fn($d) => $d >= $hoje)); foreach (['n', 'h', 'sala', 'x'] as $k) if (($o[$k] ?? '') !== $e[$k]) $e['m'] = $hoje; if ($dias($o) !== $dias($e)) $e['m'] = $hoje; }
+    $R[$id] = $e;
+  }
+  $lim = date('Y-m-d', strtotime('-400 days'));
+  gravar_json(pasta_privada() . '/seo_ids.json', array_filter($R, fn($e) => end($e['d']) >= $lim));
+}
+// O mesmo concerto com endereço novo (a fonte mudou o título ou a sala), pelas mesmas regras que juntam repetidos.
+function seo_sucessor($e) {
+  $hoje = date('Y-m-d');
+  $e['d'] = array_values(array_filter($e['d'], fn($d) => $d >= $hoje));
+  if (!$e['d']) return '';
+  $e += ['i' => '', 'p' => '', 'u' => '', 'b' => '', 'x' => '', 'vf' => '', 'dm' => []];
+  foreach (seo_dados()['c'] as $id => $x) {
+    if (!array_intersect($e['d'], $x['d'])) continue;
+    $y = $x; $y['d'] = $e['d'];
+    if ($e['conc'] && $e['conc'] === $x['conc']) $y['dist'] = $e['dist'];
+    $T = ['velho' => $e, 'novo' => $y]; seo_juntar($T);
+    if (count($T) === 1) return (string)$id;
+  }
+  return '';
 }
 
 // O mesmo concerto de duas fontes: se uma diz que foi cancelado ou mudou de data, fica dito; «confirmado» é o mais recente (como herda() em app.js).
@@ -303,6 +341,10 @@ function pagina_concerto($id) {
   $A = ler_json(__DIR__ . '/data/artistas.json', ['artistas' => []])['artistas'] ?? [];
   $L = seo_dados()['c'];
   $x = $L[$id] ?? null;
+  if (!$x && ($e = seo_registo()[$id] ?? null)) {
+    if ($s = seo_sucessor($e)) { header("Location: /concerto/$s", true, 301); return; }
+    if (end($e['d']) < date('Y-m-d')) { pagina_concerto_passado($id, $e, $A, $L); return; }
+  }
   if (!$x) { http_response_code(404); casca('Concerto não encontrado · Musitu', 'Este concerto já aconteceu ou saiu da agenda. Vê os próximos concertos no Musitu.', "/concerto/$id", '<h1>Concerto não encontrado</h1><p>Já aconteceu ou saiu da agenda. <a href="/#concertos">Ver os próximos concertos</a>.</p>'); return; }
   $onde = seo_onde($x);
   $dias = implode(', ', array_map('seo_data', array_slice($x['d'], 0, 6)));
@@ -327,6 +369,24 @@ function pagina_concerto($id) {
   $ev = seo_eventos($id, $x, $A);
   $tit = mb_strlen($x['n']) > 55 ? rtrim(mb_substr($x['n'], 0, 52)) . '…' : $x['n']; $tit = seo_titulo($tit);
   casca($tit . ' · ' . $x['cid'] . ', ' . seo_data($x['d'][0]) . ' · Musitu', $desc, "/concerto/$id", $c, count($ev) === 1 ? $ev[0] : $ev, $ev[0]['image'][0] ?? '');
+}
+
+// Concerto que já aconteceu: diz isso logo e mostra as próximas datas dos mesmos músicos e da mesma terra.
+function pagina_concerto_passado($id, $e, $A, $L) {
+  if ($e['conc'] && $e['t'] === seo_slug($e['sala'])) { $e['cid'] = $e['conc']; $e['t'] = seo_slug($e['conc']); }  // registos antigos com a sala em vez da terra
+  $onde = seo_onde($e); $ult = end($e['d']); $mus = array_values(array_filter($e['ar'], fn($a) => isset($A[$a])));
+  $c = '<h1>' . seo_h($e['n']) . '</h1><p>' . implode(', ', array_map('seo_data', array_slice($e['d'], 0, 6))) . ($e['h'] ? ' · ' . seo_h($e['h']) : '') . '<br>' . seo_h($onde) . '</p>'
+     . '<p><strong>' . (($e['x'] ?? '') === 'cancelado' ? 'Este concerto foi cancelado' : 'Este concerto já aconteceu') . '.</strong></p>';
+  foreach ($mus as $a) {
+    $p = array_slice(array_filter($L, fn($y) => in_array($a, $y['ar'], true)), 0, 8, true);
+    $lig = '<a href="/' . seo_h($a) . '">' . seo_h($A[$a]['n']) . '</a>';
+    $c .= $p ? "<h2>Próximos concertos: $lig</h2><ul>" . implode('', array_map('seo_linha', array_keys($p), $p)) . '</ul>' : "<p>$lig ainda não tem outras datas marcadas.</p>";
+  }
+  $mais = array_slice(array_filter($L, fn($y) => $y['t'] === $e['t']), 0, 10, true);
+  if ($mais) $c .= '<h2>Próximos concertos ' . seo_h(seo_em($e['cid'])) . '</h2><ul>' . implode('', array_map('seo_linha', array_keys($mais), $mais)) . '</ul><p><a href="/terra/' . seo_h($e['t']) . '">Música ' . seo_h(seo_em($e['cid'])) . '</a></p>';
+  $tit = mb_strlen($e['n']) > 55 ? rtrim(mb_substr($e['n'], 0, 52)) . '…' : $e['n'];
+  casca(seo_titulo($tit) . ' · ' . $e['cid'] . ', ' . seo_data($ult) . ' · Musitu', "Já aconteceu: " . seo_data($ult) . ", $onde. Vê as próximas datas" . ($mus ? ' de ' . $A[$mus[0]]['n'] : '') . ' e os concertos que aí vêm ' . seo_em($e['cid']) . '.',
+    "/concerto/$id", $c, null, '', $ult < date('Y-m-d', strtotime('-45 days')));
 }
 
 function pagina_genero($g) {
@@ -361,6 +421,8 @@ function pagina_terra($t) {
   $x = ler_json("$dados/terras.json", [])[$t] ?? null;
   $L = seo_dados()['c'];
   $con = array_filter($L, fn($y) => $y['t'] === $t);
+  // endereço antigo com o nome da sala em vez da terra (ex.: /terra/basilica-da-estrela)
+  if (!$x && !$con) foreach (seo_registo() as $y) if ($y['t'] === $t && $y['conc'] && ($n = seo_slug($y['conc'])) !== $t) { header("Location: /terra/$n", true, 301); return; }
   if (!$x && !$con) { http_response_code(404); casca('Concelho não encontrado · Musitu', 'Concertos e músicos de Portugal.', "/terra/$t"); return; }
   $nome = $x['n'] ?? reset($con)['cid'];
   $mus = array_values(array_filter($x['m'] ?? [], fn($a) => isset($A[$a])));

@@ -48,20 +48,27 @@ require_once __DIR__ . '/avisos.php';
 function e_publico() { return (bool)preg_match('~(^|\.)musitu\.pt$~', strtolower($_SERVER['HTTP_HOST'] ?? '')); }
 function site_base() { $h = strtolower($_SERVER['HTTP_HOST'] ?? ''); return preg_match('~(^|\.)(musitu\.pt|lagenda\.pt)$~', $h) ? "https://$h" : 'https://musitu.pt'; }
 
+// Sem acentos e em minúsculas, para comparar nomes como a aplicação («PLUTONIO» é o Plutónio).
+function sem_acentos($s) {
+  $s = (string)$s;
+  if (class_exists('Normalizer')) $s = preg_replace('~\p{Mn}+~u', '', Normalizer::normalize($s, Normalizer::FORM_D) ?: $s);
+  return mb_strtolower($s);
+}
+
 // Próximos concertos de um músico, juntando todas as fontes e os acrescentados por ele.
 function concertos_do_musico($a, $art) {
   $dados = __DIR__ . '/data';
   $hoje = date('Y-m-d');
   $nome = $art['n'];
   $varias = strpos(trim($nome), ' ') !== false && mb_strlen($nome) >= 6; // uma só palavra: só se o título começar pelo nome
-  $re = mb_strlen(trim($nome)) >= 5 ? '~' . ($varias ? '(?<![\p{L}\d])' : '^') . preg_quote(mb_strtolower(trim($nome)), '~') . ($varias ? '(?![\p{L}\d])~u' : '\s*([-–—:|,(/+&]|e\s|$)~u') : null;
+  $re = mb_strlen(trim($nome)) >= 5 ? '~' . ($varias ? '(?<![\p{L}\d])' : '^') . preg_quote(sem_acentos(trim($nome)), '~') . ($varias ? '(?![\p{L}\d])~u' : '\s*([-–—:|,(/+&]|e\s|$)~u') : null;
   $lista = [];
   static $cache = [];
   foreach (['concertos.json', 'concertos_musicos.json', 'concertos_fontes.json'] as $fx) {
     $d = $cache[$fx] ??= ler_json("$dados/$fx", []);
     $salas = $d['salas'] ?? [];
     foreach ($d['concertos'] ?? [] as $c) {
-      $meu = in_array($a, $c['a'] ?? [], true) || ($re && preg_match($re, mb_strtolower($c['n'])));
+      $meu = in_array($a, $c['a'] ?? [], true) || ($re && preg_match($re, sem_acentos($c["n"])));
       if (!$meu) continue;
       $s = $salas[$c['l']] ?? [];
       foreach ($c['d'] as $dia) {

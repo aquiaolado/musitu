@@ -29,6 +29,7 @@ jobs:
       - name: Recolher concertos, salas e artistas
         if: ${{ !inputs.so_fontes }}
         run: python3 -u scripts/recolher.py
+        continue-on-error: true  # se o Lagenda não responder, as outras fontes atualizam-se na mesma
       - name: Géneros de cada músico (página inicial em círculos)
         if: ${{ !inputs.so_fontes }}
         run: python3 -u scripts/generos.py

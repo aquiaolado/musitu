@@ -332,7 +332,7 @@ function ficha(a) {
   <div class="capa"><div><div class="ft">${retrato(a)}</div>${v.fp ? `<div class="credito">Fotografia${v.fp.autor ? ": " + esc(v.fp.autor) : ""} · enviada pelo próprio projeto</div>` : v.img ? `<div class="credito">Fotografia: <a href="https://commons.wikimedia.org/wiki/File:${esc(v.img)}" target="_blank" rel="noopener">Wikimedia Commons</a></div>` : ""}</div>
   <div><h1>${esc(v.n)}${ED[a]?.verificado ? `<span class="verif" title="Página gerida pelo próprio projeto"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7"/></svg>Verificado</span>` : ""}</h1>${v.fim ? `<p class="meta">Já não está em atividade. Fica aqui pela história e pela música que deixou.</p>` : p.length ? `<p class="meta">${p.length} ${p.length === 1 ? "concerto marcado" : "concertos marcados"}</p>` : ""}</div></div>
   ${v.bio ? `<p class="bio">${esc(v.bio)}</p>` : `<div id="wbio"></div>`}
-  ${v.terra ? `<p class="meta">De <a href="#t-${esc(slugT(v.terra))}">${esc(v.terra)}</a></p>` : ""}<p class="meta" id="factos"></p>
+  ${v.terra ? `<p class="meta">De <a href="#t-${esc(slugT(v.terra))}">${esc(v.terra)}</a></p>` : ""}<p class="meta" id="idade"></p><p class="meta" id="factos"></p>
   ${ED[a]?.editado && !ED[a]?.verificado ? `<p class="selo">✓ Página atualizada pelo próprio projeto · ${pd(ED[a].editado).getDate()} ${M[pd(ED[a].editado).getMonth()]} ${pd(ED[a].editado).getFullYear()}</p>` : ""}
   <div class="botoes"><button class="btn ${on ? "on" : "pri"}" data-seg="${esc(a)}"><svg><use href="#i-cor"/></svg>${on ? "A seguir" : "Seguir"}</button>
   ${v.fim ? "" : `${pushPossivel() && !(le("push", "") && on) ? `<button class="btn" data-acao="push-${esc(a)}"><svg><use href="#i-sino"/></svg>Notificar-me</button>` : ""}<button class="btn" data-acao="email-${esc(a)}"><svg><use href="#i-sino"/></svg>Avisa-me por email</button>`}
@@ -360,7 +360,7 @@ function ficha(a) {
   if (!v.bio && v.wp) fetch("https://pt.wikipedia.org/api/rest_v1/page/summary/" + encodeURIComponent(v.wp.replace(/ /g, "_"))).then(r => r.ok ? r.json() : null).then(w => {
     if (!w?.extract || !$("wbio") || $("wbio").childElementCount || location.hash !== "#a-" + a) return;
     $("wbio").innerHTML = `<p class="bio">${esc(w.extract.length > 700 ? w.extract.slice(0, 680).replace(/\s\S*$/, "") + "…" : w.extract)}</p><p class="credito">Texto da <a href="${esc(w.content_urls?.desktop?.page || "https://pt.wikipedia.org/wiki/" + encodeURIComponent(v.wp))}" target="_blank" rel="noopener">Wikipédia</a> (CC BY-SA). O próprio projeto pode substituí-lo na página.</p>`; }).catch(() => {});
-  ouvir(a); lancMusico(a); arquivo(a); discos(a); parecidos(a); festivaisDe(a);
+  idade(a); ouvir(a); lancMusico(a); arquivo(a); discos(a); parecidos(a); festivaisDe(a);
   if ($("bedit")) $("bedit").onclick = ev => { ev.preventDefault(); editar(a); };
   if ($("bminha")) $("bminha").onclick = ev => { ev.preventDefault(); reivindicar(a); };
 }
@@ -716,6 +716,17 @@ const parteH = a => String([...a].reduce((t, c) => t + c.charCodeAt(0), 0) % 32)
 function hist(a) { const n = parteH(a); return (HP[n] ||= fetch(`data/historia/${n}.json`, {cache: "no-cache"}).then(r => r.ok ? r.json() : {}).catch(() => ({}))).then(x => x[a] || null); }
 const FOTO_C = (f, w) => `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(f)}?width=${w}`;
 const wpUrl = t => "https://pt.wikipedia.org/wiki/" + encodeURIComponent(t.replace(/ /g, "_"));
+// idade dos músicos (data/idades.json, da Wikidata): «Nasceu a 9 de junho de 1977 (49 anos)», como em pagina.php
+let IDP; const idades = () => IDP ||= fetch("data/idades.json", {cache: "no-cache"}).then(r => r.ok ? r.json() : {}).catch(() => ({}));
+function idade(a) {
+  idades().then(I => {
+    const [n, m] = I[a] || [], el = $("idade"); if (!n || !el || location.hash !== "#a-" + a) return;
+    const MS = "janeiro fevereiro março abril maio junho julho agosto setembro outubro novembro dezembro".split(" ");
+    const t = d => d.length === 10 ? `a ${+d.slice(8)} de ${MS[+d.slice(5, 7) - 1]} de ${d.slice(0, 4)}` : `em ${d}`;
+    const f = m || somar(0), anos = n.length === 10 && f.length === 10 ? f.slice(0, 4) - n.slice(0, 4) - (f.slice(5) < n.slice(5) ? 1 : 0) : 0;
+    el.textContent = `Nasceu ${t(n)}${anos && !m ? ` (${anos} anos)` : ""}${m ? `. Morreu ${t(m)}${anos ? `, com ${anos} anos` : ""}` : ""}`;
+  });
+}
 function factos(a, h, mbx) {
   const el = $("factos"), v = A[a]; if (!el) return;
   const ini = h?.ini || mbx?.ini, fim = h?.fim || mbx?.fim || null, de = h?.de || mbx?.de, grupo = h?.g || h?.m?.length || mbx?.grupo;
@@ -1332,7 +1343,7 @@ Promise.all([json("data/concelhos.json"), json("data/concertos.json"), json("dat
   const curto = location.pathname.replace(/^\/+|\/+$/g, ""), terra = /^terra\/([a-z0-9-]+)(?:\/\d{4}-\d{2})?$/.exec(curto), conc = /^concerto\/([a-zA-Z0-9-]+)$/.exec(curto), salaU = /^sala\/([a-z0-9-]+)$/.exec(curto), fesU = /^festival\/([a-z0-9-]+)$/.exec(curto), gen = /^genero\/[a-z0-9-]+$/.test(curto);
   if (curto && !location.hash) history.replaceState(null, "", "/" + (curto === "semana" ? "#semana" : curto === "festivais" ? "#festivais" : fesU ? "#f-" + fesU[1] : curto === "perto" ? "#perto" : curto === "este" ? "#este" : curto === "ir" ? "#ir" : /^combinar\/[a-z0-9]{10}$/.test(curto) ? "#ir-amigos-" + curto.slice(9) : curto === "lancamentos" ? "#lancamentos" : salaU ? (SALAS[salaU[1]] ? "#s-" + salaU[1] : "") : terra ? "#t-" + terra[1] : conc ? (C.some(c => c.id === conc[1]) ? "#e-" + conc[1] : "") : A[curto] ? "#a-" + curto : A[AL[curto]] ? "#a-" + AL[curto] : ""));
   // página de género: fica a lista escrita no servidor por cima da rede, até se mudar de página
-  if (gen && !location.hash && $("pre")) addEventListener("hashchange", () => $("pre")?.remove(), {once: true}); else $("pre")?.remove();
+  if ((gen || conc) && !location.hash && $("pre")) addEventListener("hashchange", () => $("pre")?.remove(), {once: true}); else $("pre")?.remove();
   const dists = [...new Set(Object.values(S).map(s => s.dist).filter(Boolean))].sort((a, b) => a.localeCompare(b, "pt"));
   for (const id of ["dist", "fdist"]) $(id).insertAdjacentHTML("beforeend", dists.map(d => `<option>${esc(d)}</option>`).join(""));
   if (location.hash.startsWith("#a-")) await carregaLig();

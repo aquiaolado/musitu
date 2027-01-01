@@ -55,6 +55,7 @@ def limpar_titulo(t):
 
 GENERICOS = set("musica musicas concerto concertos infantil ambiente agenda programacao cultura espetaculo espetaculos evento eventos "
                 "dez jan fev mar abr mai jun jul ago set out nov".split())
+MESES = set("janeiro fevereiro marco abril maio junho julho agosto setembro outubro novembro dezembro de em".split())
 
 
 def titulo_mau(t):
@@ -64,7 +65,12 @@ def titulo_mau(t):
     if any(x in n for x in _lista_nao()):
         return True
     palavras = [w for w in re.split(r"[^a-z0-9]+", n) if len(w) >= 2 and not w.isdigit()]
-    return not palavras or all(w in GENERICOS for w in palavras)
+    if not palavras or all(w in GENERICOS for w in palavras):
+        return True
+    # cabeçalhos da agenda: «Janeiro 2027», «Programação de janeiro e fevereiro», «Club»; mas «Janeiro» sozinho é um músico
+    if n.strip() in ("live", "club"):
+        return True
+    return all(w in GENERICOS or w in MESES for w in palavras) and bool(re.search(r"\b(20\d\d|programacao|agenda)\b", n)) and not re.search(r"\b(concertos?|musicas?)\b", n)
 
 
 _NAO = []
@@ -79,6 +85,24 @@ def _lista_nao():
 def norm(t):
     import unicodedata
     return unicodedata.normalize("NFKD", t or "").encode("ascii", "ignore").decode().lower()
+
+
+_DIS = {}
+
+
+def distrito(s):
+    """Distrito de uma sala pelo concelho (data/distritos.json), ou pelo centro de concelho mais perto. Antes copiava-se o
+    da sala do Lagenda mais próxima, e Leiria inteira aparecia no distrito de Santarém."""
+    if not _DIS:
+        _DIS["c"] = {norm(c): d for d, cs in ler_json("distritos.json", {}).items() if d != "Açores" for c in cs}
+        _DIS["l"] = [(la, lo, _DIS["c"].get(norm(n), "")) for n, la, lo in ler_json("concelhos.json", [])]
+    la, lo = s.get("lat"), s.get("lon")
+    if lo and lo < -15:
+        return "Açores" if lo < -20 else "Madeira"
+    d = _DIS["c"].get(norm(s.get("c")))
+    if not d and la and lo:
+        d = min(_DIS["l"], key=lambda x: (x[0] - la) ** 2 + ((x[1] - lo) * 0.77) ** 2)[2]
+    return d or s.get("dist", "")
 
 
 def diz(msg):

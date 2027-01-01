@@ -74,6 +74,7 @@ function en_concerto($id) {
   global $L, $A, $hoje;
   $id = preg_replace('~[^a-zA-Z0-9-]~', '', (string)$id);
   $x = $L[$id] ?? null;
+  if (!$x && ($e = seo_registo()[$id] ?? null) && ($s = seo_sucessor($e))) { header("Location: /en/concert/$s", true, 301); return; }
   if (!$x) { en_404('This concert has already happened or is no longer listed.'); return; }
   $base = site_base();
   $onde = seo_onde($x);

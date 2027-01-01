@@ -19,7 +19,7 @@ from datetime import date, timedelta
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from agendas_musicos import DADOS, Ligacoes, diz, evento, jsonld, norm, obter  # noqa: E402
 import agendas_musicos as am  # noqa: E402
-from recolher import MUSICA, NAO_INICIO, NAO_MUSICA, limpar_titulo, sparql, titulo_mau  # noqa: E402
+from recolher import MUSICA, NAO_INICIO, NAO_MUSICA, distrito, limpar_titulo, sparql, titulo_mau  # noqa: E402
 
 AGENDA = re.compile(r"agenda|eventos?\b|programa(cao|ção)?|espetaculos|cultura", re.I)
 NAO_AGENDA = re.compile(r"formulario|rss|desporto|atendimento|marcacao|regulamento|candidatura|\.pdf|login|contacto|noticia-|/en/|/es/|/fr/|lang=en", re.I)
@@ -867,6 +867,10 @@ def gravar_saida(salas, fontes, cache):
         pass
     except Exception as e:
         diz(f"concertos_local.json ilegível ({type(e).__name__})")
+    for s in sl.values():
+        s["dist"] = distrito(s)
+    # o nome da própria casa não é um concerto («museu do fado» no Museu do Fado)
+    conc = [x for x in conc if norm(x["n"]).strip() != norm(x["f"]).strip()]
     json.dump(cache, open(os.path.join(DADOS, "_cache_fontes.json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     json.dump({"gerado": HOJE, "salas": sl, "concertos": conc}, open(os.path.join(DADOS, "concertos_fontes.json"), "w", encoding="utf-8"),
               ensure_ascii=False, separators=(",", ":"))
